@@ -92,3 +92,8 @@ def test_failed_dump_leaves_no_partial(tmp_path: Path) -> None:
     r = subprocess.run([str(SCRIPT)], env=_env(tmp_path, dsn, b), capture_output=True, text=True)
     assert r.returncode != 0
     assert list((tmp_path / "out").iterdir()) == []
+
+
+def test_rotate_fails_when_dir_is_missing(tmp_path: Path) -> None:
+    r = subprocess.run([str(SCRIPT), "rotate", str(tmp_path / "missing"), "7"], capture_output=True)
+    assert r.returncode != 0

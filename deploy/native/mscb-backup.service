@@ -3,6 +3,8 @@ Description=MSCB DB backup (preview, daily, 7 generations)
 
 [Service]
 Type=oneshot
+# pg_dump が固まったら失敗として終わらせる（activating のまま残ると、翌日の実行も始まらない）。いまの所要は数秒
+TimeoutStartSec=30min
 WorkingDirectory=%h/.local/share/mscb/current
 ExecStart=%h/.local/share/mscb/current/scripts/backup_db.sh
 NoNewPrivileges=yes
