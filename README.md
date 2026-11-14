@@ -102,7 +102,7 @@ CI（`.github/workflows/ci.yml`）では、runner に同梱された PostgreSQL 
 ## 配置
 
 - 検証の環境（preview）: `deploy/native/deploy.sh <commit>` で反映します。このスクリプトは、commit を固定して取り出し、`alembic upgrade` を実行し、systemd ユーザーユニットを入れ替えます。ユニットは `mscb-api`（127.0.0.1:8770）と `mscb-worker.timer` です。手順は [docs/runbook/](docs/runbook/) にあります。2026-11-14 に、反映（b7e83dc）、healthz、worker、`--rollback` を一度ずつ確認しました。確認のあとユニットは止めて無効にしてあり、常駐させていません。
-- 本番: まだ作っていません。Cloudflare Access のアプリ、トンネル、ドメインの設定は承認が必要な作業です。どの判断を待っているかは [docs/poc-status.md](docs/poc-status.md) にまとめています。
+- 公開（試用環境）: `skill-crystal.mirai-dx-platform.com` に、Cloudflare Access（許可メール1件・One-time PIN）と Tunnel を通して公開する手順を、[deploy/cloudflare/](deploy/cloudflare/) にまとめています。適用は、Approval PR のマージと公開の判定 Y の後に行います。
 
 ## 秘密の値
 

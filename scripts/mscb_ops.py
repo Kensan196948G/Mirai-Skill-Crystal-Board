@@ -5,6 +5,7 @@ uv run python scripts/mscb_ops.py load-rules
 uv run python scripts/mscb_ops.py load-board --approver a@example.com
 uv run python scripts/mscb_ops.py load-battles            # 下書きとして登録。確認は専門者が画面/API で行う
 uv run python scripts/mscb_ops.py add-agent --client-id <Access の Client ID>   # worker の業務エージェントを登録
+uv run python scripts/mscb_ops.py grant-trial-owner --email <Access のメール> --name "名前"   # 試用環境の持ち主に役割を付ける
 uv run python scripts/mscb_ops.py seed-demo               # dev/test/preview だけ。架空の試験用データ
 uv run python scripts/mscb_ops.py verify-audit            # 操作ログの hash のつながりを確かめる
 """
@@ -219,6 +220,42 @@ def seed_demo(conn: Connection) -> None:
     print(f"demo ready: people={len(ids)}")
 
 
+def grant_trial_owner(conn: Connection, email: str, name: str) -> None:
+    """試用環境（dev/test/preview）の持ち主に、上司・専門者・経営・WG・管理者の役割と、試験用の本人の上司・各分野の認定者を付ける。
+
+    本人の役割は付けない（自分の申請は自分で認められないため、架空の若手「朝日 陽向」の申請で流れを試す）。
+    """
+    if os.environ.get("MSCB_ENV") not in ("dev", "test", "preview"):
+        raise SystemExit("grant-trial-owner は dev/test/preview だけで実行できます")
+    admin = scalar(conn, "SELECT id FROM person WHERE email = 'm1@mscb.example.invalid'")
+    if admin is None:
+        raise SystemExit("先に seed-demo を実行してください")
+    pid = str(
+        scalar(
+            conn,
+            "INSERT INTO person (email, display_name, dept) VALUES (:e, :n, '試用環境の持ち主') "
+            "ON CONFLICT (email) DO UPDATE SET display_name = EXCLUDED.display_name RETURNING id",
+            e=email.lower(),
+            n=name,
+        )
+    )
+    for r in ("supervisor", "expert", "exec", "admin"):
+        q = "SELECT 1 FROM role_assignment WHERE person_id = :p AND role = :r AND revoked_at IS NULL"
+        if not scalar(conn, q, p=pid, r=r):
+            execute(conn, "INSERT INTO role_assignment (person_id, role, granted_by) VALUES (:p, :r, :a)", p=pid, r=r, a=admin)
+    for f in ("concrete", "katawaku", "kozo", "kui", "jiban"):
+        if not scalar(conn, "SELECT 1 FROM certifier WHERE field_id = :f AND person_id = :p AND revoked_at IS NULL", f=f, p=pid):
+            execute(conn, "INSERT INTO certifier (field_id, person_id, granted_by) VALUES (:f, :p, :a)", f=f, p=pid, a=admin)
+    learner = scalar(conn, "SELECT id FROM person WHERE email = 'learner@mscb.example.invalid'")
+    if learner and not scalar(
+        conn, "SELECT 1 FROM supervisor WHERE learner_id = :l AND supervisor_id = :p AND revoked_at IS NULL", l=learner, p=pid
+    ):
+        ins = "INSERT INTO supervisor (learner_id, supervisor_id, granted_by) VALUES (:l, :p, :a)"
+        execute(conn, ins, l=learner, p=pid, a=admin)
+    audit.write(conn, "system", "mscb_ops", "trial.owner", {"person": pid})
+    print("trial owner ready: roles=supervisor,expert,exec,admin certifier=5 fields")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -233,6 +270,9 @@ def main() -> None:
     ag = sub.add_parser("add-agent")
     ag.add_argument("--name", default="mscb-worker")
     ag.add_argument("--client-id", required=True)
+    tg = sub.add_parser("grant-trial-owner")
+    tg.add_argument("--email", required=True)
+    tg.add_argument("--name", required=True)
     sub.add_parser("seed-demo")
     sub.add_parser("verify-audit")
     a = ap.parse_args()
@@ -265,6 +305,8 @@ def main() -> None:
             )
             audit.write(conn, "system", "mscb_ops", "agent.register", {"name": a.name})
             print(f"agent ready: {a.name}")
+        elif a.cmd == "grant-trial-owner":
+            grant_trial_owner(conn, a.email, a.name)
         elif a.cmd == "seed-demo":
             seed_demo(conn)
         elif a.cmd == "verify-audit":
