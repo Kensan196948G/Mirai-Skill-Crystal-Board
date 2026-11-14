@@ -133,10 +133,12 @@ export class BoardView {
         g.append(node);
       }
     }
-    g.append(s('g', { transform: `translate(${CX} ${CY})`, 'aria-hidden': 'true' },
+    // 中心の原初の結晶。すべての技はここから枝分かれする（ユーザー依頼 2026-11-14: 名前「土木技術者」）
+    g.append(s('g', { transform: `translate(${CX} ${CY})`, role: 'img', 'aria-label': '原初の結晶　土木技術者' },
       s('circle', { class: 'halo core-halo', r: 46, fill: `url(#${gid('#f5e2a8')})` }),
       s('polygon', { class: 'core', points: '0,-18 13,-8 13,8 0,18 -13,8 -13,-8' }),
-      s('path', { class: 'facet', d: 'M0,-18 L0,0 M13,-8 L0,0 M13,8 L0,0 M0,18 L0,0 M-13,8 L0,0 M-13,-8 L0,0' })));
+      s('path', { class: 'facet', d: 'M0,-18 L0,0 M13,-8 L0,0 M13,8 L0,0 M0,18 L0,0 M-13,8 L0,0 M-13,-8 L0,0' }),
+      s('text', { class: 'core-label', y: 18 }, '土木技術者')));
     this.world.replaceChildren(g);
   }
 

@@ -58,9 +58,9 @@ button { cursor: pointer; }
 .halo { transform-box: fill-box; transform-origin: center; pointer-events: none; mix-blend-mode: screen;
   animation: breathe 3.6s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { opacity: .5; transform: scale(.88) } 50% { opacity: 1; transform: scale(1.12) } }
-.cr.lv1 .halo { opacity: .55 } .cr.lv2 .halo { animation-duration: 3.3s } .cr.lv3 .halo { animation-duration: 3s }
+/* 灯ごとの強さは fill-opacity で決める（opacity は呼吸のアニメーションが使う） */
+.cr.lv1 .halo { fill-opacity: .5 } .cr.lv2 .halo { fill-opacity: .7; animation-duration: 3.3s } .cr.lv3 .halo { fill-opacity: .85; animation-duration: 3s }
 .cr.lv4 .halo { animation-duration: 2.6s }
-.cr.lit .body { filter: drop-shadow(0 0 3px rgba(245, 226, 168, .55)); }
 .cr.lv3 .body, .cr.lv4 .body { stroke: #fff; stroke-opacity: .85; }
 .facet { fill: none; stroke: #fff; stroke-opacity: .28; stroke-width: .8; pointer-events: none; }
 .glint { fill: #fff; opacity: .15; pointer-events: none; animation: glint 5.5s ease-in-out infinite; }
@@ -72,9 +72,16 @@ button { cursor: pointer; }
 @keyframes pending { 0%, 100% { stroke-opacity: .35 } 50% { stroke-opacity: 1 } }
 .core { filter: drop-shadow(0 0 8px rgba(245, 226, 168, .9)); }
 .core-halo { animation-duration: 4.2s; }
+/* 名前は 0.42 より縮めると盤と一緒に縮む（狭い画面の全体表示で1周目の結晶と重ならないように） */
+.core-label { font-family: var(--serif); font-weight: 600; font-size: calc(18px / max(var(--k, 1), .42)); letter-spacing: .18em;
+  transform: translateY(calc(22px / max(var(--k, 1), .42)));
+  fill: var(--gold2); text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: #070618;
+  stroke-width: calc(4px / max(var(--k, 1), .42)); filter: drop-shadow(0 0 4px rgba(245, 226, 168, .7)); }
 .cr:hover .halo, .cr.sel .halo { animation-duration: 1.4s; }
 /* かなり縮小したときは、どの画面でも分野名を隠す（重なりを避ける） */
 #board.tiny .field-label { display: none; }
+/* 縮小しているときは細かな光（照り返し・星）を止め、描画の負荷を下げる */
+#board.far .glint, #board.far .star { animation: none; }
 .guide path { fill: none; stroke: var(--gold2); stroke-width: 1.8; stroke-dasharray: 5 5; }
 .guide circle { fill: var(--gold2); }
 .guide text { fill: #221a04; font-size: 12px; font-weight: 700; text-anchor: middle; }
