@@ -17,6 +17,11 @@ if [ "${1:-}" = "--rollback" ]; then
   prev="$(cat "$BASE/previous" 2>/dev/null || true)"
   [ -n "$prev" ] && [ -d "$BASE/releases/$prev" ] || { echo "戻す先がありません" >&2; exit 1; }
   ln -sfn "$BASE/releases/$prev" "$BASE/current"
+  # 戻す先がバックアップの仕組みを持たない版なら、timer を止める（毎晩失敗し続けないように。runbook）
+  if [ ! -x "$BASE/releases/$prev/scripts/backup_db.sh" ]; then
+    systemctl --user disable --now mscb-backup.timer 2>/dev/null || true
+    echo "mscb-backup.timer を止めました（戻した版にバックアップの仕組みがないため）。手で pg_dump を取ってください" >&2
+  fi
   systemctl --user reset-failed mscb-api.service 2>/dev/null || true
   systemctl --user restart mscb-api.service
   echo "rolled back to $prev"; exit 0
@@ -36,10 +41,11 @@ set -a; . "$ENV_FILE"; set +a
 cur="$(readlink "$BASE/current" 2>/dev/null | xargs -r basename || true)"
 [ -n "$cur" ] && [ "$cur" != "$SHA" ] && echo "$cur" > "$BASE/previous"
 ln -sfn "$DEST" "$BASE/current"
-install -m 0644 "$DEST"/deploy/native/mscb-api.service "$DEST"/deploy/native/mscb-worker.service "$DEST"/deploy/native/mscb-worker.timer "$UNIT_DIR/"
+install -m 0644 "$DEST"/deploy/native/mscb-api.service "$DEST"/deploy/native/mscb-worker.service "$DEST"/deploy/native/mscb-worker.timer \
+  "$DEST"/deploy/native/mscb-backup.service "$DEST"/deploy/native/mscb-backup.timer "$UNIT_DIR/"
 systemctl --user daemon-reload
 systemctl --user reset-failed mscb-api.service 2>/dev/null || true
-systemctl --user enable --now mscb-api.service mscb-worker.timer >/dev/null
+systemctl --user enable --now mscb-api.service mscb-worker.timer mscb-backup.timer >/dev/null
 systemctl --user restart mscb-api.service
 for i in $(seq 1 20); do
   # api の生存に加えて、画面（index.html）が配信されていることも確かめる

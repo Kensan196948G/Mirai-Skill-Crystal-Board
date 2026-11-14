@@ -71,7 +71,7 @@ PR ごとの CI と独立レビュー（pr-verifier）の判定は、各 PR の�
 - G8: 人の受入 HA-01・HA-03・HA-04・HA-05 が未実施・判断待ち、HA-02 は一部。
 
 未達ではないが、残りのリスクとして記録するもの:
-- G6: 配備前のバックアップ（閾値）は満たしている（EV-BACKUP）。定期実行がなく、NFR-07（24時間）は満たしていない。
+- G6: 配備前のバックアップ（閾値）は満たしている（EV-BACKUP）。定期実行は `mscb-backup.timer` を入れた（EV-BACKUP-TIMER）。置き場所は同じサーバーだけで、オフサイトは未決。
 - G7: 生成AIを本人に見せていない（提供元 `none`）ため禁止条件には当たらないが、実API の評価がなく、PoC 合格条件⑤は評価できない。
 
 品質の仕組み（試験・評価セット・CI・文書）の整備と、見つけた不具合の修正は済んでいる。試用環境は、ユーザーの承認（2026-11-14）にもとづく試用の公開を続けており、この判断はその公開を止めるものではない。
@@ -90,6 +90,8 @@ PR ごとの CI と独立レビュー（pr-verifier）の判定は、各 PR の�
 | EV-HEALTH | 内側で `HEAD /`・`HEAD /healthz` | どちらも 200（修正前は 405）。`/healthz` は `{"status":"ok","board_version":2}` | 01:33 |
 | EV-POST-BACKUP | 配備のあとの状態を、サーバーと同じ版の `/usr/lib/postgresql/16/bin/pg_dump` で取り直す（`mscb_preview_20261115T013906_postdeploy_pg16.dump`、形式 1.15、0600）。別の DB（`mscb_restore_check_20261115b`）へ `pg_restore` 16 で復元 | 終了コード 0、1.05 秒。件数（133・17・133・10・Idempotency 1）、revision `0002`、操作ログの連鎖が元と一致 | 01:39 |
 | EV-RUNTIME | 配備後の api と worker のログ（01:33〜01:35） | api 8要求（200 が 6、401 が 2＝トークンなしの確認）、エラー 0。worker 3回とも `audit_chain_ok: true` | 01:35 |
+| EV-BACKUP-TIMER | `scripts/backup_db.sh` を手で1回実行（ユーザーが置き場所・世代数を承認したあと） | 終了コード 0。`mscb_preview_daily_20261115T075416.dump`（115,250 バイト、34 表のデータ、PostgreSQL 16 の `pg_restore --list` で読める）。世代の整理は `tests/test_backup_rotate.py` | 07:54 |
+| EV-CLEANUP | 復元を確かめた DB 2つ（`mscb_restore_check_20261115`、`…b`） | ユーザーの承認（2026-11-15）で削除。`mscb_preview` は変えていない | 07:50 頃 |
 
 - 本番の状態: **Healthy（確認した範囲）**。ただし、ログインしたあとの主な流れ（戦い→申請→認定→点灯）は、試用環境では Agent が確かめていない（Access のワンタイム PIN は持ち主のメールに届き、Agent は人のアカウントを借りない）。同じ commit の流れは Preview の e2e と CI で確かめた。持ち主の画面での確認は人の受入 HA-02。
 - 観測した時間は配備後の約3分で、継続的な健全性を保証するものではない。
