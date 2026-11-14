@@ -1,0 +1,9 @@
+[Unit]
+Description=MSCB DB backup (preview, daily, 7 generations)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/mscb/current
+ExecStart=%h/.local/share/mscb/current/scripts/backup_db.sh
+NoNewPrivileges=yes
+PrivateTmp=yes

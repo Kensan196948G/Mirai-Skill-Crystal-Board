@@ -1,0 +1,10 @@
+[Unit]
+Description=MSCB DB backup every day at 03:00 (preview)
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

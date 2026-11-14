@@ -43,7 +43,9 @@ $PGBIN/pg_dump -h 127.0.0.1 -U mscb_ops -Fc mscb_preview > ~/backups/mscb/mscb_p
 createdb -h 127.0.0.1 -U postgres -O mscb_ops mscb_restore_check
 $PGBIN/pg_restore -h 127.0.0.1 -U mscb_ops -d mscb_restore_check ~/backups/mscb/<file>.dump
 ```
-定期実行（timer）は、置き場所と世代数（O-15）が決まってから入れる。
+定期実行: `mscb-backup.timer` が毎日 03:00 に `scripts/backup_db.sh` を動かし、`~/backups/mscb/mscb_preview_daily_*.dump` を7世代残す（置き場所と世代数は 2026-11-15 にユーザーが承認。O-15 の PoC での決定）。取得のあと、同じ版の `pg_restore --list` で読めることを確かめてから名前を確定する。手で取ったバックアップ（`daily` の付かない名前）は消さない。
+- 状態の確認: `systemctl --user list-timers mscb-backup.timer`、`journalctl --user -u mscb-backup.service -n 20`
+- 置き場所は同じサーバー（/home は USB HDD）。オフサイトへの写しは別の判断（未決）
 
 ## 鍵の入れ替え
 - DB の合言葉: `scripts/db_bootstrap.sh` は既存の値を使い回す。入れ替えるときは `~/.config/mscb/roles.env` の該当行を消してから再実行し、api と worker を再起動する。

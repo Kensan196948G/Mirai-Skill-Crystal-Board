@@ -36,10 +36,11 @@ set -a; . "$ENV_FILE"; set +a
 cur="$(readlink "$BASE/current" 2>/dev/null | xargs -r basename || true)"
 [ -n "$cur" ] && [ "$cur" != "$SHA" ] && echo "$cur" > "$BASE/previous"
 ln -sfn "$DEST" "$BASE/current"
-install -m 0644 "$DEST"/deploy/native/mscb-api.service "$DEST"/deploy/native/mscb-worker.service "$DEST"/deploy/native/mscb-worker.timer "$UNIT_DIR/"
+install -m 0644 "$DEST"/deploy/native/mscb-api.service "$DEST"/deploy/native/mscb-worker.service "$DEST"/deploy/native/mscb-worker.timer \
+  "$DEST"/deploy/native/mscb-backup.service "$DEST"/deploy/native/mscb-backup.timer "$UNIT_DIR/"
 systemctl --user daemon-reload
 systemctl --user reset-failed mscb-api.service 2>/dev/null || true
-systemctl --user enable --now mscb-api.service mscb-worker.timer >/dev/null
+systemctl --user enable --now mscb-api.service mscb-worker.timer mscb-backup.timer >/dev/null
 systemctl --user restart mscb-api.service
 for i in $(seq 1 20); do
   # api の生存に加えて、画面（index.html）が配信されていることも確かめる
