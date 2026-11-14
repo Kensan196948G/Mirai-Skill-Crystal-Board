@@ -31,6 +31,8 @@ def denied(action: str) -> int:
         ("/api/v1/admin/roles", '{"person_id": NaN}', "admin.roles"),
         ("/api/v1/admin/certifiers", '{"field_id": Infinity}', "admin.roles"),
         ("/api/v1/admin/ai-switches", '{"feature": -Infinity}', "ai.switch"),
+        ("/api/v1/admin/roles", '{"person_id": "a\\u0000b"}', "admin.roles"),  # jsonb は NUL を受け付けない
+        ("/api/v1/admin/ai-switches", '{"feature": "\\ud800"}', "ai.switch"),  # 単独のサロゲートは UTF-8 にできない
     ],
 )
 def test_denied_is_logged_even_with_nan(as_: Any, consented_all: None, path: str, body: str, action: str) -> None:
@@ -87,6 +89,8 @@ def test_admin_shapes_are_422(as_: Any, consented_all: None) -> None:
     assert m1.put("/api/v1/admin/roles", {"person_id": learner, "remove": "learner"}).status_code == 422
     body = {"kind": "certifier", "action": "grant", "field_id": {"a": 1}, "person_id": learner}
     assert m1.put("/api/v1/admin/certifiers", body).status_code == 422
+    body = {"kind": "supervisor", "action": "grant", "learner_id": 5, "supervisor_id": {}}
+    assert m1.put("/api/v1/admin/certifiers", body).status_code == 422
 
 
 def test_mentor_years_must_be_integer(as_: Any, consented_all: None) -> None:
@@ -126,6 +130,13 @@ def test_agent_sheet_and_battle_shapes_are_422(as_: Any, consented_all: None) ->
         base | {"stances": "abc"},
     ):
         assert as_("agent").post("/api/v1/agent/battle-defs", bad).status_code == 422, bad
+    # 灯と体力の真偽値は、構えが正しくても通さない（構えが欠けて先に 422 になる形では試せないため分ける）
+    stances = [
+        {"no": i, "name": f"構え{i}", "omen": "兆し", "weak_ids": ["kozo-0"], "damage": 10, "why": "理由"} for i in range(3)
+    ]
+    ok = base | {"stances": stances}
+    for bad in (ok | {"light": True}, ok | {"hp": True}):
+        assert as_("agent").post("/api/v1/agent/battle-defs", bad).status_code == 422, bad
 
 
 # ---- F-3: 盤の更新案で結晶を足す項目 ----
@@ -151,3 +162,18 @@ def test_add_item_is_checked_when_added(as_: Any, consented_all: None) -> None:
     assert add("kozo-x3", used) == 422  # 同じ分野・深さの並び順と重なる
     assert add("kozo-x4", 900) == 200
     assert add("kozo-x5", 900) == 422  # 同じ案の中の項目とも重ならない
+
+
+def test_crossing_drafts_stop_with_a_clear_message(as_: Any, consented_all: None) -> None:
+    # 別の案が同じ結晶を先に公開したら、あとの案は DB の制約ではなく「つくり直し」を求める言葉で止まる（F-3）
+    m1, ex = as_("m1"), as_("exec")
+    item = {"kind": "add", "target": "kozo-zz", "reason": "r", "payload": {"field_id": "kozo", "name": "交差の試験", "sort": 950}}
+    nos = []
+    for note in ("案A", "案B"):
+        no = m1.post("/api/v1/board/changes", {"note": note, "items": [item]}).json()["version"]
+        assert m1.post(f"/api/v1/board/changes/{no}/submit").status_code == 200
+        assert ex.post(f"/api/v1/board/versions/{no}/approve").status_code == 200
+        nos.append(no)
+    assert m1.post(f"/api/v1/board/versions/{nos[0]}/publish").status_code == 200
+    r = m1.post(f"/api/v1/board/versions/{nos[1]}/publish")
+    assert r.status_code == 409 and "つくり直して" in r.json()["message"], r.text

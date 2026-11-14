@@ -144,7 +144,13 @@ def insert_battle_def(
         or len(set(techs)) != 6
     ):
         raise invalid("戦いの番号と、使える技（6個）を確かめてください。")
-    if b.get("light") not in (1, 3) or not isinstance(b.get("hp"), int) or b["hp"] <= 0:
+    if (
+        isinstance(b.get("light"), bool)
+        or b.get("light") not in (1, 3)
+        or isinstance(b.get("hp"), bool)
+        or not isinstance(b.get("hp"), int)
+        or b["hp"] <= 0
+    ):
         raise invalid("対象の灯（1か3）と体力を確かめてください。")
     known = scalar(conn, "SELECT count(*) FROM crystal WHERE id = ANY(:t)", t=[*techs, b.get("crystal_id")])
     if known != len(set([*techs, b.get("crystal_id")])):

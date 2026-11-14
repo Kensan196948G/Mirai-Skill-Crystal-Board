@@ -292,6 +292,8 @@ def set_certifier(conn: Connection, admin_id: str, body: dict[str, Any]) -> None
             )
     elif kind == "supervisor":
         lid, sid = body.get("learner_id"), body.get("supervisor_id")
+        if not isinstance(lid, str) or not isinstance(sid, str):
+            raise invalid("本人と上司を確かめてください。")
         if lid == sid:
             raise invalid("本人を自分の上司にはできません。")
         if action == "grant":

@@ -339,6 +339,16 @@ def publish(conn: Connection, no: int, actor_id: str) -> None:
     if no <= latest_published(conn):
         raise conflict(message="より新しい版が公開されています。案をつくり直してください。")
     snap = apply_items(_stored(conn, latest_published(conn)), change_items(conn, no))
+    # 別の案が先に公開され、足す結晶の番号や並び順が重なったとき。DB の制約に当てず、つくり直しを求める（F-3）
+    for cid, p in snap.new_crystals.items():
+        if scalar(conn, "SELECT 1 FROM crystal WHERE id = :c", c=cid) or scalar(
+            conn,
+            "SELECT 1 FROM crystal WHERE field_id = :f AND deep = :d AND sort = :s",
+            f=p["field_id"],
+            d=bool(p.get("deep")),
+            s=p["sort"],
+        ):
+            raise conflict(message=f"この案で足す結晶（{cid}）が、先に公開された盤と重なっています。案をつくり直してください。")
     for cid, p in snap.new_crystals.items():
         execute(
             conn,
