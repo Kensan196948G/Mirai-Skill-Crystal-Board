@@ -11,4 +11,11 @@
 | 公開する盤のデータ | 架空の試用データ＋持ち主に全役割 |
 | ログイン方式 | One-time PIN |
 
-公開 DNS と Access の変更は Approval の対象。適用（`deploy/cloudflare/publish.sh`）は、Approval PR のマージと、公開の判定 Y の後に行う。
+公開 DNS と Access の変更は Approval の対象。
+
+## 追記: 許可メールの訂正（2026-11-14）
+- 公開後、kensan1969@gmail.com でログインしようとしても PIN が届かなかった。原因は、ポリシーが gamil.com だけを許可していたこと。
+- ユーザーの選択: 「1. gmail.com に替える」。許可するのは引き続き1件だけ。
+- 適用したこと: Access の再利用ポリシー `mscb-skill-crystal-owner-only` を `kensan1969@gmail.com` に変えた。盤の持ち主の登録（person.email）も、同じアドレスに直した。直したことは操作ログに記録した（`trial.owner.email`）。
+
+適用（`deploy/cloudflare/publish.sh`）は、Approval PR のマージと、公開の判定 Y の後に行う。
