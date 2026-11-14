@@ -1,0 +1,192 @@
+/**
+ * 盤の描画と、移動・拡大縮小（FR-BD-01〜04、WebUI機能詳細設計書 5章）。
+ * 座標は layout.ts（SP-BD-01）で版ごとに計算する。描画は素の SVG（枠組みを足さない）。
+ */
+import type { Board, Crystal } from '../api';
+import { s } from '../dom';
+import { CX, CY, RING, layout } from './layout';
+
+export interface ViewOpts {
+  selected: string | null;
+  guide: string[];
+  risk: Record<string, string> | null; // 見取り図の区分（経営・WG）
+  onSelect: (id: string) => void;
+}
+
+const HEX = '0,-15 10,-6 10,6 0,15 -10,6 -10,-6';
+const ALPHA = [0.1, 0.32, 0.52, 0.74, 1];
+// 見取り図の区分の色（色だけに頼らず、ふきだし・表で言葉も出す。UR-07）
+const RISK_LABEL: Record<string, string> = { lack: '不足', solo: '特定の1名に依存', flow: '継承が進行中', ok: '保有' };
+const RISK_COLOR: Record<string, string> = { lack: '#ff7b6b', solo: '#ffb35c', flow: '#7cc0ff', ok: '#6fe6b6' };
+
+export class BoardView {
+  private svg: SVGSVGElement;
+  private world: SVGGElement;
+  private cam = { x: 0, y: 0, k: 1 };
+  private pos = new Map<string, { x: number; y: number }>();
+  private hasDeep = false;
+  private pointers = new Map<number, { x: number; y: number }>();
+  private pinch0 = 0;
+  viewRect: () => { x: number; y: number; w: number; h: number } = () => ({ x: 0, y: 70, w: innerWidth, h: innerHeight - 150 });
+
+  constructor(svg: SVGSVGElement) {
+    this.svg = svg;
+    this.world = s('g') as SVGGElement;
+    svg.append(this.world);
+    this.bindGestures();
+  }
+
+  render(board: Board, o: ViewOpts): void {
+    const { crystals: placed, arcs } = layout(board.areas, board.fields);
+    this.pos = new Map([...placed].map(([id, p]) => [id, { x: p.x, y: p.y }]));
+    const all: Crystal[] = board.fields.flatMap((f) => f.crystals);
+    this.hasDeep = all.some((c) => c.deep && c.state !== 'dormant');
+    const areaColor = new Map(board.areas.map((a) => [a.id, a.color]));
+    const fieldArea = new Map(board.fields.map((f) => [f.id, f.area_id]));
+    const g = s('g');
+    for (const r of [RING[1], RING[2], RING[3], RING[4]]) g.append(s('circle', { class: `ring${r === RING[4] ? ' deep' : ''}`, cx: CX, cy: CY, r }));
+    for (const a of board.areas) {
+      const rad = (a.center_deg * Math.PI) / 180;
+      const r = RING[4] + 52;
+      g.append(s('text', { class: 'area-label', x: CX + r * Math.cos(rad), y: CY + r * Math.sin(rad), fill: a.color, 'text-anchor': 'middle' }, `${a.alias}　${a.name}`));
+    }
+    for (const f of board.fields) {
+      const arc = arcs.get(f.id);
+      if (!arc) continue;
+      const rad = (arc.mid * Math.PI) / 180;
+      g.append(s('text', { class: 'field-label', x: CX + 510 * Math.cos(rad), y: CY + 510 * Math.sin(rad), 'text-anchor': 'middle' }, f.name));
+    }
+    // 導きの線（順番の数字つき）
+    if (o.guide.length) {
+      const pts = [{ x: CX, y: CY }, ...o.guide.map((id) => this.pos.get(id)).filter((p): p is { x: number; y: number } => !!p)];
+      const gg = s('g', { class: 'guide', 'aria-hidden': 'true' });
+      gg.append(s('path', { d: pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ') }));
+      pts.slice(1).forEach((p, i) => {
+        gg.append(s('circle', { cx: p.x + 14, cy: p.y - 14, r: 9 }));
+        gg.append(s('text', { x: p.x + 14, y: p.y - 10 }, i + 1));
+      });
+      g.append(gg);
+    }
+    for (const f of board.fields) {
+      const col = areaColor.get(fieldArea.get(f.id) ?? '') ?? '#f5e2a8';
+      for (const c of f.crystals) {
+        const p = this.pos.get(c.id);
+        if (!p) continue;
+        const lv = c.light ?? 0;
+        const risk = o.risk?.[c.id];
+        const label =
+          c.state === 'dormant'
+            ? 'まだ生まれていない結晶'
+            : `${c.name}。${risk ? `区分 ${RISK_LABEL[risk] ?? risk}` : c.light === null ? '' : `灯 ${lv} / 4`}${c.pending ? '、認定待ち' : ''}${c.state === 'fading' ? '、風化中' : ''}`;
+        const node = s(
+          'g',
+          {
+            class: `cr ${c.state}${o.selected === c.id ? ' sel' : ''}${risk ? ` risk-${risk}` : ''}`,
+            transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`,
+            tabindex: 0,
+            role: 'button',
+            'aria-label': label,
+            'data-id': c.id,
+          },
+          s('title', {}, label),
+          s('polygon', {
+            class: 'body',
+            points: HEX,
+            fill: risk ? (RISK_COLOR[risk] ?? col) : col,
+            'fill-opacity': risk ? 0.85 : c.light === null ? 0.55 : ALPHA[lv],
+            stroke: risk ? (RISK_COLOR[risk] ?? col) : col,
+          }),
+        );
+        if (c.pending) node.append(s('polygon', { class: 'pd', points: '0,-20 14,-8 14,8 0,20 -14,8 -14,-8' }));
+        node.addEventListener('click', () => o.onSelect(c.id));
+        node.addEventListener('keydown', (e) => {
+          const k = (e as KeyboardEvent).key;
+          if (k === 'Enter' || k === ' ') {
+            e.preventDefault();
+            o.onSelect(c.id);
+          }
+        });
+        g.append(node);
+      }
+    }
+    g.append(s('polygon', { class: 'core', points: '0,-18 13,-8 13,8 0,18 -13,8 -13,-8', transform: `translate(${CX} ${CY})`, 'aria-hidden': 'true' }));
+    this.world.replaceChildren(g);
+  }
+
+  burst(id: string): void {
+    const p = this.pos.get(id);
+    if (!p) return;
+    const b = s('g', { class: 'burst', transform: `translate(${p.x} ${p.y})` }, s('circle', { r: 8 }));
+    this.world.append(b);
+    setTimeout(() => b.remove(), 1300);
+  }
+
+  private apply(): void {
+    this.world.setAttribute('transform', `translate(${this.cam.x.toFixed(1)} ${this.cam.y.toFixed(1)}) scale(${this.cam.k.toFixed(4)})`);
+  }
+
+  fit(): void {
+    const R = (this.hasDeep ? RING[4] : RING[3]) + 130;
+    const v = this.viewRect();
+    const k = Math.max(0.12, Math.min(v.w / (2 * R), v.h / (2 * R)));
+    this.cam = { k, x: v.x + v.w / 2 - CX * k, y: v.y + v.h / 2 - CY * k };
+    this.apply();
+  }
+
+  focus(id: string): void {
+    const p = this.pos.get(id);
+    if (!p) return;
+    const v = this.viewRect();
+    const k = Math.max(this.cam.k, innerWidth <= 900 ? 0.7 : 1.05);
+    this.cam = { k, x: v.x + v.w / 2 - p.x * k, y: v.y + v.h / 2 - p.y * k };
+    this.apply();
+  }
+
+  zoom(f: number, cx = innerWidth / 2, cy = innerHeight / 2): void {
+    const k = Math.max(0.12, Math.min(2.6, this.cam.k * f));
+    this.cam = { x: cx - (cx - this.cam.x) * (k / this.cam.k), y: cy - (cy - this.cam.y) * (k / this.cam.k), k };
+    this.apply();
+  }
+
+  private bindGestures(): void {
+    const svg = this.svg;
+    svg.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      this.zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY);
+    }, { passive: false });
+    svg.addEventListener('pointerdown', (e) => {
+      if ((e.target as Element).closest('.cr')) return;
+      svg.setPointerCapture(e.pointerId);
+      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      svg.classList.add('drag');
+      if (this.pointers.size === 2) this.pinch0 = this.spread();
+    });
+    svg.addEventListener('pointermove', (e) => {
+      const prev = this.pointers.get(e.pointerId);
+      if (!prev) return;
+      const cur = { x: e.clientX, y: e.clientY };
+      this.pointers.set(e.pointerId, cur);
+      if (this.pointers.size === 2) {
+        const d = this.spread();
+        if (this.pinch0 > 0) this.zoom(d / this.pinch0, cur.x, cur.y);
+        this.pinch0 = d;
+      } else {
+        this.cam.x += cur.x - prev.x;
+        this.cam.y += cur.y - prev.y;
+        this.apply();
+      }
+    });
+    const end = (e: PointerEvent): void => {
+      this.pointers.delete(e.pointerId);
+      if (!this.pointers.size) svg.classList.remove('drag');
+      this.pinch0 = 0;
+    };
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', end);
+  }
+
+  private spread(): number {
+    const [a, b] = [...this.pointers.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  }
+}

@@ -55,7 +55,41 @@ jobs:
       - run: npm ci --legacy-peer-deps --no-fund
       - run: npm run typecheck
       - run: npm test
+      - run: npx vite build
       - run: npm audit --audit-level=high
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Start PostgreSQL and create test roles
+        run: |
+          set -euo pipefail
+          sudo systemctl start postgresql.service
+          pg_isready
+          for r in mscb_ops mscb_person mscb_agent mscb_audit; do
+            sudo -u postgres psql -v ON_ERROR_STOP=1 -q -c "CREATE ROLE $r LOGIN PASSWORD 'ci-only-$r' NOINHERIT"
+          done
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -q -c "CREATE DATABASE mscb_test OWNER mscb_ops"
+          {
+            echo "MSCB_ENV=test"
+            for r in ops person agent audit; do
+              echo "MSCB_DB_DSN_${r^^}=postgresql+psycopg://mscb_$r:ci-only-mscb_$r@127.0.0.1:5432/mscb_test"
+            done
+          } > "$RUNNER_TEMP/test.env"
+          echo "MSCB_TEST_ENV_FILE=$RUNNER_TEMP/test.env" >> "$GITHUB_ENV"
+      - run: uv sync --frozen
+      - run: npm ci --legacy-peer-deps --no-fund
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: scripts/e2e_web.sh
   secret-scan:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

@@ -650,3 +650,32 @@ for _path, _op in (
 
 app.include_router(api)
 app.include_router(agent)
+
+
+def _mount_web() -> None:
+    """ビルドした画面（web/dist）を同じ入口から配信する（詳細設計書 2章 web）。MSCB_WEB_DIST があるときだけ。
+
+    API と同じオリジンにすることで、CSP の default-src 'self' のまま動き、Access の Cookie もそのまま使える。
+    """
+    import os
+    from pathlib import Path
+
+    from fastapi.responses import FileResponse
+
+    dist = os.environ.get("MSCB_WEB_DIST")
+    if not dist or not (Path(dist) / "index.html").is_file():
+        return
+    root = Path(dist).resolve()
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def web(path: str) -> FileResponse:
+        if path.startswith(("api/", "healthz")):
+            raise not_found()
+        target = (root / path).resolve()
+        # dist の外は読ませない。見つからない道は画面の入口（index.html）へ
+        if path and target.is_file() and target.is_relative_to(root):
+            return FileResponse(target)
+        return FileResponse(root / "index.html")
+
+
+_mount_web()

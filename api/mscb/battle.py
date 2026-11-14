@@ -62,6 +62,19 @@ def stances(conn: Connection, battle_id: str, version: int) -> list[dict[str, An
     )
 
 
+UNUSED_WIN = (
+    "SELECT r.id FROM battle_run r WHERE r.learner_id = :l AND r.battle_id = :b AND r.battle_version = :v AND r.status = 'won' "
+    "AND NOT EXISTS (SELECT 1 FROM cert_request q WHERE q.learner_id = r.learner_id "
+    "AND q.status IN ('certified','returned','withdrawn') AND q.evidence->'run_ids' ? r.id::text) "
+    "ORDER BY r.finished_at DESC LIMIT 1"
+)
+
+
+def unused_win(conn: Connection, learner_id: str, d: dict[str, Any]) -> str | None:
+    v = scalar(conn, UNUSED_WIN, l=learner_id, b=d["id"], v=d["version"])
+    return str(v) if v else None
+
+
 def status_for(conn: Connection, learner_id: str, d: dict[str, Any]) -> str:
     lv = level(conn, learner_id, d["crystal_id"])
     if lv >= d["light"]:
@@ -77,9 +90,7 @@ def status_for(conn: Connection, learner_id: str, d: dict[str, Any]) -> str:
         return "pending"
     if lv < d["light"] - 1:
         return "locked"  # 3つめ向けの戦いは、2つめの灯があるときだけ挑める（SP-LT-01）
-    if scalar(
-        conn, "SELECT 1 FROM battle_run WHERE learner_id = :l AND battle_id = :b AND status = 'won'", l=learner_id, b=d["id"]
-    ):
+    if unused_win(conn, learner_id, d):
         return "won"
     return "open"
 
@@ -91,6 +102,9 @@ def list_for(conn: Connection, learner_id: str) -> list[dict[str, Any]]:
         if st != "normal":
             continue  # 風化中・見えない結晶は、戦いの対象から外す（SP-BD-02）
         crystal = row(conn, "SELECT name FROM crystal WHERE id = :c", c=d["crystal_id"])
+        status = status_for(conn, learner_id, d)
+        # 勝って未申請の戦いは、申請に添える記録（最新の勝ち）を返す。画面の「認定を申請する」で使う
+        won_run = unused_win(conn, learner_id, d) if status == "won" else None
         out.append(
             {
                 "id": d["id"],
@@ -101,7 +115,8 @@ def list_for(conn: Connection, learner_id: str) -> list[dict[str, Any]]:
                 "crystal_id": d["crystal_id"],
                 "crystal_name": crystal["name"] if crystal else "",
                 "light": d["light"],
-                "status": status_for(conn, learner_id, d),
+                "status": status,
+                "won_run_id": str(won_run) if won_run else None,
             }
         )
     return out
