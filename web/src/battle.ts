@@ -22,7 +22,6 @@ interface ActRes {
   summary?: { turns: number; matched: number; quality: number; whys: string[] }; can_request?: boolean; already?: boolean;
 }
 interface Opts {
-  useFocus: boolean;
   onClose: () => Promise<void>;
   onRequest: (b: { crystal_id: string; light: number }, runId: string) => Promise<boolean>;
   toast: (m: string) => void;
@@ -159,7 +158,9 @@ export async function openBattle(id: string, o: Opts, opener?: HTMLElement | nul
   };
   const useTech = (t: Tech): void => {
     if (t.light === 0 || state.spirit < 3) return;
-    if (st.no_focus || !o.useFocus) {
+    // 集中の輪を使うかは、戦いを始めた時点のサーバーの設定（st.no_focus）だけで決める。
+    // 画面が覚えている設定は、別のタブで変えられると古くなる（F-5）
+    if (st.no_focus) {
       void send(t, null);
       return;
     }
