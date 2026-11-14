@@ -22,7 +22,8 @@
 | FR-MT-01・02 師匠を探す | M / 取り下げた人が検索に残る | `test_tc16_mentor_search_and_withdraw` | I | PASS | R | 5 | EV-CI |
 | FR-MT-03、FR-SP、FR-AD-06、FR-ED | — | （MVP の機能。PoC の範囲外） | — | 対象外（PoC 範囲外） | — | — | poc-status.md |
 | FR-RT-01〜05 認定の儀 | H / 担当でない人・本人・エージェントが灯をともす、二重にともる | `test_m4_only_assigned_people_can_certify`、`test_tc07_*`、`test_tc04_agent_forbidden_operations`、`test_practice_request_goes_to_supervisor`、`test_return_and_reapply`、Idempotency（`test_idempotency.py`）、e2e ① | I・E | PASS | R | 2・5 | EV-CI、EV-F6 |
-| FR-RT 認定票の時間切れ | M / 認定票がないまま止まる | `test_sheet_timeout_moves_to_waiting_without_sheet`、`test_mark_stale_boundary` | I | PASS | R | 6 | EV-CI |
+| FR-RT 認定票の時間切れ | M / 認定票がないまま止まる | `test_sheet_timeout_moves_to_waiting_without_sheet`（10分） | I | PASS | R | 6 | EV-CI |
+| FR-RT 確認待ちの風化の印 | L / 長く放置された申請に気づけない | `test_mark_stale_boundary`（14日の前後、操作ログ、付け直さない） | I | PASS | — | 6 | EV-CI |
 | FR-MP-01〜03 見取り図 | H / 5名未満で個人が分かる | `test_tc14_map_hides_individuals`、`test_agent_map_respects_min_people` | I | PASS | R | 5 | EV-CI |
 | FR-AD-01 役割の付与 | H / 役割の型違いで 500、権限のない人が付与できる | `test_admin_shapes_are_422`、`test_role_limits_hide_functions` | I | PASS | R | 5 | EV-F4 |
 | FR-AD-02 同意 | H / 同意の前に盤が使える | `test_consent_required_before_board` | I | PASS | R | 5 | EV-CI |
@@ -40,7 +41,7 @@
 | SEC-04 個人の灯は担当だけ | H | `test_role_limits_hide_functions`、`test_m4_*` | I | PASS | R | EV-CI |
 | SEC-05 エージェントの禁止（API と DB） | H | `test_tc04_*`、`test_tc05_*`、`test_agent_cannot_write_human_tables`、`test_agent_with_widened_operations_still_cannot_certify` | I | PASS | R | EV-CI |
 | SEC-06 追記のみ | H | `test_tc06_*`、`test_app_roles_cannot_delete` | I | PASS | R | EV-CI |
-| SEC-07 人の文脈だけ | H | `policy.HUMAN_ONLY` の試験（`test_tc04_*`） | I | PASS | R | EV-CI |
+| SEC-07 人の文脈だけ | H | `policy.HUMAN_ONLY` の試験（`test_agent_with_widened_operations_still_cannot_certify`: アカウントの表に操作を足しても、認める操作は人の文脈だけ） | I | PASS | R | EV-CI |
 | SEC-08 使い道の制限 | M | 見取り図・師匠検索に専攻・経験を出さない（`test_tc16_*`） | I | PASS（一部。画面の文言は人の確認） | R | EV-CI |
 | SEC-09 秘密の置き場 | H | gitleaks（CI）、`.gitignore`、秘密は `~/.config/mscb/*.env`（0600） | S | PASS | R | EV-CI |
 | SEC-10 兼務の確認 | M | `test_audit_view_and_dual_duty` | I | PASS | — | EV-CI |

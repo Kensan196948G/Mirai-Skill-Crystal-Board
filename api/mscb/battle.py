@@ -264,7 +264,7 @@ def act(conn: Connection, learner_id: str, run_id: str, action: dict[str, Any]) 
                 raw_stop is None
                 or isinstance(raw_stop, bool)
                 or not isinstance(raw_stop, int | float)
-                or not 0 <= float(raw_stop) <= 1
+                or not 0 <= raw_stop <= 1  # float() に通す前に比べる（巨大な整数で OverflowError にしない）
             ):
                 raise invalid("集中の輪を止めた位置（0〜1）を送ってください。")
             stop = round(float(raw_stop), 3)

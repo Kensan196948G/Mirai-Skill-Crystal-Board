@@ -76,7 +76,7 @@ def test_battle_rules_on_server(as_: Any, consented_all: None) -> None:
     assert r.status_code == 422
     # 止めた位置は 0〜1 の実数だけ（TOLERANCE_SPEC TOL-04）。範囲外・NaN・無限大・真偽値・文字は手番を進めずに 422
     c = as_("learner")
-    for bad in ("-0.01", "1.01", "NaN", "Infinity", "1e999", "true", '"0.5"'):
+    for bad in ("-0.01", "1.01", "NaN", "Infinity", "1e999", "1" + "0" * 400, "true", '"0.5"'):
         body = '{"action": "tech", "tech_id": "concrete-2", "stop_pos": ' + bad + "}"
         resp = c.tc.post(
             f"/api/v1/battle-runs/{rid}/actions", content=body, headers=c._h({"Content-Type": "application/json"}, True)

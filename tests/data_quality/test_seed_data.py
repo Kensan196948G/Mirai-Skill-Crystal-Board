@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import warnings
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -67,6 +68,9 @@ EMPTY_LEARN_LIMIT = 33
 
 def test_empty_learn_does_not_grow() -> None:
     empty = [c["id"] for c in BOARD["crystals"] if not c["deep"] and not c["learn"].strip()]
+    if empty:
+        # Warning として結果に出す（pytest の warnings summary に件数が出る）。埋めたら EMPTY_LEARN_LIMIT を下げる
+        warnings.warn(f"「学ぶこと」が空の結晶（深層を除く）: {len(empty)}件", stacklevel=1)
     assert len(empty) <= EMPTY_LEARN_LIMIT, f"「学ぶこと」が空の結晶が増えた: {len(empty)}件"
 
 
