@@ -16,6 +16,7 @@ from .battle import level
 from .board import rule, visible_state
 from .db import execute, row, rows, scalar
 from .errors import AppError, conflict, forbidden, invalid, not_found
+from .inputs import as_int
 
 KIND_FOR_LIGHT = {1: "battle", 2: "practice", 3: "battle", 4: "teaching"}
 LIGHT_NAMES = ["知識", "実践経験", "技能", "指導能力"]
@@ -54,10 +55,7 @@ def assignees(conn: Connection, req: dict[str, Any]) -> set[str]:
 
 def create(conn: Connection, learner_id: str, body: dict[str, Any]) -> dict[str, Any]:
     crystal_id = str(body.get("crystal_id") or "")
-    try:
-        light = int(body.get("light") or 0)
-    except (TypeError, ValueError) as e:
-        raise invalid() from e
+    light = as_int(body.get("light") or 0, 0, 4, "申請できる結晶と灯を確かめてください。")
     if light not in KIND_FOR_LIGHT or visible_state(conn, crystal_id) != "normal":
         raise invalid("申請できる結晶と灯を確かめてください。")
     kind = KIND_FOR_LIGHT[light]
@@ -101,10 +99,7 @@ def create(conn: Connection, learner_id: str, body: dict[str, Any]) -> dict[str,
             "verifier": _clean(body.get("verifier"), 50),
         }
     else:
-        try:
-            people = int(body.get("people") or 0)
-        except (TypeError, ValueError) as e:
-            raise invalid() from e
+        people = as_int(body.get("people") or 0, 0, 1_000_000)
         if not 1 <= people <= 1000:
             raise invalid("教えた相手の人数を確かめてください。")
         evidence = {"period": _clean(body.get("period"), 50), "people": people, "did": _clean(body.get("did"), 400)}
@@ -351,6 +346,8 @@ def write_sheet(conn: Connection, agent_id: str, rid: str, sheet: dict[str, Any]
     if req["status"] != "submitted":
         raise conflict(message="認定票を書けるのは、申請済みの申請だけです。")
     sheet = sheet or build_sheet(conn, req)
+    if not isinstance(sheet, dict):
+        raise invalid("認定票の型を確かめてください。")
     if sheet.get("recommendation") not in ("妥当", "要確認") or not isinstance(sheet.get("checks"), list):
         raise invalid("認定票の型を確かめてください。")
     n = execute(
