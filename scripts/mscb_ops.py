@@ -1,0 +1,261 @@
+"""運用の手作業（mscb_ops の接続で、人が実行する）。接続先は MSCB_DB_DSN_OPS。
+
+uv run python scripts/mscb_ops.py bootstrap-admin --email a@example.com --name "名前"
+uv run python scripts/mscb_ops.py load-rules
+uv run python scripts/mscb_ops.py load-board --approver a@example.com
+uv run python scripts/mscb_ops.py load-battles            # 下書きとして登録。確認は専門者が画面/API で行う
+uv run python scripts/mscb_ops.py seed-demo               # dev/test/preview だけ。架空の試験用データ
+uv run python scripts/mscb_ops.py verify-audit            # 操作ログの hash のつながりを確かめる
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+from sqlalchemy import Connection, create_engine
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "api"))
+
+from mscb import audit, loader  # noqa: E402
+from mscb.db import execute, scalar  # noqa: E402
+
+
+def data(rel: str) -> object:
+    return json.loads((ROOT / "data" / rel).read_text(encoding="utf-8"))
+
+
+def ops_conn():
+    dsn = os.environ.get("MSCB_DB_DSN_OPS")
+    if not dsn:
+        raise SystemExit("MSCB_DB_DSN_OPS が設定されていません")
+    eng = create_engine(dsn, connect_args={"options": "-c search_path=mscb -c timezone=Asia/Tokyo"})
+    return eng.begin()
+
+
+def person_id(conn: Connection, email: str) -> str:
+    pid = scalar(conn, "SELECT id FROM person WHERE email = :e", e=email.lower())
+    if pid is None:
+        raise SystemExit(f"利用者が見つかりません: {email}")
+    return str(pid)
+
+
+def bootstrap_admin(conn: Connection, email: str, name: str, sub: str | None) -> None:
+    if scalar(conn, "SELECT 1 FROM role_assignment WHERE role = 'admin' AND revoked_at IS NULL"):
+        raise SystemExit("管理者がすでにいます。役割の付与は画面（管理）から行ってください。")
+    pid = scalar(
+        conn,
+        "INSERT INTO person (email, display_name, access_sub) VALUES (:e, :n, :s) "
+        "ON CONFLICT (email) DO UPDATE SET display_name = EXCLUDED.display_name RETURNING id",
+        e=email.lower(),
+        n=name,
+        s=sub,
+    )
+    execute(conn, "INSERT INTO role_assignment (person_id, role, granted_by) VALUES (:p, 'admin', :p)", p=pid)
+    audit.write(conn, "system", "mscb_ops", "admin.bootstrap", {"person": str(pid)})
+    print(f"admin ready: {pid}")
+
+
+def seed_demo(conn: Connection) -> None:
+    if os.environ.get("MSCB_ENV") not in ("dev", "test", "preview"):
+        raise SystemExit("seed-demo は dev/test/preview だけで実行できます")
+    d = data("demo/demo.json")
+    assert isinstance(d, dict)
+    ids: dict[str, str] = {}
+    for p in d["people"]:
+        ids[p["key"]] = str(
+            scalar(
+                conn,
+                "INSERT INTO person (email, display_name, dept) VALUES (:e, :n, :d) "
+                "ON CONFLICT (email) DO UPDATE SET display_name = EXCLUDED.display_name RETURNING id",
+                e=p["email"],
+                n=p["display_name"],
+                d=p["dept"],
+            )
+        )
+    admin = ids["m1"]
+    for p in d["people"]:
+        for r in p["roles"]:
+            if not scalar(
+                conn,
+                "SELECT 1 FROM role_assignment WHERE person_id = :p AND role = :r AND revoked_at IS NULL",
+                p=ids[p["key"]],
+                r=r,
+            ):
+                execute(
+                    conn,
+                    "INSERT INTO role_assignment (person_id, role, granted_by) VALUES (:p, :r, :a)",
+                    p=ids[p["key"]],
+                    r=r,
+                    a=admin,
+                )
+        if p.get("mentor"):
+            m = p["mentor"]
+            execute(
+                conn,
+                "INSERT INTO mentor_profile (person_id, public, years, tags) VALUES (:p, :pub, :y, :t) "
+                "ON CONFLICT (person_id) DO NOTHING",
+                p=ids[p["key"]],
+                pub=m["public"],
+                y=m["years"],
+                t=m["tags"],
+            )
+    for c in d["certifiers"]:
+        if not scalar(
+            conn,
+            "SELECT 1 FROM certifier WHERE field_id = :f AND person_id = :p AND revoked_at IS NULL",
+            f=c["field_id"],
+            p=ids[c["person"]],
+        ):
+            execute(
+                conn,
+                "INSERT INTO certifier (field_id, person_id, granted_by) VALUES (:f, :p, :a)",
+                f=c["field_id"],
+                p=ids[c["person"]],
+                a=admin,
+            )
+    for s in d["supervisors"]:
+        if not scalar(
+            conn,
+            "SELECT 1 FROM supervisor WHERE learner_id = :l AND supervisor_id = :s AND revoked_at IS NULL",
+            l=ids[s["learner"]],
+            s=ids[s["supervisor"]],
+        ):
+            execute(
+                conn,
+                "INSERT INTO supervisor (learner_id, supervisor_id, granted_by) VALUES (:l, :s, :a)",
+                l=ids[s["learner"]],
+                s=ids[s["supervisor"]],
+                a=admin,
+            )
+    board = data("board/board.json")
+    assert isinstance(board, dict)
+    seed_crystal = {c["seed_code"]: c["id"] for c in board["crystals"] if c.get("seed_code")}
+    for s in d["seeds"]:
+        sid = scalar(conn, "SELECT id FROM seed WHERE code = :c", c=s["code"])
+        if sid is None:
+            cid = seed_crystal[s["code"]]
+            fid = scalar(conn, "SELECT field_id FROM crystal WHERE id = :c", c=cid)
+            sid = scalar(
+                conn,
+                "INSERT INTO seed (code, owner_id, field_id, body, source_label, status, created_kind) "
+                "VALUES (:c, :o, :f, :b, :src, :st, 'system') RETURNING id",
+                c=s["code"],
+                o=ids[s["owner"]],
+                f=fid,
+                b=s["body"],
+                src=s["source_label"],
+                st=s["status"],
+            )
+            execute(conn, "UPDATE crystal SET seed_id = :s WHERE id = :c", s=sid, c=cid)
+    # はじめの登録（SP-LT-02）: 専門者がまとめて認め、灯の履歴には1件ずつ追記する
+    learner = ids["learner"]
+    for cid, lv in d["initial_lights"]["learner"].items():
+        have = int(
+            scalar(
+                conn,
+                "SELECT coalesce(max(light), 0) FROM light_record WHERE learner_id = :l AND crystal_id = :c",
+                l=learner,
+                c=cid,
+            )
+        )
+        for light in range(have + 1, lv + 1):
+            rid = scalar(
+                conn,
+                "INSERT INTO cert_request (learner_id, crystal_id, light, kind, evidence, created_by) "
+                "VALUES (:l, :c, :g, 'initial', CAST(:e AS jsonb), :a) RETURNING id",
+                l=learner,
+                c=cid,
+                g=light,
+                e=json.dumps({"source": "demo"}),
+                a=admin,
+            )
+            execute(conn, "UPDATE cert_request SET status = 'waiting' WHERE id = :r", r=rid)
+            execute(
+                conn,
+                "INSERT INTO light_record (learner_id, crystal_id, light, kind, request_id, certified_by) "
+                "VALUES (:l, :c, :g, 'initial', :r, :a)",
+                l=learner,
+                c=cid,
+                g=light,
+                r=rid,
+                a=admin,
+            )
+            execute(
+                conn,
+                "UPDATE cert_request SET status = 'certified', decided_by = :a, decided_at = now() WHERE id = :r",
+                a=admin,
+                r=rid,
+            )
+    battles = data("battles/battles.json")
+    assert isinstance(battles, list)
+    for b in battles:
+        if not scalar(conn, "SELECT 1 FROM battle_def WHERE id = :i", i=b["id"]):
+            loader.insert_battle_def(conn, b, status="confirmed", created_kind="system", confirmed_by=admin)
+    a = d["agent"]
+    execute(
+        conn,
+        "INSERT INTO agent_account (name, access_client_id, operations) VALUES (:n, :c, :o) "
+        "ON CONFLICT (name) DO UPDATE SET operations = EXCLUDED.operations",
+        n=a["name"],
+        c=a["client_id"],
+        o=a["operations"],
+    )
+    for cid, v in d["map_dummy"].items():
+        if scalar(conn, "SELECT 1 FROM crystal WHERE id = :c", c=cid):
+            execute(
+                conn,
+                "INSERT INTO map_dummy (crystal_id, ex, lr) VALUES (:c, :e, :l) ON CONFLICT DO NOTHING",
+                c=cid,
+                e=v["ex"],
+                l=v["lr"],
+            )
+    audit.write(conn, "system", "mscb_ops", "demo.seed", {"people": len(ids)})
+    print(f"demo ready: people={len(ids)}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("bootstrap-admin")
+    b.add_argument("--email", required=True)
+    b.add_argument("--name", required=True)
+    b.add_argument("--sub")
+    sub.add_parser("load-rules")
+    lb = sub.add_parser("load-board")
+    lb.add_argument("--approver", required=True)
+    sub.add_parser("load-battles")
+    sub.add_parser("seed-demo")
+    sub.add_parser("verify-audit")
+    a = ap.parse_args()
+    with ops_conn() as conn:
+        if a.cmd == "bootstrap-admin":
+            bootstrap_admin(conn, a.email, a.name, a.sub)
+        elif a.cmd == "load-rules":
+            rs, wr, cs = data("rules/rule_set.json"), data("rules/wish_rules.json"), data("rules/consent_v1.json")
+            loader.load_rules(conn, rs, wr, cs)  # type: ignore[arg-type]
+            print("rules loaded")
+        elif a.cmd == "load-board":
+            no = loader.load_board(conn, data("board/board.json"), person_id(conn, a.approver))  # type: ignore[arg-type]
+            print(f"board loaded: version={no}" if no else "board already loaded")
+        elif a.cmd == "load-battles":
+            for bd in data("battles/battles.json"):  # type: ignore[attr-defined]
+                if not scalar(conn, "SELECT 1 FROM battle_def WHERE id = :i", i=bd["id"]):
+                    loader.insert_battle_def(conn, bd, status="draft", created_kind="system")
+            print("battles loaded as draft")
+        elif a.cmd == "seed-demo":
+            seed_demo(conn)
+        elif a.cmd == "verify-audit":
+            broken = scalar(conn, "SELECT audit_chain_broken()")
+            n = scalar(conn, "SELECT count(*) FROM audit_log")
+            print(f"audit rows={n} broken_at={broken}")
+            if broken is not None:
+                raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

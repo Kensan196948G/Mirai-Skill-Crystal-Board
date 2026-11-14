@@ -1,0 +1,2011 @@
+{
+ "areas": [
+  {
+   "id": "seko",
+   "name": "施工管理",
+   "alias": "築の領域",
+   "color": "#f3b450",
+   "center_deg": -135,
+   "era": 0
+  },
+  {
+   "id": "sekkei",
+   "name": "設計・解析",
+   "alias": "理の領域",
+   "color": "#7cc0ff",
+   "center_deg": -45,
+   "era": 0
+  },
+  {
+   "id": "senmon",
+   "name": "専門技術",
+   "alias": "匠の領域",
+   "color": "#6fe6b6",
+   "center_deg": 45,
+   "era": 0
+  },
+  {
+   "id": "shin",
+   "name": "洋上・環境",
+   "alias": "拓の領域",
+   "color": "#d99bff",
+   "center_deg": 135,
+   "era": 1
+  }
+ ],
+ "fields": [
+  {
+   "id": "concrete",
+   "area_id": "seko",
+   "name": "コンクリート施工",
+   "sort": 0,
+   "poc": true,
+   "era": 0,
+   "crystals": [
+    {
+     "id": "concrete-0",
+     "sort": 0,
+     "name": "配合と材料の基礎",
+     "learn": "水セメント比・単位水量・スランプが、強度と施工性にどう効くかを理解する。",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 4,
+     "ex": 2,
+     "lr": 1,
+     "x": 492.8,
+     "y": 665.5
+    },
+    {
+     "id": "concrete-1",
+     "sort": 1,
+     "name": "受入れ検査",
+     "learn": "スランプ・空気量・塩化物量・温度の試験手順と、判定に迷ったときの連絡手順を身につける。",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 4,
+     "ex": 3,
+     "lr": 1,
+     "x": 500.7,
+     "y": 633.9
+    },
+    {
+     "id": "concrete-2",
+     "sort": 2,
+     "name": "運搬・打込み計画",
+     "learn": "打込み順序・打上がり速度・ポンプ配置を、数量と時間から計画する。",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 4,
+     "ex": 4,
+     "lr": 0,
+     "x": 513.3,
+     "y": 603.9
+    },
+    {
+     "id": "concrete-3",
+     "sort": 3,
+     "name": "締固め",
+     "learn": "振動機の挿入間隔と時間、引抜き方を、打込み層の厚さに合わせて決める。",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 3,
+     "ex": 2,
+     "lr": 2,
+     "x": 409.5,
+     "y": 543.4
+    },
+    {
+     "id": "concrete-4",
+     "sort": 4,
+     "name": "打重ね・打継ぎ管理",
+     "learn": "打重ね時間間隔を管理し、下層と一体化させる手順と、コールドジョイントの防ぎ方を学ぶ。",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 3,
+     "ex": 3,
+     "lr": 4,
+     "x": 393.3,
+     "y": 578.2
+    },
+    {
+     "id": "concrete-5",
+     "sort": 5,
+     "name": "養生計画",
+     "learn": "湿潤養生の方法と期間を、セメントの種類と気温から計画する。",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 3,
+     "ex": 4,
+     "lr": 3,
+     "x": 381.2,
+     "y": 614.6
+    },
+    {
+     "id": "concrete-6",
+     "sort": 6,
+     "name": "暑中・寒中コンクリート",
+     "learn": "気温に応じた打込み温度の管理と、凍結・乾燥を防ぐ対策を計画する。",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 3,
+     "ex": 3,
+     "lr": 2,
+     "x": 373.5,
+     "y": 652.2
+    },
+    {
+     "id": "concrete-7",
+     "sort": 7,
+     "name": "ひび割れ抑制",
+     "learn": "温度ひび割れと乾燥収縮ひび割れの原因を見分け、誘発目地などの対策を選ぶ。",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 3,
+     "ex": 3,
+     "lr": 2,
+     "x": 256.1,
+     "y": 626.2
+    },
+    {
+     "id": "concrete-8",
+     "sort": 8,
+     "name": "品質記録と出来形管理",
+     "learn": "試験結果・打設記録・出来形を、後から追える形で残す。",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 3,
+     "ex": 4,
+     "lr": 1,
+     "x": 272.8,
+     "y": 558.5
+    },
+    {
+     "id": "concrete-9",
+     "sort": 9,
+     "name": "マスコンクリートの温度管理",
+     "learn": "部材寸法と配合から温度上昇を見積もり、打込み区画と養生で内外の温度差を抑える。",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 2,
+     "ex": 3,
+     "lr": 1,
+     "x": 299.8,
+     "y": 494.2
+    }
+   ]
+  },
+  {
+   "id": "katawaku",
+   "area_id": "seko",
+   "name": "型枠・支保工",
+   "sort": 1,
+   "poc": true,
+   "era": 0,
+   "crystals": [
+    {
+     "id": "katawaku-0",
+     "sort": 0,
+     "name": "型枠の構成と部材名称",
+     "learn": "せき板・端太・セパレータ・フォームタイなど、部材の役割を説明できるようにする。",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 3,
+     "ex": 1,
+     "lr": 0,
+     "x": 530.3,
+     "y": 576.2
+    },
+    {
+     "id": "katawaku-1",
+     "sort": 1,
+     "name": "せき板と締付け金物の選定",
+     "learn": "仕上がり・転用回数・側圧に応じて、材料と締付け間隔を選ぶ。",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 3,
+     "ex": 1,
+     "lr": 2,
+     "x": 551.5,
+     "y": 551.5
+    },
+    {
+     "id": "katawaku-2",
+     "sort": 2,
+     "name": "型枠の組立と精度管理",
+     "learn": "建入れ・通り・寸法の許容差を確認し、打設前の検査で是正する。",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 3,
+     "ex": 2,
+     "lr": 4,
+     "x": 576.2,
+     "y": 530.3
+    },
+    {
+     "id": "katawaku-3",
+     "sort": 3,
+     "name": "コンクリート側圧の考え方",
+     "learn": "打上がり速度・温度・打込み高さで側圧が変わることを理解し、計画に反映する。",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 3,
+     "ex": 1,
+     "lr": 3,
+     "x": 510.7,
+     "y": 429.7
+    },
+    {
+     "id": "katawaku-4",
+     "sort": 4,
+     "name": "支保工の荷重の流れ",
+     "learn": "せき板から根太、大引、支柱、基礎へと荷重が流れる順序を追えるようにする。",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 2,
+     "ex": 1,
+     "lr": 2,
+     "x": 480.6,
+     "y": 453.5
+    },
+    {
+     "id": "katawaku-5",
+     "sort": 5,
+     "name": "支保工設計計算書の読解",
+     "learn": "荷重条件・部材・照査項目（曲げ・せん断・たわみ）を読み、現場条件との違いに気づけるようにする。",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 2,
+     "ex": 2,
+     "lr": 2,
+     "x": 453.5,
+     "y": 480.6
+    },
+    {
+     "id": "katawaku-6",
+     "sort": 6,
+     "name": "主桁・大引の照査",
+     "learn": "等分布荷重を受ける梁として曲げ応力度とたわみを計算し、許容値と比べる。",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 2,
+     "ex": 3,
+     "lr": 1,
+     "x": 429.7,
+     "y": 510.7
+    },
+    {
+     "id": "katawaku-7",
+     "sort": 7,
+     "name": "支柱の座屈と水平つなぎ",
+     "learn": "支柱の長さと、水平つなぎ・筋かいの配置が耐力に与える影響を理解する。",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 2,
+     "ex": 1,
+     "lr": 1,
+     "x": 336.5,
+     "y": 434.8
+    },
+    {
+     "id": "katawaku-8",
+     "sort": 8,
+     "name": "脱型時期の判断",
+     "learn": "部位ごとに必要な強度と確認方法を理解し、取外しの順序を計画する。",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 1,
+     "ex": 2,
+     "lr": 0,
+     "x": 381.8,
+     "y": 381.8
+    },
+    {
+     "id": "katawaku-9",
+     "sort": 9,
+     "name": "特殊支保工（張出し・高所）",
+     "learn": "張出し部や高い支保工で増えるリスクと、追加で検討する項目を整理する。",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 1,
+     "ex": 3,
+     "lr": 2,
+     "x": 434.8,
+     "y": 336.5
+    },
+    {
+     "id": "katawaku-d0",
+     "sort": 10,
+     "name": "支保工の「鳴き」で沈下の兆候をつかむ",
+     "learn": "",
+     "ring": 4,
+     "deep": true,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": "h2",
+     "init": 0,
+     "ex": 1,
+     "lr": 4,
+     "x": 296.9,
+     "y": 296.9
+    }
+   ]
+  },
+  {
+   "id": "kotei",
+   "area_id": "seko",
+   "name": "工程・安全管理",
+   "sort": 2,
+   "poc": false,
+   "era": 0,
+   "crystals": [
+    {
+     "id": "kotei-0",
+     "sort": 0,
+     "name": "手書きの工程表",
+     "learn": "",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": 1,
+     "gone": 2,
+     "seed": null,
+     "init": 0,
+     "ex": 6,
+     "lr": 3,
+     "x": 600.3,
+     "y": 515.2
+    },
+    {
+     "id": "kotei-1",
+     "sort": 1,
+     "name": "工程表の作成と読み方",
+     "learn": "",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 1,
+     "lr": 2,
+     "x": 622.5,
+     "y": 504.8
+    },
+    {
+     "id": "kotei-2",
+     "sort": 2,
+     "name": "進捗管理と出来高",
+     "learn": "",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 2,
+     "lr": 2,
+     "x": 578.2,
+     "y": 393.3
+    },
+    {
+     "id": "kotei-3",
+     "sort": 3,
+     "name": "リスクアセスメント",
+     "learn": "",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 6,
+     "lr": 1,
+     "x": 543.4,
+     "y": 409.5
+    },
+    {
+     "id": "kotei-4",
+     "sort": 4,
+     "name": "安全施設と作業手順",
+     "learn": "",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 0,
+     "lr": 1,
+     "x": 509.8,
+     "y": 292.2
+    }
+   ]
+  },
+  {
+   "id": "keikaku",
+   "area_id": "seko",
+   "name": "施工計画・仮設",
+   "sort": 3,
+   "poc": false,
+   "era": 0,
+   "crystals": [
+    {
+     "id": "keikaku-0",
+     "sort": 0,
+     "name": "紙の野帳による出来形記録",
+     "learn": "",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": 1,
+     "gone": 2,
+     "seed": null,
+     "init": 0,
+     "ex": 4,
+     "lr": 0,
+     "x": 645.6,
+     "y": 497.2
+    },
+    {
+     "id": "keikaku-1",
+     "sort": 1,
+     "name": "施工計画書の構成",
+     "learn": "",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 3,
+     "lr": 2,
+     "x": 669.6,
+     "y": 492.2
+    },
+    {
+     "id": "keikaku-2",
+     "sort": 2,
+     "name": "仮設計画（足場・桟橋）",
+     "learn": "",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 3,
+     "lr": 4,
+     "x": 652.2,
+     "y": 373.5
+    },
+    {
+     "id": "keikaku-3",
+     "sort": 3,
+     "name": "土留め・締切り",
+     "learn": "",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 4,
+     "lr": 3,
+     "x": 614.6,
+     "y": 381.2
+    },
+    {
+     "id": "keikaku-4",
+     "sort": 4,
+     "name": "資機材と搬入の計画",
+     "learn": "",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 2,
+     "lr": 2,
+     "x": 609,
+     "y": 259.3
+    }
+   ]
+  },
+  {
+   "id": "kozo",
+   "area_id": "sekkei",
+   "name": "構造計算",
+   "sort": 4,
+   "poc": true,
+   "era": 0,
+   "crystals": [
+    {
+     "id": "kozo-0",
+     "sort": 0,
+     "name": "力のつり合いと支点反力",
+     "learn": "力とモーメントのつり合い式から、支点反力を求める。",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 2,
+     "ex": 0,
+     "lr": 2,
+     "x": 739.3,
+     "y": 493.7
+    },
+    {
+     "id": "kozo-1",
+     "sort": 1,
+     "name": "断面力図（M・S・N）",
+     "learn": "曲げモーメント・せん断力・軸力の図を描き、最大値の位置を読む。",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 2,
+     "ex": 2,
+     "lr": 1,
+     "x": 780,
+     "y": 505.8
+    },
+    {
+     "id": "kozo-2",
+     "sort": 2,
+     "name": "断面性能（I・Z）",
+     "learn": "断面二次モーメント I と断面係数 Z を、形鋼表と計算の両方から求める。",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 1,
+     "ex": 6,
+     "lr": 1,
+     "x": 817.4,
+     "y": 525.9
+    },
+    {
+     "id": "kozo-3",
+     "sort": 3,
+     "name": "応力度と許容応力度",
+     "learn": "σ = M / Z などで応力度を求め、許容値と比べる考え方を理解する。",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 1,
+     "ex": 0,
+     "lr": 0,
+     "x": 891.3,
+     "y": 431.1
+    },
+    {
+     "id": "kozo-4",
+     "sort": 4,
+     "name": "たわみの計算",
+     "learn": "梁のたわみ公式を使い、スパンと剛性の影響をつかむ。",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 1,
+     "ex": 2,
+     "lr": 2,
+     "x": 848.5,
+     "y": 405.3
+    },
+    {
+     "id": "kozo-5",
+     "sort": 5,
+     "name": "単純梁・片持ち梁の公式",
+     "learn": "代表的な荷重条件の最大曲げモーメントとたわみを、公式から素早く求める。",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 1,
+     "ex": 6,
+     "lr": 4,
+     "x": 802.2,
+     "y": 386.2
+    },
+    {
+     "id": "kozo-6",
+     "sort": 6,
+     "name": "鉄筋コンクリート断面の考え方",
+     "learn": "鉄筋が引張を、コンクリートが圧縮を受け持つ考え方と、かぶり・配筋の意味を理解する。",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 1,
+     "ex": 1,
+     "lr": 3,
+     "x": 753.6,
+     "y": 374.4
+    },
+    {
+     "id": "kozo-7",
+     "sort": 7,
+     "name": "座屈の基礎",
+     "learn": "細長い圧縮材が曲がって壊れる現象と、有効座屈長の考え方を理解する。",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 1,
+     "ex": 2,
+     "lr": 2,
+     "x": 784.3,
+     "y": 258
+    },
+    {
+     "id": "kozo-8",
+     "sort": 8,
+     "name": "不静定構造の入口",
+     "learn": "連続梁などで、反力がつり合い式だけでは決まらない理由を理解する。",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 6,
+     "lr": 2,
+     "x": 871.4,
+     "y": 283.9
+    },
+    {
+     "id": "kozo-9",
+     "sort": 9,
+     "name": "計算書のまとめ方と概算チェック",
+     "learn": "条件、計算、判定の順に書き、概算で桁違いがないかを確かめる。",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 1,
+     "lr": 1,
+     "x": 951.5,
+     "y": 326.9
+    },
+    {
+     "id": "kozo-d0",
+     "sort": 10,
+     "name": "計算書の桁違いを暗算で見抜く",
+     "learn": "",
+     "ring": 4,
+     "deep": true,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": "h4",
+     "init": 0,
+     "ex": 2,
+     "lr": 1,
+     "x": 917.1,
+     "y": 173
+    }
+   ]
+  },
+  {
+   "id": "jiban",
+   "area_id": "sekkei",
+   "name": "地盤・基礎設計",
+   "sort": 5,
+   "poc": false,
+   "era": 0,
+   "crystals": [
+    {
+     "id": "jiban-0",
+     "sort": 0,
+     "name": "土質試験の読み方",
+     "learn": "",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 7,
+     "lr": 0,
+     "x": 843.9,
+     "y": 547.1
+    },
+    {
+     "id": "jiban-1",
+     "sort": 1,
+     "name": "地盤の支持力",
+     "learn": "",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 0,
+     "lr": 2,
+     "x": 861.4,
+     "y": 565.6
+    },
+    {
+     "id": "jiban-2",
+     "sort": 2,
+     "name": "沈下と圧密",
+     "learn": "",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 5,
+     "lr": 4,
+     "x": 940.3,
+     "y": 473.8
+    },
+    {
+     "id": "jiban-3",
+     "sort": 3,
+     "name": "液状化の基礎",
+     "learn": "",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 3,
+     "lr": 3,
+     "x": 1027.7,
+     "y": 391.6
+    }
+   ]
+  },
+  {
+   "id": "kui",
+   "area_id": "sekkei",
+   "name": "杭基礎",
+   "sort": 6,
+   "poc": false,
+   "era": 0,
+   "crystals": [
+    {
+     "id": "kui-0",
+     "sort": 0,
+     "name": "杭の種類と工法",
+     "learn": "既製杭・場所打ち杭の違いと、地盤条件に応じた工法の選び方を整理する。",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 2,
+     "ex": 1,
+     "lr": 2,
+     "x": 878.2,
+     "y": 588.9
+    },
+    {
+     "id": "kui-1",
+     "sort": 1,
+     "name": "支持力の考え方",
+     "learn": "先端支持力と周面摩擦力の合計から、杭1本が支えられる力を見積もる。",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 1,
+     "ex": 1,
+     "lr": 2,
+     "x": 892.9,
+     "y": 617.1
+    },
+    {
+     "id": "kui-2",
+     "sort": 2,
+     "name": "施工管理（打止め・出来形）",
+     "learn": "",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 1,
+     "ex": 6,
+     "lr": 1,
+     "x": 1003.2,
+     "y": 569.7
+    },
+    {
+     "id": "kui-3",
+     "sort": 3,
+     "name": "載荷試験の種類",
+     "learn": "",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 1,
+     "ex": 1,
+     "lr": 1,
+     "x": 980,
+     "y": 525.3
+    },
+    {
+     "id": "kui-4",
+     "sort": 4,
+     "name": "杭頭処理と結合",
+     "learn": "",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 1,
+     "ex": 2,
+     "lr": 0,
+     "x": 1098.8,
+     "y": 491.5
+    },
+    {
+     "id": "kui-d0",
+     "sort": 5,
+     "name": "打止め時の貫入量の読み方",
+     "learn": "",
+     "ring": 4,
+     "deep": true,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": "h3",
+     "init": 0,
+     "ex": 7,
+     "lr": 2,
+     "x": 1205.1,
+     "y": 435.8
+    }
+   ]
+  },
+  {
+   "id": "fem",
+   "area_id": "sekkei",
+   "name": "FEM解析",
+   "sort": 7,
+   "poc": false,
+   "era": 0,
+   "crystals": [
+    {
+     "id": "fem-0",
+     "sort": 0,
+     "name": "モデル化の基礎",
+     "learn": "",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 2,
+     "lr": 4,
+     "x": 902.4,
+     "y": 644.1
+    },
+    {
+     "id": "fem-1",
+     "sort": 1,
+     "name": "メッシュと境界条件",
+     "learn": "",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 5,
+     "lr": 3,
+     "x": 907.7,
+     "y": 669
+    },
+    {
+     "id": "fem-2",
+     "sort": 2,
+     "name": "線形解析の結果の読み方",
+     "learn": "",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 3,
+     "lr": 2,
+     "x": 1022.8,
+     "y": 631.6
+    },
+    {
+     "id": "fem-3",
+     "sort": 3,
+     "name": "非線形解析の入口",
+     "learn": "",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 3,
+     "lr": 2,
+     "x": 1140.2,
+     "y": 606.8
+    },
+    {
+     "id": "fem-d0",
+     "sort": 4,
+     "name": "AI解析結果の検証",
+     "learn": "",
+     "ring": 4,
+     "deep": true,
+     "era": 2,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 1,
+     "lr": 1,
+     "x": 1257.6,
+     "y": 581.9
+    }
+   ]
+  },
+  {
+   "id": "kowan",
+   "area_id": "senmon",
+   "name": "港湾構造物",
+   "sort": 8,
+   "poc": false,
+   "era": 0,
+   "crystals": [
+    {
+     "id": "kowan-0",
+     "sort": 0,
+     "name": "ケーソンの製作と据付",
+     "learn": "",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 6,
+     "lr": 1,
+     "x": 904.3,
+     "y": 748.4
+    },
+    {
+     "id": "kowan-1",
+     "sort": 1,
+     "name": "桟橋上部工",
+     "learn": "",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 1,
+     "lr": 0,
+     "x": 881.9,
+     "y": 805
+    },
+    {
+     "id": "kowan-2",
+     "sort": 2,
+     "name": "防波堤・護岸の構造",
+     "learn": "",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 2,
+     "lr": 2,
+     "x": 985.8,
+     "y": 865
+    },
+    {
+     "id": "kowan-3",
+     "sort": 3,
+     "name": "浚渫・埋立",
+     "learn": "",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 6,
+     "lr": 4,
+     "x": 1021.1,
+     "y": 776.1
+    },
+    {
+     "id": "kowan-4",
+     "sort": 4,
+     "name": "海上作業の気象・海象判断",
+     "learn": "",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 1,
+     "lr": 0,
+     "x": 1118.2,
+     "y": 866.1
+    },
+    {
+     "id": "kowan-d0",
+     "sort": 5,
+     "name": "潮位を読んだ打設段取り",
+     "learn": "",
+     "ring": 4,
+     "deep": true,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": "h1",
+     "init": 0,
+     "ex": 5,
+     "lr": 2,
+     "x": 1229.7,
+     "y": 910.4
+    }
+   ]
+  },
+  {
+   "id": "ict",
+   "area_id": "senmon",
+   "name": "ICT・BIM/CIM",
+   "sort": 9,
+   "poc": false,
+   "era": 0,
+   "crystals": [
+    {
+     "id": "ict-0",
+     "sort": 0,
+     "name": "3次元測量（点群）",
+     "learn": "",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 3,
+     "lr": 2,
+     "x": 848.5,
+     "y": 848.5
+    },
+    {
+     "id": "ict-1",
+     "sort": 1,
+     "name": "BIM/CIMモデルの作成",
+     "learn": "",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 2,
+     "lr": 1,
+     "x": 810.2,
+     "y": 878.7
+    },
+    {
+     "id": "ict-2",
+     "sort": 2,
+     "name": "ICT施工（マシンガイダンス）",
+     "learn": "",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 4,
+     "lr": 1,
+     "x": 904.7,
+     "y": 958.9
+    },
+    {
+     "id": "ict-3",
+     "sort": 3,
+     "name": "4D工程シミュレーション",
+     "learn": "",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 0,
+     "lr": 1,
+     "x": 979.1,
+     "y": 1053
+    },
+    {
+     "id": "ict-d0",
+     "sort": 4,
+     "name": "遠隔臨場の段取り",
+     "learn": "",
+     "ring": 4,
+     "deep": true,
+     "era": 1,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 1,
+     "lr": 2,
+     "x": 1053.5,
+     "y": 1147.1
+    }
+   ]
+  },
+  {
+   "id": "rnd",
+   "area_id": "senmon",
+   "name": "研究開発",
+   "sort": 10,
+   "poc": false,
+   "era": 0,
+   "crystals": [
+    {
+     "id": "rnd-0",
+     "sort": 0,
+     "name": "実験計画と計測",
+     "learn": "",
+     "ring": 1,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 2,
+     "lr": 4,
+     "x": 754.4,
+     "y": 902.8
+    },
+    {
+     "id": "rnd-1",
+     "sort": 1,
+     "name": "技術報告・論文のまとめ",
+     "learn": "",
+     "ring": 2,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 7,
+     "lr": 3,
+     "x": 785.4,
+     "y": 1018.8
+    },
+    {
+     "id": "rnd-2",
+     "sort": 2,
+     "name": "新技術の現場実証",
+     "learn": "",
+     "ring": 3,
+     "deep": false,
+     "era": 0,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 2,
+     "lr": 2,
+     "x": 816.5,
+     "y": 1134.7
+    }
+   ]
+  },
+  {
+   "id": "yojo",
+   "area_id": "shin",
+   "name": "洋上・環境",
+   "sort": 11,
+   "poc": false,
+   "era": 1,
+   "crystals": [
+    {
+     "id": "yojo-0",
+     "sort": 0,
+     "name": "洋上風力の基礎施工",
+     "learn": "",
+     "ring": 1,
+     "deep": false,
+     "era": 1,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 1,
+     "lr": 2,
+     "x": 611.3,
+     "y": 890.3
+    },
+    {
+     "id": "yojo-1",
+     "sort": 1,
+     "name": "低炭素コンクリートの配合と施工",
+     "learn": "",
+     "ring": 1,
+     "deep": false,
+     "era": 1,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 2,
+     "lr": 1,
+     "x": 509.7,
+     "y": 788.7
+    },
+    {
+     "id": "yojo-2",
+     "sort": 2,
+     "name": "藻場・干潟の造成",
+     "learn": "",
+     "ring": 2,
+     "deep": false,
+     "era": 1,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 1,
+     "lr": 1,
+     "x": 466.7,
+     "y": 933.3
+    },
+    {
+     "id": "yojo-3",
+     "sort": 3,
+     "name": "海域環境のモニタリング",
+     "learn": "",
+     "ring": 3,
+     "deep": false,
+     "era": 1,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 2,
+     "lr": 0,
+     "x": 381.8,
+     "y": 1018.2
+    },
+    {
+     "id": "yojo-d0",
+     "sort": 4,
+     "name": "自律施工機械の監理",
+     "learn": "",
+     "ring": 4,
+     "deep": true,
+     "era": 2,
+     "fade": null,
+     "gone": null,
+     "seed": null,
+     "init": 0,
+     "ex": 7,
+     "lr": 2,
+     "x": 296.9,
+     "y": 1103.1
+    }
+   ]
+  }
+ ],
+ "seeds": {
+  "h1": {
+   "owner": "m1",
+   "init": "seed",
+   "src": "聞き取りの記録（海上工事の回）",
+   "txt": "干満を見込んで、打設の開始時刻と打継ぎ位置を先に決める。潮が上がる前に下段を仕上げる段取りを組む。"
+  },
+  "h2": {
+   "owner": "m1",
+   "init": "seed",
+   "src": "過去の施工検討書への手書きメモ",
+   "txt": "打設中、くさびのゆるみや支柱まわりの音の変化に気づいたら、いったん打込みを止めて沈下を測る。"
+  },
+  "h3": {
+   "owner": "m4",
+   "init": "seed",
+   "src": "聞き取りの記録（杭工事の回）",
+   "txt": "打止め付近では、1打あたりの貫入量とリバウンド量の変化を並べて見て、支持層への到達を判断する。"
+  },
+  "h4": {
+   "owner": "m3",
+   "init": "born",
+   "src": "設計レビューの議事メモ",
+   "txt": "計算書を受け取ったら、まず wL²/8 の暗算で曲げモーメントの桁を確かめる。"
+  }
+ },
+ "mentors": [
+  {
+   "id": "m1",
+   "name": "潮見 匠",
+   "dept": "技術部",
+   "yrs": 28,
+   "fields": [
+    "katawaku",
+    "keikaku"
+   ],
+   "tags": [
+    "型枠",
+    "支保工",
+    "支保工計算",
+    "計算書",
+    "特殊支保工",
+    "仮設計画",
+    "足場"
+   ]
+  },
+  {
+   "id": "m2",
+   "name": "磯部 航",
+   "dept": "工事部",
+   "yrs": 22,
+   "fields": [
+    "concrete"
+   ],
+   "tags": [
+    "コンクリート",
+    "マスコンクリート",
+    "温度管理",
+    "暑中",
+    "寒中",
+    "打継ぎ",
+    "養生",
+    "ひび割れ"
+   ]
+  },
+  {
+   "id": "m3",
+   "name": "灘 浩一郎",
+   "dept": "設計部",
+   "yrs": 25,
+   "fields": [
+    "kozo"
+   ],
+   "tags": [
+    "構造計算",
+    "鉄筋コンクリート",
+    "計算書",
+    "断面力",
+    "概算チェック"
+   ]
+  },
+  {
+   "id": "m4",
+   "name": "浜崎 澪",
+   "dept": "技術部 基礎グループ",
+   "yrs": 17,
+   "fields": [
+    "kui",
+    "jiban"
+   ],
+   "tags": [
+    "鋼管杭",
+    "衝撃載荷試験",
+    "載荷試験",
+    "杭",
+    "支持力",
+    "打止め",
+    "地盤"
+   ]
+  },
+  {
+   "id": "m5",
+   "name": "堤 千尋",
+   "dept": "技術研究所",
+   "yrs": 12,
+   "fields": [
+    "fem",
+    "rnd"
+   ],
+   "tags": [
+    "FEM",
+    "非線形解析",
+    "解析",
+    "実験",
+    "計測",
+    "研究"
+   ]
+  },
+  {
+   "id": "m6",
+   "name": "岬 良太",
+   "dept": "工事部 海上工事グループ",
+   "yrs": 30,
+   "fields": [
+    "kowan"
+   ],
+   "tags": [
+    "ケーソン",
+    "据付",
+    "桟橋",
+    "海象",
+    "浚渫",
+    "防波堤",
+    "港湾"
+   ]
+  },
+  {
+   "id": "m7",
+   "name": "湊 あかり",
+   "dept": "工事部 ICT施工グループ",
+   "yrs": 9,
+   "fields": [
+    "ict"
+   ],
+   "tags": [
+    "BIM",
+    "CIM",
+    "点群",
+    "3次元",
+    "4D",
+    "ICT施工"
+   ]
+  }
+ ],
+ "battles": [
+  {
+   "id": "b1",
+   "foe": "冷え継ぎの影",
+   "art": "shade",
+   "sk": "concrete-4",
+   "target": 4,
+   "hp": 240,
+   "intro": "打ち重ねた層のすき間に棲む影。打設が止まると現れる。",
+   "techs": [
+    "concrete-2",
+    "concrete-3",
+    "concrete-4",
+    "concrete-5",
+    "concrete-6",
+    "concrete-0"
+   ],
+   "ally": "m2",
+   "st": [
+    {
+     "n": "時を奪う",
+     "o": "ポンプ車が止まった。下の層が固まりはじめる。",
+     "w": [
+      "concrete-4",
+      "concrete-2"
+     ],
+     "d": 20,
+     "y": "打重ねの間隔と打込みの段取りを押さえれば、固まる前に次の層を打てる。"
+    },
+    {
+     "n": "層を裂く",
+     "o": "上下の層の境目に、すき間が走る。",
+     "w": [
+      "concrete-3"
+     ],
+     "d": 22,
+     "y": "振動機を下の層まで差し込めば、上下が一体になる。"
+    },
+    {
+     "n": "熱を奪う",
+     "o": "冷たい風が、打ち上がった面を乾かしていく。",
+     "w": [
+      "concrete-5",
+      "concrete-6"
+     ],
+     "d": 18,
+     "y": "養生で温度と湿り気を保てば、表面は守られる。"
+    }
+   ]
+  },
+  {
+   "id": "b2",
+   "foe": "側圧の巨人",
+   "art": "giant",
+   "sk": "katawaku-3",
+   "target": 4,
+   "hp": 250,
+   "intro": "型枠の内側から押し広げる巨人。打ち上がりが速いほど力を増す。",
+   "techs": [
+    "katawaku-1",
+    "katawaku-2",
+    "katawaku-3",
+    "katawaku-7",
+    "concrete-2",
+    "katawaku-0"
+   ],
+   "ally": "m1",
+   "st": [
+    {
+     "n": "押し広げる",
+     "o": "巨人が型枠を内側から押す。締付けがきしむ。",
+     "w": [
+      "katawaku-1",
+      "katawaku-3"
+     ],
+     "d": 22,
+     "y": "側圧を見込んで締付けの間隔を決めておけば、型枠は開かない。"
+    },
+    {
+     "n": "急ぎ立てる",
+     "o": "打ち上がりが速すぎる。圧が一気に高まる。",
+     "w": [
+      "concrete-2",
+      "katawaku-3"
+     ],
+     "d": 24,
+     "y": "打上がりの速さを抑えれば、側圧は下がる。"
+    },
+    {
+     "n": "ゆがませる",
+     "o": "型枠の通りが、じわりと狂いはじめる。",
+     "w": [
+      "katawaku-2"
+     ],
+     "d": 18,
+     "y": "建入れと通りを打設前に確かめておけば、狂いに気づける。"
+    }
+   ]
+  },
+  {
+   "id": "b3",
+   "foe": "たわみの大蛇",
+   "art": "serpent",
+   "sk": "katawaku-6",
+   "target": 3,
+   "hp": 190,
+   "intro": "桁にからみつき、中央をしならせる大蛇。",
+   "techs": [
+    "katawaku-4",
+    "katawaku-5",
+    "katawaku-6",
+    "katawaku-7",
+    "kozo-4",
+    "kozo-3"
+   ],
+   "ally": "m1",
+   "st": [
+    {
+     "n": "のしかかる",
+     "o": "大蛇が桁の中央に体重をかける。",
+     "w": [
+      "katawaku-6",
+      "kozo-3"
+     ],
+     "d": 20,
+     "y": "曲げ応力度を照査しておけば、桁が耐えられるかが分かる。"
+    },
+    {
+     "n": "しならせる",
+     "o": "桁が弓なりに下がっていく。",
+     "w": [
+      "kozo-4",
+      "katawaku-6"
+     ],
+     "d": 20,
+     "y": "たわみを計算しておけば、変形が許容に収まるかが分かる。"
+    },
+    {
+     "n": "足をすくう",
+     "o": "大蛇の尾が、支柱の根元を払う。",
+     "w": [
+      "katawaku-7",
+      "katawaku-4"
+     ],
+     "d": 22,
+     "y": "荷重の流れと水平つなぎを押さえれば、支柱は倒れない。"
+    }
+   ]
+  },
+  {
+   "id": "b4",
+   "foe": "沈みの沼主",
+   "art": "swamp",
+   "sk": "kui-1",
+   "target": 2,
+   "hp": 150,
+   "intro": "やわらかい地盤にひそみ、構造物を引きずり込む沼の主。",
+   "techs": [
+    "kui-0",
+    "kui-1",
+    "kui-2",
+    "kui-3",
+    "jiban-0",
+    "jiban-1"
+   ],
+   "ally": "m4",
+   "st": [
+    {
+     "n": "引きずり込む",
+     "o": "足もとの地盤が、ゆっくり沈む。",
+     "w": [
+      "kui-1",
+      "jiban-1"
+     ],
+     "d": 20,
+     "y": "先端と周面で支える力を見積もれば、沈まない深さが分かる。"
+    },
+    {
+     "n": "層を偽る",
+     "o": "固い層に届いたように見せかけてくる。",
+     "w": [
+      "kui-2",
+      "kui-3",
+      "jiban-0"
+     ],
+     "d": 20,
+     "y": "打止めの管理と載荷試験で、本当に支持層に届いたかを確かめられる。"
+    },
+    {
+     "n": "泥を噴く",
+     "o": "杭のまわりの土が乱される。",
+     "w": [
+      "kui-0"
+     ],
+     "d": 16,
+     "y": "地盤に合った工法を選べば、まわりを乱さずに施工できる。"
+    }
+   ]
+  },
+  {
+   "id": "b5",
+   "foe": "片持ちの魔像",
+   "art": "statue",
+   "sk": "kozo-5",
+   "target": 2,
+   "hp": 150,
+   "intro": "張り出した腕木に宿る石像。根元と先端を交互に狙う。",
+   "techs": [
+    "kozo-0",
+    "kozo-1",
+    "kozo-4",
+    "kozo-5",
+    "kozo-7",
+    "kozo-2"
+   ],
+   "ally": "m3",
+   "st": [
+    {
+     "n": "根元をねじる",
+     "o": "魔像が腕木の根元に力を集める。",
+     "w": [
+      "kozo-1",
+      "kozo-5"
+     ],
+     "d": 20,
+     "y": "片持ち梁の曲げは根元で最大になる。そこを固めれば折れない。"
+    },
+    {
+     "n": "先をしならせる",
+     "o": "腕木の先が、大きく下がる。",
+     "w": [
+      "kozo-4"
+     ],
+     "d": 18,
+     "y": "先端のたわみを見積もれば、長さと断面を決められる。"
+    },
+    {
+     "n": "支えを外す",
+     "o": "支点がぐらつきはじめる。",
+     "w": [
+      "kozo-0"
+     ],
+     "d": 20,
+     "y": "反力を求めておけば、支点に必要な強さが分かる。"
+    }
+   ]
+  }
+ ],
+ "goals": [
+  {
+   "kw": [
+    "設計",
+    "技術部",
+    "構造計算"
+   ],
+   "title": "設計を担う技師への道",
+   "steps": [
+    [
+     "kozo",
+     2
+    ],
+    [
+     "jiban",
+     1
+    ],
+    [
+     "kui",
+     2
+    ],
+    [
+     "fem",
+     1
+    ]
+   ]
+  },
+  {
+   "kw": [
+    "港湾",
+    "桟橋",
+    "岸壁",
+    "防波堤",
+    "海上",
+    "ケーソン"
+   ],
+   "title": "港を築く技師への道",
+   "steps": [
+    [
+     "concrete",
+     4
+    ],
+    [
+     "kui",
+     2
+    ],
+    [
+     "kowan",
+     1
+    ]
+   ]
+  },
+  {
+   "kw": [
+    "BIM",
+    "CIM",
+    "ICT",
+    "3D",
+    "デジタル",
+    "点群"
+   ],
+   "title": "デジタルで現場を導く道",
+   "steps": [
+    [
+     "keikaku",
+     1
+    ],
+    [
+     "kotei",
+     1
+    ],
+    [
+     "ict",
+     1
+    ]
+   ]
+  },
+  {
+   "kw": [
+    "研究",
+    "開発",
+    "解析",
+    "新技術"
+   ],
+   "title": "研究で技を拓く道",
+   "steps": [
+    [
+     "kozo",
+     3
+    ],
+    [
+     "fem",
+     1
+    ],
+    [
+     "rnd",
+     1
+    ]
+   ]
+  },
+  {
+   "kw": [
+    "所長",
+    "現場",
+    "施工管理",
+    "工事",
+    "監理"
+   ],
+   "title": "現場を束ねる所長への道",
+   "steps": [
+    [
+     "kotei",
+     1
+    ],
+    [
+     "keikaku",
+     1
+    ],
+    [
+     "katawaku",
+     3
+    ],
+    [
+     "concrete",
+     4
+    ]
+   ]
+  },
+  {
+   "kw": [
+    "洋上",
+    "風力",
+    "環境",
+    "脱炭素"
+   ],
+   "title": "海の新しい領域を拓く道",
+   "steps": [
+    [
+     "kowan",
+     1
+    ],
+    [
+     "yojo",
+     1
+    ]
+   ]
+  }
+ ],
+ "goal_chips": [
+  "将来、技術部で設計を担当したい",
+  "港湾構造物の施工を任されたい",
+  "現場所長になりたい",
+  "研究開発に進みたい"
+ ],
+ "mentor_chips": [
+  "鋼管杭の衝撃載荷試験に詳しい人は？",
+  "マスコンクリートの温度管理を相談したい",
+  "支保工の計算書を見てほしい"
+ ]
+}

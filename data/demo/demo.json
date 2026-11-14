@@ -1,0 +1,577 @@
+{
+ "note": "実証実験の試験用。人物・所属・メールアドレスはすべて架空（example.invalid）。本番では使わない",
+ "people": [
+  {
+   "key": "learner",
+   "display_name": "朝日 陽向",
+   "dept": "工事部（試験）",
+   "email": "learner@mscb.example.invalid",
+   "roles": [
+    "learner"
+   ]
+  },
+  {
+   "key": "m1",
+   "display_name": "潮見 匠",
+   "dept": "技術部",
+   "email": "m1@mscb.example.invalid",
+   "roles": [
+    "supervisor",
+    "expert",
+    "admin"
+   ],
+   "mentor": {
+    "public": true,
+    "years": 28,
+    "tags": [
+     "型枠",
+     "支保工",
+     "支保工計算",
+     "計算書",
+     "特殊支保工",
+     "仮設計画",
+     "足場"
+    ]
+   }
+  },
+  {
+   "key": "exec",
+   "display_name": "高瀬 遥",
+   "dept": "経営企画部（試験）",
+   "email": "exec@mscb.example.invalid",
+   "roles": [
+    "exec"
+   ]
+  },
+  {
+   "key": "m2",
+   "display_name": "磯部 航",
+   "dept": "工事部",
+   "email": "m2@mscb.example.invalid",
+   "mentor": {
+    "public": true,
+    "years": 22,
+    "tags": [
+     "コンクリート",
+     "マスコンクリート",
+     "温度管理",
+     "暑中",
+     "寒中",
+     "打継ぎ",
+     "養生",
+     "ひび割れ"
+    ]
+   },
+   "roles": []
+  },
+  {
+   "key": "m3",
+   "display_name": "灘 浩一郎",
+   "dept": "設計部",
+   "email": "m3@mscb.example.invalid",
+   "mentor": {
+    "public": true,
+    "years": 25,
+    "tags": [
+     "構造計算",
+     "鉄筋コンクリート",
+     "計算書",
+     "断面力",
+     "概算チェック"
+    ]
+   },
+   "roles": []
+  },
+  {
+   "key": "m4",
+   "display_name": "浜崎 澪",
+   "dept": "技術部 基礎グループ",
+   "email": "m4@mscb.example.invalid",
+   "mentor": {
+    "public": true,
+    "years": 17,
+    "tags": [
+     "鋼管杭",
+     "衝撃載荷試験",
+     "載荷試験",
+     "杭",
+     "支持力",
+     "打止め",
+     "地盤"
+    ]
+   },
+   "roles": []
+  },
+  {
+   "key": "m5",
+   "display_name": "堤 千尋",
+   "dept": "技術研究所",
+   "email": "m5@mscb.example.invalid",
+   "mentor": {
+    "public": true,
+    "years": 12,
+    "tags": [
+     "FEM",
+     "非線形解析",
+     "解析",
+     "実験",
+     "計測",
+     "研究"
+    ]
+   },
+   "roles": []
+  },
+  {
+   "key": "m6",
+   "display_name": "岬 良太",
+   "dept": "工事部 海上工事グループ",
+   "email": "m6@mscb.example.invalid",
+   "mentor": {
+    "public": true,
+    "years": 30,
+    "tags": [
+     "ケーソン",
+     "据付",
+     "桟橋",
+     "海象",
+     "浚渫",
+     "防波堤",
+     "港湾"
+    ]
+   },
+   "roles": []
+  },
+  {
+   "key": "m7",
+   "display_name": "湊 あかり",
+   "dept": "工事部 ICT施工グループ",
+   "email": "m7@mscb.example.invalid",
+   "mentor": {
+    "public": true,
+    "years": 9,
+    "tags": [
+     "BIM",
+     "CIM",
+     "点群",
+     "3次元",
+     "4D",
+     "ICT施工"
+    ]
+   },
+   "roles": []
+  }
+ ],
+ "certifiers": [
+  {
+   "field_id": "concrete",
+   "person": "m1"
+  },
+  {
+   "field_id": "katawaku",
+   "person": "m1"
+  },
+  {
+   "field_id": "kozo",
+   "person": "m1"
+  },
+  {
+   "field_id": "kui",
+   "person": "m1"
+  },
+  {
+   "field_id": "jiban",
+   "person": "m1"
+  }
+ ],
+ "supervisors": [
+  {
+   "learner": "learner",
+   "supervisor": "m1"
+  }
+ ],
+ "initial_lights": {
+  "learner": {
+   "concrete-0": 4,
+   "concrete-1": 4,
+   "concrete-2": 4,
+   "concrete-3": 3,
+   "concrete-4": 2,
+   "concrete-5": 3,
+   "concrete-6": 3,
+   "concrete-7": 3,
+   "concrete-8": 3,
+   "concrete-9": 2,
+   "katawaku-0": 3,
+   "katawaku-1": 3,
+   "katawaku-2": 3,
+   "katawaku-3": 2,
+   "katawaku-4": 2,
+   "katawaku-5": 2,
+   "katawaku-6": 2,
+   "katawaku-7": 2,
+   "katawaku-8": 1,
+   "katawaku-9": 1,
+   "kozo-0": 2,
+   "kozo-1": 2,
+   "kozo-2": 1,
+   "kozo-3": 1,
+   "kozo-4": 1,
+   "kozo-6": 1,
+   "kozo-7": 1,
+   "kui-0": 2,
+   "kui-2": 1,
+   "kui-3": 1,
+   "kui-4": 1
+  }
+ },
+ "seeds": [
+  {
+   "code": "h1",
+   "owner": "m1",
+   "body": "干満を見込んで、打設の開始時刻と打継ぎ位置を先に決める。潮が上がる前に下段を仕上げる段取りを組む。",
+   "source_label": "聞き取りの記録（海上工事の回）",
+   "status": "waiting"
+  },
+  {
+   "code": "h2",
+   "owner": "m1",
+   "body": "打設中、くさびのゆるみや支柱まわりの音の変化に気づいたら、いったん打込みを止めて沈下を測る。",
+   "source_label": "過去の施工検討書への手書きメモ",
+   "status": "waiting"
+  },
+  {
+   "code": "h3",
+   "owner": "m4",
+   "body": "打止め付近では、1打あたりの貫入量とリバウンド量の変化を並べて見て、支持層への到達を判断する。",
+   "source_label": "聞き取りの記録（杭工事の回）",
+   "status": "waiting"
+  },
+  {
+   "code": "h4",
+   "owner": "m3",
+   "body": "計算書を受け取ったら、まず wL²/8 の暗算で曲げモーメントの桁を確かめる。",
+   "source_label": "設計レビューの議事メモ",
+   "status": "crystal"
+  }
+ ],
+ "agent": {
+  "name": "mscb-worker",
+  "client_id": "mscb-worker-dev.access",
+  "operations": [
+   "cert.read",
+   "cert.sheet.write",
+   "seed.create",
+   "battle_def.draft",
+   "board_change.draft",
+   "map.read",
+   "priority.draft",
+   "import.draft"
+  ]
+ },
+ "map_dummy": {
+  "concrete-0": {
+   "ex": 2,
+   "lr": 1
+  },
+  "concrete-1": {
+   "ex": 3,
+   "lr": 1
+  },
+  "concrete-2": {
+   "ex": 4,
+   "lr": 0
+  },
+  "concrete-3": {
+   "ex": 2,
+   "lr": 2
+  },
+  "concrete-4": {
+   "ex": 3,
+   "lr": 4
+  },
+  "concrete-5": {
+   "ex": 4,
+   "lr": 3
+  },
+  "concrete-6": {
+   "ex": 3,
+   "lr": 2
+  },
+  "concrete-7": {
+   "ex": 3,
+   "lr": 2
+  },
+  "concrete-8": {
+   "ex": 4,
+   "lr": 1
+  },
+  "concrete-9": {
+   "ex": 3,
+   "lr": 1
+  },
+  "katawaku-0": {
+   "ex": 1,
+   "lr": 0
+  },
+  "katawaku-1": {
+   "ex": 1,
+   "lr": 2
+  },
+  "katawaku-2": {
+   "ex": 2,
+   "lr": 4
+  },
+  "katawaku-3": {
+   "ex": 1,
+   "lr": 3
+  },
+  "katawaku-4": {
+   "ex": 1,
+   "lr": 2
+  },
+  "katawaku-5": {
+   "ex": 2,
+   "lr": 2
+  },
+  "katawaku-6": {
+   "ex": 3,
+   "lr": 1
+  },
+  "katawaku-7": {
+   "ex": 1,
+   "lr": 1
+  },
+  "katawaku-8": {
+   "ex": 2,
+   "lr": 0
+  },
+  "katawaku-9": {
+   "ex": 3,
+   "lr": 2
+  },
+  "katawaku-d0": {
+   "ex": 1,
+   "lr": 4
+  },
+  "kotei-0": {
+   "ex": 6,
+   "lr": 3
+  },
+  "kotei-1": {
+   "ex": 1,
+   "lr": 2
+  },
+  "kotei-2": {
+   "ex": 2,
+   "lr": 2
+  },
+  "kotei-3": {
+   "ex": 6,
+   "lr": 1
+  },
+  "kotei-4": {
+   "ex": 0,
+   "lr": 1
+  },
+  "keikaku-0": {
+   "ex": 4,
+   "lr": 0
+  },
+  "keikaku-1": {
+   "ex": 3,
+   "lr": 2
+  },
+  "keikaku-2": {
+   "ex": 3,
+   "lr": 4
+  },
+  "keikaku-3": {
+   "ex": 4,
+   "lr": 3
+  },
+  "keikaku-4": {
+   "ex": 2,
+   "lr": 2
+  },
+  "kozo-0": {
+   "ex": 0,
+   "lr": 2
+  },
+  "kozo-1": {
+   "ex": 2,
+   "lr": 1
+  },
+  "kozo-2": {
+   "ex": 6,
+   "lr": 1
+  },
+  "kozo-3": {
+   "ex": 0,
+   "lr": 0
+  },
+  "kozo-4": {
+   "ex": 2,
+   "lr": 2
+  },
+  "kozo-5": {
+   "ex": 6,
+   "lr": 4
+  },
+  "kozo-6": {
+   "ex": 1,
+   "lr": 3
+  },
+  "kozo-7": {
+   "ex": 2,
+   "lr": 2
+  },
+  "kozo-8": {
+   "ex": 6,
+   "lr": 2
+  },
+  "kozo-9": {
+   "ex": 1,
+   "lr": 1
+  },
+  "kozo-d0": {
+   "ex": 2,
+   "lr": 1
+  },
+  "jiban-0": {
+   "ex": 7,
+   "lr": 0
+  },
+  "jiban-1": {
+   "ex": 0,
+   "lr": 2
+  },
+  "jiban-2": {
+   "ex": 5,
+   "lr": 4
+  },
+  "jiban-3": {
+   "ex": 3,
+   "lr": 3
+  },
+  "kui-0": {
+   "ex": 1,
+   "lr": 2
+  },
+  "kui-1": {
+   "ex": 1,
+   "lr": 2
+  },
+  "kui-2": {
+   "ex": 6,
+   "lr": 1
+  },
+  "kui-3": {
+   "ex": 1,
+   "lr": 1
+  },
+  "kui-4": {
+   "ex": 2,
+   "lr": 0
+  },
+  "kui-d0": {
+   "ex": 7,
+   "lr": 2
+  },
+  "fem-0": {
+   "ex": 2,
+   "lr": 4
+  },
+  "fem-1": {
+   "ex": 5,
+   "lr": 3
+  },
+  "fem-2": {
+   "ex": 3,
+   "lr": 2
+  },
+  "fem-3": {
+   "ex": 3,
+   "lr": 2
+  },
+  "fem-d0": {
+   "ex": 1,
+   "lr": 1
+  },
+  "kowan-0": {
+   "ex": 6,
+   "lr": 1
+  },
+  "kowan-1": {
+   "ex": 1,
+   "lr": 0
+  },
+  "kowan-2": {
+   "ex": 2,
+   "lr": 2
+  },
+  "kowan-3": {
+   "ex": 6,
+   "lr": 4
+  },
+  "kowan-4": {
+   "ex": 1,
+   "lr": 0
+  },
+  "kowan-d0": {
+   "ex": 5,
+   "lr": 2
+  },
+  "ict-0": {
+   "ex": 3,
+   "lr": 2
+  },
+  "ict-1": {
+   "ex": 2,
+   "lr": 1
+  },
+  "ict-2": {
+   "ex": 4,
+   "lr": 1
+  },
+  "ict-3": {
+   "ex": 0,
+   "lr": 1
+  },
+  "ict-d0": {
+   "ex": 1,
+   "lr": 2
+  },
+  "rnd-0": {
+   "ex": 2,
+   "lr": 4
+  },
+  "rnd-1": {
+   "ex": 7,
+   "lr": 3
+  },
+  "rnd-2": {
+   "ex": 2,
+   "lr": 2
+  },
+  "yojo-0": {
+   "ex": 1,
+   "lr": 2
+  },
+  "yojo-1": {
+   "ex": 2,
+   "lr": 1
+  },
+  "yojo-2": {
+   "ex": 1,
+   "lr": 1
+  },
+  "yojo-3": {
+   "ex": 2,
+   "lr": 0
+  },
+  "yojo-d0": {
+   "ex": 7,
+   "lr": 2
+  }
+ }
+}
