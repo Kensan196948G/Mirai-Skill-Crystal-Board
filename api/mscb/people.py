@@ -13,6 +13,7 @@ from .board import latest_published, rule, snapshot
 from .config import get_settings
 from .db import execute, row, rows, scalar
 from .errors import conflict, invalid, not_found
+from .inputs import as_int
 
 ROLES = ("learner", "supervisor", "expert", "exec", "admin")
 NO_MENTOR = "一致する相談先が見つかりませんでした。工法や試験の名前など、技の言葉を入れて探してください。"
@@ -67,11 +68,8 @@ def agree(conn: Connection, person_id: str, version: int) -> None:
 
 def put_profile(conn: Connection, person_id: str, body: dict[str, Any]) -> None:
     major = str(body.get("major") or "").strip() or None
-    try:
-        sites = int(body["sites"]) if body.get("sites") not in (None, "") else None
-        years = int(body["years"]) if body.get("years") not in (None, "") else None
-    except (TypeError, ValueError) as e:
-        raise invalid() from e
+    sites = as_int(body["sites"], -1_000_000, 1_000_000) if body.get("sites") not in (None, "") else None
+    years = as_int(body["years"], -1_000_000, 1_000_000) if body.get("years") not in (None, "") else None
     if (
         (major and len(major) > 100)
         or (sites is not None and not 0 <= sites <= 1000)
@@ -112,7 +110,7 @@ def put_mentor_profile(conn: Connection, person_id: str, body: dict[str, Any]) -
         raise invalid("公開する言葉は、30文字までを30個まで入れてください。")
     public = bool(body.get("public"))
     years = body.get("years")
-    if years is not None and (not isinstance(years, int) or not 0 <= years <= 80):
+    if years is not None and (isinstance(years, bool) or not isinstance(years, int) or not 0 <= years <= 80):
         raise invalid()
     clean = sorted({unicodedata.normalize("NFKC", t.strip()) for t in tags})
     execute(
@@ -272,6 +270,8 @@ def set_certifier(conn: Connection, admin_id: str, body: dict[str, Any]) -> None
         raise invalid()
     if kind == "certifier":
         f, p = body.get("field_id"), body.get("person_id")
+        if not isinstance(f, str) or not isinstance(p, str):
+            raise invalid("分野と人を確かめてください。")
         if not scalar(conn, "SELECT 1 FROM field WHERE id = :f", f=f):
             raise invalid("分野を確かめてください。")
         if action == "grant":

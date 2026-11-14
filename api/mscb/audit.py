@@ -23,10 +23,25 @@ def write(conn: Connection, actor_kind: str, actor_id: str, action: str, target:
     )
 
 
+# 拒否の記録に残す対象の大きさの上限（文字数）。本文の値をそのまま入れるため、大きすぎるものは要約にする
+DENIED_TARGET_MAX = 500
+
+
+def safe_target(target: dict[str, Any]) -> dict[str, Any]:
+    """拒否の記録の対象を、必ず jsonb に入る小さな形にする（NaN・Infinity は jsonb に入らず、記録が抜けていた）。"""
+    try:
+        s = json.dumps(target, ensure_ascii=False, allow_nan=False)
+    except (TypeError, ValueError):
+        return {"target_invalid": True}
+    if len(s) > DENIED_TARGET_MAX:
+        return {"target_truncated": True, "size": len(s)}
+    return target
+
+
 def write_denied(actor_kind: str, actor_id: str, action: str, target: dict[str, Any], kind: str) -> None:
     """拒否を、業務のトランザクションとは別に残す（業務の取り消しに巻き込まれないように）。"""
     try:
         with tx(kind) as conn:
-            write(conn, actor_kind, actor_id, action, target, "denied")
+            write(conn, actor_kind, actor_id, action, safe_target(target), "denied")
     except Exception:  # 記録の失敗で、拒否の応答を変えない
         log.exception("audit write failed for denied %s", action)

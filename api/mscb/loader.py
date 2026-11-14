@@ -135,13 +135,30 @@ def insert_battle_def(
     bid = str(b.get("id") or "")
     techs = b.get("tech_ids") or []
     stances = b.get("stances") or []
-    if not bid or len(bid) > 40 or not isinstance(techs, list) or len(techs) != 6 or len(set(techs)) != 6:
+    if (
+        not bid
+        or len(bid) > 40
+        or not isinstance(techs, list)
+        or any(not isinstance(t, str) for t in techs)
+        or len(techs) != 6
+        or len(set(techs)) != 6
+    ):
         raise invalid("戦いの番号と、使える技（6個）を確かめてください。")
     if b.get("light") not in (1, 3) or not isinstance(b.get("hp"), int) or b["hp"] <= 0:
         raise invalid("対象の灯（1か3）と体力を確かめてください。")
     known = scalar(conn, "SELECT count(*) FROM crystal WHERE id = ANY(:t)", t=[*techs, b.get("crystal_id")])
     if known != len(set([*techs, b.get("crystal_id")])):
         raise invalid("盤にない結晶が含まれています。")
+    if not isinstance(stances, list) or any(
+        not isinstance(s, dict)
+        or not isinstance(s.get("weak_ids"), list)
+        or any(not isinstance(w, str) for w in s["weak_ids"])
+        or any(not isinstance(s.get(k), str) or not s[k].strip() for k in ("name", "omen", "why"))
+        or isinstance(s.get("no"), bool)
+        or s.get("no") not in (0, 1, 2)
+        for s in stances
+    ):
+        raise invalid("構えの形（番号・名前・兆し・効く技・理由）を確かめてください。")
     if len(stances) != 3 or any(
         not set(s.get("weak_ids") or []) <= set(techs)
         or not 1 <= len(s.get("weak_ids") or []) <= 3
