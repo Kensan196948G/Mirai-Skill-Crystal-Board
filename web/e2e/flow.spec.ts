@@ -1,0 +1,139 @@
+/**
+ * 画面の受入条件（承認した設計案 2026-11-14）:
+ * ① 3つの役割で 戦い→申請→認定→点灯 が画面で通る
+ * ② キーボードで結晶を選べ、フォーカスが見える
+ * ④ 登録なし・同意・AI停止などの状態が出る
+ * ⑤ 幅390 で書が下半分に重なる
+ */
+import { execFileSync } from 'node:child_process';
+import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+
+const token = (who: string): string => {
+  const t = process.env[`MSCB_E2E_TOKEN_${who.toUpperCase()}`];
+  if (!t) throw new Error(`MSCB_E2E_TOKEN_${who.toUpperCase()} がありません（scripts/e2e_web.sh から動かす）`);
+  return t;
+};
+const shots = process.env.MSCB_E2E_SHOTS;
+
+async function as(browser: Browser, who: string, viewport = { width: 1320, height: 820 }): Promise<{ ctx: BrowserContext; page: Page }> {
+  const ctx = await browser.newContext({ extraHTTPHeaders: { 'Cf-Access-Jwt-Assertion': token(who) }, viewport });
+  const page = await ctx.newPage();
+  return { ctx, page };
+}
+
+async function consent(page: Page): Promise<void> {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: '技晶盤を使う前に' })).toBeVisible();
+  await expect(page.getByText('順位づけや人事評価には使いません。')).toBeVisible();
+  await page.getByRole('button', { name: '同意して、盤をひらく' }).click();
+  await expect(page.locator('#board .cr').first()).toBeVisible();
+}
+
+function runWorker(): void {
+  const root = process.env.MSCB_E2E_ROOT ?? '..';
+  execFileSync(`${root}/.venv/bin/python`, ['-m', 'mscb_worker', 'run-once'], { cwd: root, env: { ...process.env, PYTHONPATH: 'api:worker:.' } });
+}
+
+test.describe.configure({ mode: 'serial' });
+
+test('登録のない人には、盤を出さない', async ({ browser }) => {
+  const { ctx, page } = await as(browser, 'nobody');
+  await page.goto('/');
+  await expect(page.getByText('利用の登録がありません。管理者にお知らせください。')).toBeVisible();
+  await expect(page.locator('#board .cr')).toHaveCount(0);
+  await ctx.close();
+});
+
+test('① 戦い → 申請 → 認定 → 点灯 を3つの役割で通す', async ({ browser }) => {
+  // 若手技師: 同意 → 集中の輪を切る → 戦う → 勝つ → 申請
+  const L = await as(browser, 'learner');
+  await consent(L.page);
+  await expect(L.page.getByRole('navigation', { name: '視点' }).getByRole('button')).toHaveText(['若手技師']);
+  await expect(L.page.getByRole('button', { name: '管理', exact: true })).toHaveCount(0);
+  await L.page.getByRole('button', { name: 'この盤について' }).click();
+  await L.page.getByLabel('集中の輪を使う').uncheck();
+  await expect(L.page.getByLabel('集中の輪を使う')).not.toBeChecked();
+  await L.page.getByRole('navigation', { name: '機能' }).getByRole('button', { name: '現場の戦い' }).click();
+  const card = L.page.locator('.card', { hasText: '冷え継ぎの影' });
+  await card.getByRole('button', { name: '挑む' }).click();
+  const battle = L.page.getByRole('dialog', { name: /現場の戦い/ });
+  await expect(battle).toBeVisible();
+  if (shots) await L.page.screenshot({ path: `${shots}/battle.png` });
+  for (const tech of ['運搬・打込み計画', '締固め', '養生計画', '運搬・打込み計画']) {
+    await battle.getByRole('button', { name: new RegExp(`^${tech}`) }).click();
+    await expect(battle.locator('.techs button:not([disabled])').first().or(battle.getByRole('heading', { name: '勝利' }))).toBeVisible();
+  }
+  await expect(battle.getByRole('heading', { name: '勝利' })).toBeVisible();
+  await expect(battle.getByText('勝っただけでは、灯はともりません。')).toBeVisible();
+  await expect(battle.getByText('専門者の役として')).toHaveCount(0); // DF-02
+  await battle.getByRole('button', { name: '認定を申請する' }).click();
+  await expect(L.page.locator('#toast')).toContainText('認定を申請しました。専門者の確認を待ちます。');
+  await expect(L.page.locator('#board .cr[data-id="concrete-4"]')).toHaveAttribute('aria-label', /灯 2 \/ 4、認定待ち/);
+
+  runWorker(); // 認定票（規則）をつくり、確認待ちに進める
+
+  // 専門者（技術者）: 認定の儀 → 認定票 → 妥当と認める
+  const M = await as(browser, 'm1');
+  await consent(M.page);
+  await expect(M.page.getByRole('navigation', { name: '視点' }).getByRole('button')).toHaveText(['ベテラン・専門者']);
+  await expect(M.page.getByRole('button', { name: '管理', exact: true })).toBeVisible();
+  await expect(M.page.getByLabel('確認待ち 1 件')).toBeVisible();
+  const rite = M.page.locator('.card', { hasText: '打重ね・打継ぎ管理' });
+  await expect(rite).toContainText('推奨：妥当');
+  if (shots) await M.page.screenshot({ path: `${shots}/rite.png` });
+  await rite.getByRole('button', { name: '妥当と認め、灯をともす' }).click();
+  await expect(M.page.locator('#toast')).toContainText('に、技能の灯がともった。');
+
+  // 若手技師: 開き直すと結晶が光り、灯が1つ増えている
+  await L.page.reload();
+  await expect(L.page.locator('#toast')).toContainText('「打重ね・打継ぎ管理」に、技能の灯がともった。');
+  await expect(L.page.locator('#board .cr[data-id="concrete-4"]')).toHaveAttribute('aria-label', /灯 3 \/ 4/);
+  if (shots) await L.page.screenshot({ path: `${shots}/lit.png` });
+
+  // 経営・WG: 見取り図は人数だけ（仮データの注記）
+  const E = await as(browser, 'exec');
+  await consent(E.page);
+  await expect(E.page.getByText('仮データを含みます')).toBeVisible();
+  await expect(E.page.getByRole('navigation', { name: '機能' }).getByRole('button', { name: '現場の戦い' })).toHaveCount(0);
+  await expect(E.page.getByText('朝日 陽向')).toHaveCount(0);
+  if (shots) await E.page.screenshot({ path: `${shots}/map.png` });
+  for (const x of [L, M, E]) await x.ctx.close();
+});
+
+test('② キーボードで結晶を選べる / ④ AIが止まっていると、その旨が出る', async ({ browser }) => {
+  const L = await as(browser, 'learner');
+  await L.page.goto('/');
+  const c = L.page.locator('#board .cr[data-id="kozo-0"]');
+  await c.focus();
+  await L.page.keyboard.press('Enter');
+  await expect(L.page.getByRole('heading', { name: /力のつり合いと支点反力/ })).toBeVisible();
+  await L.page.keyboard.press('Escape');
+  await expect(L.page.locator('body')).not.toHaveClass(/panel-open/);
+
+  const M = await as(browser, 'm1');
+  await M.page.goto('/');
+  await M.page.getByRole('button', { name: '管理', exact: true }).click();
+  await M.page.getByLabel('導きの線').uncheck();
+  await expect(M.page.locator('#toast')).toContainText('導きの線を止めました。');
+  await L.page.getByRole('navigation', { name: '機能' }).getByRole('button', { name: 'こうなりたい' }).click();
+  await L.page.getByRole('button', { name: '現場所長になりたい' }).click();
+  await expect(L.page.getByText('AIの機能は、管理者が止めています。決められた規則で提案します。')).toBeVisible();
+  await expect(L.page.getByRole('heading', { name: '現場を束ねる所長への道' })).toBeVisible();
+  await expect(L.page.locator('#board .guide path')).toHaveCount(1);
+  for (const x of [L, M]) await x.ctx.close();
+});
+
+test('⑤ 幅390 では、書を画面の下半分に重ねる', async ({ browser }) => {
+  const L = await as(browser, 'learner', { width: 390, height: 844 });
+  await L.page.goto('/');
+  await L.page.getByRole('navigation', { name: '機能' }).getByRole('button', { name: '現場の戦い' }).click();
+  const box = await L.page.locator('#panel').boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.width).toBeGreaterThan(380);
+  expect(box!.y).toBeGreaterThan(844 * 0.3);
+  await expect(L.page.getByRole('navigation', { name: '視点' }).getByRole('button')).toHaveText(['若手']);
+  if (shots) await L.page.screenshot({ path: `${shots}/mobile.png` });
+  const overflow = await L.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+  await L.ctx.close();
+});

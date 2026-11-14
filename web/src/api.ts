@@ -1,0 +1,77 @@
+/**
+ * api の呼び出し（詳細設計書 7章）。同じ入口（Cloudflare Access）の /api/v1 だけを呼ぶ。
+ * - 書き込みには専用のヘッダー X-MSCB-Request: 1 を付ける（詳細設計書 5.4）
+ * - 申請と認定には一度きりの鍵（Idempotency-Key）を付ける
+ * - 誤りは {code, message}。画面は code で言葉を選ぶ（詳細仕様書 15章）
+ */
+
+export const OFFLINE = 'つながりません。電波のよいところで、もう一度お試しください。入力した内容は残っています。';
+
+export class ApiError extends Error {
+  constructor(public status: number, public code: string, message: string) {
+    super(message);
+  }
+}
+
+type Fetch = typeof fetch;
+let fetcher: Fetch = (...a) => fetch(...a);
+export function setFetch(f: Fetch): void {
+  fetcher = f;
+}
+
+function newKey(): string {
+  const c = globalThis.crypto;
+  return c && 'randomUUID' in c ? c.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+export async function call<T>(method: string, path: string, body?: unknown, opts: { idem?: boolean } = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (method !== 'GET') {
+    headers['X-MSCB-Request'] = '1';
+    headers['Content-Type'] = 'application/json';
+  }
+  if (opts.idem) headers['Idempotency-Key'] = newKey();
+  let res: Response;
+  try {
+    res = await fetcher(`/api/v1${path}`, {
+      method,
+      headers,
+      credentials: 'same-origin',
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(0, 'offline', OFFLINE);
+  }
+  const text = await res.text();
+  let data: unknown = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = null;
+  }
+  if (!res.ok) {
+    const d = (data ?? {}) as { code?: string; message?: string };
+    throw new ApiError(res.status, d.code ?? 'error', d.message ?? 'うまくいきませんでした。時間をおいて、もう一度お試しください。');
+  }
+  return data as T;
+}
+
+export const get = <T>(p: string): Promise<T> => call<T>('GET', p);
+export const post = <T>(p: string, b: unknown = {}, idem = false): Promise<T> => call<T>('POST', p, b, { idem });
+export const put = <T>(p: string, b: unknown): Promise<T> => call<T>('PUT', p, b);
+export const del = <T>(p: string): Promise<T> => call<T>('DELETE', p);
+
+// ===== 型（api の応答） =====
+export interface Me {
+  id: string; display_name: string; dept: string | null; roles: string[]; consent_required: boolean; consent_version: number;
+  settings: { sound: boolean; reduce_motion: boolean; use_focus: boolean };
+  profile?: { major: string | null; sites: number | null; years: number | null } | null;
+}
+export interface Crystal { id: string; name: string; learn: string; deep: boolean; origin: string; state: 'normal' | 'fading' | 'dormant'; sort: number; light: number | null; pending: boolean }
+export interface Field { id: string; area_id: string; name: string; sort: number; crystals: Crystal[] }
+export interface Area { id: string; name: string; alias: string; color: string; center_deg: number }
+export interface Board { version: { no: number; status: string; note: string; published_at: string | null }; areas: Area[]; fields: Field[] }
+export interface BattleItem { id: string; version: number; foe_name: string; art: string; intro: string; crystal_id: string; crystal_name: string; light: number; status: 'open' | 'won' | 'pending' | 'done' | 'locked' }
+export interface CertReq { id: string; learner_name: string; crystal_id: string; crystal_name: string; light: number; light_name: string; kind: string; evidence: Record<string, unknown>; status: string; sheet: Sheet | null; return_reason: string | null; created_at: string; stale: boolean }
+export interface Sheet { summary: string; checks: { criterion: string; met: boolean; basis: string }[]; recommendation: string; reason: string; method: string; note?: string }
+export interface WishResult { read: boolean; message?: string; title?: string; parts: { field_id: string; field_name: string; target_light?: number; reason?: string; locked: boolean; note: string; todo: { id: string; name: string; light: number }[] }[]; seq: string[]; method: string; notice: string }

@@ -3,14 +3,19 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "技晶盤の画面。PoC 段階では盤の配置の計算（SP-BD-01）だけを置く。画面の実装は WebUI 設計の承認後",
+  "description": "技晶盤の画面（WebUI機能詳細設計書 V1.0、設計案 2026-11-14 承認）。TypeScript・Vite・素の SVG/DOM",
   "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.64.1",
     "@types/node": "22.10.2",
     "typescript": "5.9.3",
+    "vite": "8.3.5",
     "vitest": "4.1.12"
   }
 }
