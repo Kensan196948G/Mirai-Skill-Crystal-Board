@@ -36,10 +36,12 @@ worker も毎回確かめる（`audit_chain_ok`）。false なら、改ざんか
 
 ## バックアップと復元（PoC: 毎日・7世代。NFR-07）
 ```bash
-pg_dump -h 127.0.0.1 -U mscb_ops -Fc mscb_preview > ~/backups/mscb/mscb_preview_$(date +%F).dump
+# サーバー（PostgreSQL 16）と同じ版の道具を使う。PATH の pg_dump は 17 で、その形式は pg_restore 16 で読めない（2026-11-15）
+PGBIN=/usr/lib/postgresql/16/bin
+$PGBIN/pg_dump -h 127.0.0.1 -U mscb_ops -Fc mscb_preview > ~/backups/mscb/mscb_preview_$(date +%F).dump
 # 復元は人が行う。必ず別の DB に戻して中身を確かめてから切り替える
 createdb -h 127.0.0.1 -U postgres -O mscb_ops mscb_restore_check
-pg_restore -h 127.0.0.1 -U mscb_ops -d mscb_restore_check ~/backups/mscb/<file>.dump
+$PGBIN/pg_restore -h 127.0.0.1 -U mscb_ops -d mscb_restore_check ~/backups/mscb/<file>.dump
 ```
 定期実行（timer）は、置き場所と世代数（O-15）が決まってから入れる。
 

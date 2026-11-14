@@ -74,6 +74,14 @@ def test_battle_rules_on_server(as_: Any, consented_all: None) -> None:
     # 集中の輪を使う設定なら、止めた位置が必要
     r = as_("learner").post(f"/api/v1/battle-runs/{rid}/actions", {"action": "tech", "tech_id": "concrete-2"})
     assert r.status_code == 422
+    # 止めた位置は 0〜1 の実数だけ（TOLERANCE_SPEC TOL-04）。範囲外・NaN・無限大・真偽値・文字は手番を進めずに 422
+    c = as_("learner")
+    for bad in ("-0.01", "1.01", "NaN", "Infinity", "1e999", "1" + "0" * 400, "true", '"0.5"'):
+        body = '{"action": "tech", "tech_id": "concrete-2", "stop_pos": ' + bad + "}"
+        resp = c.tc.post(
+            f"/api/v1/battle-runs/{rid}/actions", content=body, headers=c._h({"Content-Type": "application/json"}, True)
+        )
+        assert resp.status_code == 422, (bad, resp.status_code)
     # 基準書: 効く技が分かる。手番は進まない
     r = as_("learner").post(f"/api/v1/battle-runs/{rid}/actions", {"action": "book"}).json()
     assert sorted(r["reveal"]) == ["concrete-2", "concrete-4"] and r["state"]["turn"] == 0 and r["state"]["book"] == 1
@@ -357,6 +365,38 @@ def test_sheet_timeout_moves_to_waiting_without_sheet(as_: Any, consented_all: N
     assert timeout_unsheeted(agent_id()) >= 1
     assert q("ops", "SELECT status, sheet FROM cert_request WHERE id = :r", r=rid)[0] == {"status": "waiting", "sheet": None}
     q("ops", "UPDATE cert_request SET status = 'withdrawn' WHERE id = :r", r=rid)
+
+
+def test_mark_stale_boundary(as_: Any, consented_all: None) -> None:
+    # 確認待ちのまま 14日（MSCB_CERT_STALE_DAYS）を過ぎた申請だけに印を付ける。境界の前後と、操作ログを確かめる
+    from mscb_worker.tasks import agent_id, mark_stale
+
+    learner = person_id("learner")
+    ids = {}
+    for crystal, age in (("kozo-8", "14 days 1 minute"), ("kozo-7", "13 days 23 hours 59 minutes")):
+        ids[crystal] = q(
+            "ops",
+            "INSERT INTO cert_request (learner_id, crystal_id, light, kind, evidence, status, created_by, created_at) "
+            "VALUES (:l, :c, 1, 'battle', CAST(:e AS jsonb), 'waiting', :l, now() - CAST(:a AS interval)) RETURNING id",
+            l=learner,
+            c=crystal,
+            e='{"run_ids": []}',
+            a=age,
+        )[0]["id"]
+    before = q("ops", "SELECT count(*) AS n FROM audit_log WHERE action = 'cert.stale_mark'")[0]["n"]
+    try:
+        assert mark_stale(agent_id()) == 1
+        marked = {
+            r["id"]: r["m"]
+            for r in q(
+                "ops", "SELECT id, stale_marked_at IS NOT NULL AS m FROM cert_request WHERE id = ANY(:i)", i=list(ids.values())
+            )
+        }
+        assert marked == {ids["kozo-8"]: True, ids["kozo-7"]: False}
+        assert q("ops", "SELECT count(*) AS n FROM audit_log WHERE action = 'cert.stale_mark'")[0]["n"] == before + 1
+        assert mark_stale(agent_id()) == 0  # 2回目は付け直さない
+    finally:
+        q("ops", "UPDATE cert_request SET status = 'withdrawn' WHERE id = ANY(:i)", i=list(ids.values()))
 
 
 def test_agent_map_respects_min_people(as_: Any, consented_all: None) -> None:

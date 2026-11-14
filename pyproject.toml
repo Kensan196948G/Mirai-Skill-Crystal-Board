@@ -25,7 +25,7 @@ package = false
 
 [tool.pytest.ini_options]
 pythonpath = ["api", "worker", "."]
-testpaths = ["api/tests", "worker/tests", "ai_port/tests"]
+testpaths = ["api/tests", "worker/tests", "ai_port/tests", "tests"]
 addopts = "-ra"
 
 [tool.ruff]
