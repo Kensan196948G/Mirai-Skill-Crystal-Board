@@ -66,7 +66,9 @@ def _env(tmp_path: Path, dsn: str | None, b: Path) -> dict[str, str]:
     env_file.write_text(f"MSCB_DB_DSN_OPS={dsn}\n" if dsn is not None else "MSCB_ENV=preview\n")
     import os
 
-    return os.environ | {
+    # pytest 全体では api/tests/conftest.py が試験用 DB の接続先を os.environ に読み込む。子に漏らさない
+    base = {k: v for k, v in os.environ.items() if not k.startswith(("MSCB_", "PG"))}
+    return base | {
         "MSCB_PGBIN": str(b),
         "MSCB_BACKUP_DIR": str(tmp_path / "out"),
         "MSCB_ENV_FILE": str(env_file),
