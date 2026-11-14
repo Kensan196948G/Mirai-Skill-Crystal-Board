@@ -32,7 +32,7 @@
 
 **EV-CI**: TEST_MATRIX の自動試験の根拠。リリースする commit の CI（api・web・e2e・secret-scan・deps-audit）がすべて success であること。下の表の run を参照する。この PR（品質の仕組み）で足した試験（データ品質 13件、風化の印、止めた位置の境界）の根拠は、この PR の CI と、マージ後の main の CI。
 
-**EV-VERIFY**: 配備のたびに `deploy/cloudflare/verify.sh` を回し、api が 127.0.0.1 だけで待ち受けること、トークンのない要求が 401、公開 URL が Access のログインへ送られること、Tunnel と DNS を確かめる。2026-11-14 の `551dfb6` の配備で全項目 OK。以後の配備の結果は 7章に足す。
+**EV-VERIFY**: 配備のたびに `deploy/cloudflare/verify.sh` を回し、api が 127.0.0.1 だけで待ち受けること、トークンのない要求が 401、公開 URL が Access のログインへ送られること、Tunnel と DNS を確かめる。2026-11-14 の `551dfb6` の配備で全項目 OK（記録は当時のセッションのみ）。2026-11-15 の `baff168` の配備の結果は 7章（出力の要約を記録）。
 
 main への push の CI:
 
@@ -43,6 +43,7 @@ main への push の CI:
 | `644c280`（#12） | 43612512095 | success |
 | `02360b5`（#14） | 43612775322 | success |
 | `2320af4`（#15） | 43613496936 | success |
+| `baff168`（#16） | 43615954600 | success |
 
 PR ごとの CI と独立レビュー（pr-verifier）の判定は、各 PR の本文と `~/.claude/automerge/state/reviews/`（ローカル）にある。マージは `claude-automerge`（20項目のゲート、`--match-head-commit`）で行った。
 
@@ -74,3 +75,22 @@ PR ごとの CI と独立レビュー（pr-verifier）の判定は、各 PR の�
 - G7: 生成AIを本人に見せていない（提供元 `none`）ため禁止条件には当たらないが、実API の評価がなく、PoC 合格条件⑤は評価できない。
 
 品質の仕組み（試験・評価セット・CI・文書）の整備と、見つけた不具合の修正は済んでいる。試用環境は、ユーザーの承認（2026-11-14）にもとづく試用の公開を続けており、この判断はその公開を止めるものではない。
+
+## 7. 配備と配備後の確認（2026-11-15）
+
+対象: main `baff168eed5833a587cac9785e969f12d65e6d2b`（#11〜#16 を含む）。環境: 試用環境（`MSCB_ENV=preview`、`skill-crystal.mirai-dx-platform.com`）。
+
+| ID | 確認 | 結果 | 時点（JST） |
+|---|---|---|---|
+| EV-PRE-BACKUP | 配備の直前のバックアップ（`~/backups/mscb/mscb_preview_20261115T012927_predeploy.dump`、0600、34 表のデータ） | 取得できた。件数は 00:53 の取得と同じ（灯の履歴 133・操作ログ 17・申請 133・人 10）。**ただし PATH の `pg_dump` 17 で取ったため形式が 1.16 で、サーバーと同じ版の `pg_restore` 16 では読めない**（17 以上では読める。復元は確かめていない）。独立レビューの指摘で判明し、下の EV-POST-BACKUP で取り直した | 01:29 |
+| EV-PREVIEW | Preview（ローカルの隔離環境: 試験用 DB を作り直し、同じ commit をビルドして起動）で `scripts/e2e_web.sh` | 8 passed。試験用 DB は revision 0002 まで上がる | 01:31 |
+| EV-DEPLOY | `deploy/native/deploy.sh baff168…` | 終了コード 0、`alembic upgrade head` で 0001 → 0002。`current` は `baff168`、`previous` は `551dfb6` | 01:33 |
+| EV-VERIFY | `deploy/cloudflare/verify.sh` | 終了コード 0（api のログでは 01:33:20〜01:33:24 の要求）。9項目すべて OK（api は 127.0.0.1 だけ、内側の生存、トークンなしは 401、Tunnel のユニットと接続、DNS が Tunnel を向く、公開 URL は Access のログインへ 302、公開 URL の API もログインなしでは届かない、チームの公開鍵） | 01:34 |
+| EV-DB | 試用環境の DB | revision `0002`、`idempotency.request_hash` は NULL 可で追加。件数は配備前と同じ、操作ログの連鎖は正常（`audit_chain_broken() IS NULL`） | 01:34 |
+| EV-HEALTH | 内側で `HEAD /`・`HEAD /healthz` | どちらも 200（修正前は 405）。`/healthz` は `{"status":"ok","board_version":2}` | 01:33 |
+| EV-POST-BACKUP | 配備のあとの状態を、サーバーと同じ版の `/usr/lib/postgresql/16/bin/pg_dump` で取り直す（`mscb_preview_20261115T013906_postdeploy_pg16.dump`、形式 1.15、0600）。別の DB（`mscb_restore_check_20261115b`）へ `pg_restore` 16 で復元 | 終了コード 0、1.05 秒。件数（133・17・133・10・Idempotency 1）、revision `0002`、操作ログの連鎖が元と一致 | 01:39 |
+| EV-RUNTIME | 配備後の api と worker のログ（01:33〜01:35） | api 8要求（200 が 6、401 が 2＝トークンなしの確認）、エラー 0。worker 3回とも `audit_chain_ok: true` | 01:35 |
+
+- 本番の状態: **Healthy（確認した範囲）**。ただし、ログインしたあとの主な流れ（戦い→申請→認定→点灯）は、試用環境では Agent が確かめていない（Access のワンタイム PIN は持ち主のメールに届き、Agent は人のアカウントを借りない）。同じ commit の流れは Preview の e2e と CI で確かめた。持ち主の画面での確認は人の受入 HA-02。
+- 観測した時間は配備後の約3分で、継続的な健全性を保証するものではない。
+- 戻し方: `deploy/native/deploy.sh --rollback`（`551dfb6` へ。DB の 0002 の列は残してよい）。
