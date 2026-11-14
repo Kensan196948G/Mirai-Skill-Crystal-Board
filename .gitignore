@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# Node
+node_modules/
+web/dist/
+# 秘密の値・手元の設定（レポジトリに入れない）
+.env
+.env.*
+!.env.example
+*.pem
+*.key

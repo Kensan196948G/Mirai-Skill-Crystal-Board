@@ -1,0 +1,47 @@
+# Runbook（PoC / preview）
+
+すべての手順で、接続先が想定の環境であることを先に確かめる（`MSCB_ENV` と DB 名）。値は画面に出さない。
+
+## 起動・停止・状態
+```bash
+systemctl --user status mscb-api.service mscb-worker.timer
+systemctl --user restart mscb-api.service
+curl -fsS http://127.0.0.1:8770/healthz      # {"status":"ok","board_version":N}
+journalctl --user -u mscb-api.service -n 100
+```
+
+## 反映と戻し（preview）
+```bash
+deploy/native/deploy.sh <commit-sha>   # commit を固定して反映する。alembic upgrade head を含む
+deploy/native/deploy.sh --rollback     # アプリだけ直前の commit に戻す
+```
+- 0001 の migration は追加だけ。preview・本番では downgrade しない（downgrade はスキーマを消す。開発・試験専用）。
+- 将来の migration は、追加と後方互換だけにする。破壊的な変更は Approval の対象。
+
+## AIを止める
+- 画面（管理）または `PUT /api/v1/admin/ai-switches {"feature":"all","enabled":false}`（管理者）で止める。
+- 設定で止めるときは `MSCB_AI_ENABLED=false` にして api を再起動する。
+- 止めているあいだも、盤・戦い・認定は動く。導きの線は規則で提案する。
+
+## 全体を止める
+Cloudflare Access のアプリをブロックする。これは入口の設定で、人（管理者）が行う。手元では `systemctl --user stop mscb-api.service` で止める。
+
+## 操作ログの確かめ
+```bash
+set -a; . ~/.config/mscb/preview.env; set +a
+uv run python scripts/mscb_ops.py verify-audit    # broken_at=None なら正常
+```
+worker も毎回確かめる（`audit_chain_ok`）。false なら、改ざんか障害を疑い、管理者が調べる。
+
+## バックアップと復元（PoC: 毎日・7世代。NFR-07）
+```bash
+pg_dump -h 127.0.0.1 -U mscb_ops -Fc mscb_preview > ~/backups/mscb/mscb_preview_$(date +%F).dump
+# 復元は人が行う。必ず別の DB に戻して中身を確かめてから切り替える
+createdb -h 127.0.0.1 -U postgres -O mscb_ops mscb_restore_check
+pg_restore -h 127.0.0.1 -U mscb_ops -d mscb_restore_check ~/backups/mscb/<file>.dump
+```
+定期実行（timer）は、置き場所と世代数（O-15）が決まってから入れる。
+
+## 鍵の入れ替え
+- DB の合言葉: `scripts/db_bootstrap.sh` は既存の値を使い回す。入れ替えるときは `~/.config/mscb/roles.env` の該当行を消してから再実行し、api と worker を再起動する。
+- Access のサービストークン: Cloudflare で新しいトークンを作り、エージェントのアカウント表（`agent_account.access_client_id`）を更新してから、古いものを消す。
