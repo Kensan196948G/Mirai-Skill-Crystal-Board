@@ -2,8 +2,8 @@
 
 みらい建設スキルツリー「技晶盤」の api・worker・ai-port です。技を結晶に見立てた盤に、学んだ技を「灯」としてともしていきます。
 
-> **状態（2026-11-14）: PoC の中核（api・DB・worker）を実装し、ローカルで検証済みです。WebUI はまだありません。**
-> WebUI は設計の承認を待っています（[docs/poc-status.md](docs/poc-status.md)）。本番環境と Cloudflare Access の設定は、まだ作っていません。
+> **状態（2026-11-14）: PoC の api・DB・worker と WebUI を実装し、ローカルで確かめました。** 画面は、承認した設計案（[Claude Design](https://claude.ai/artifact/Gm1Lr9q8YQtUn1bsqCnpph)）に沿っています。
+> 本番環境と Cloudflare Access の設定は、まだ作っていません。承認の記録は [docs/approvals/](docs/approvals/) にあります。
 
 ## 設計書（正）
 
@@ -38,7 +38,7 @@ api/mscb/        FastAPI。トークン検証（auth/）、権限の表（policy
 api/migrations/  Alembic（SQL は api/migrations/sql/）。接続の役 mscb_ops / mscb_person / mscb_agent / mscb_audit
 worker/          認定票の作成（規則）、確認待ちの見回り、操作ログの確認。エージェント用の接続だけを使う
 ai_port/         生成AIへの唯一の接続口。入力の検査とマスキング、停止スイッチ、規則への切り替え、記録
-web/             盤の配置の計算（SP-BD-01）と試験だけ。画面は WebUI 設計の承認後に作る
+web/             画面（TypeScript・Vite・素の SVG/DOM）。盤、書、戦い、認定の儀、見取り図、版、管理、同意。e2e/ は Playwright
 data/            盤・戦い・規則・同意文面・試験用データ（JSON）。サンプル V2.0 から scripts/ で生成
 deploy/native/   systemd ユーザーユニットと preview への反映スクリプト（Docker は使わない）
 ```
@@ -78,6 +78,11 @@ curl -s -H "Cf-Access-Jwt-Assertion: $T" http://127.0.0.1:8770/api/v1/me
 
 # 5. worker（認定票の作成など）を1回動かす
 PYTHONPATH=api:worker:. uv run python -m mscb_worker run-once
+
+# 6. 画面（開発）: Vite が /api を 127.0.0.1:8770 へ中継し、dev のトークンを付ける
+(cd web && MSCB_DEV_TOKEN="$T" npm run dev)          # http://127.0.0.1:5178
+# 画面（配信）: ビルドした web/dist を api から同じ入口で配信する
+(cd web && npx vite build) && MSCB_WEB_DIST=$PWD/web/dist PYTHONPATH=api:worker:. uv run uvicorn mscb.main:app --port 8770
 ```
 
 `file://` の公開鍵が使えるのは `MSCB_ENV` が dev・test・preview のときだけです。本番では起動時に拒否されます。
@@ -87,7 +92,8 @@ PYTHONPATH=api:worker:. uv run python -m mscb_worker run-once
 | 種類 | コマンド | 内容 |
 |---|---|---|
 | api・DB | `uv run pytest -q` | 94件。トークン（TC-02）、未登録（TC-03）、エージェントの禁止操作（TC-04）、DB の権限と引き金（TC-05〜08）、手ごたえの式（TC-09）、戦い→申請→認定→点灯（TC-10・11）、版を進めて戻す（TC-13）、見取り図（TC-14）、AIの停止（TC-15）、師匠の取り下げ（TC-16） |
-| 盤の配置 | `cd web && npm test` | TC-12。サンプル V2.0 の66個の結晶の座標と、小数第1位まで一致する |
+| 画面の部品 | `cd web && npm test` | 84件。TC-12（66個の結晶の座標がサンプルと小数第1位まで一致）、称号、役割ごとの視点、api の呼び出し |
+| 画面の通し | `scripts/e2e_web.sh` | Playwright。試験用 DB を作り直し、3つの役割で 戦い→申請→認定→点灯、登録なし、キーボード操作、AIの停止、幅390 を確かめる |
 | 書き方 | `uv run ruff check …`、`uv run ruff format --check …`、`uv run mypy …`、`npm run typecheck` | |
 | 依存と秘密 | CI の `deps-audit`（pip-audit）、`npm audit`、`secret-scan`（gitleaks） | |
 

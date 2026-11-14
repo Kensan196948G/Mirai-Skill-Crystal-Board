@@ -10,6 +10,8 @@ WorkingDirectory=%h/.local/share/mscb/current
 EnvironmentFile=%h/.config/mscb/preview.env
 # api は ai_port（レポジトリ直下）も読み込むため、ルートを import の対象に入れる
 Environment=PYTHONPATH=api:worker:.
+# 画面は同じ入口から配信する（CSP は default-src 'self' のまま）
+Environment=MSCB_WEB_DIST=%h/.local/share/mscb/current/web/dist
 # 内側の網（127.0.0.1）にだけ口を開く。外からは cloudflared のトンネル経由（P-01、SEC-01）
 ExecStart=%h/.local/share/mscb/current/.venv/bin/uvicorn mscb.main:app --host 127.0.0.1 --port 8770 --proxy-headers --no-server-header
 Restart=on-failure

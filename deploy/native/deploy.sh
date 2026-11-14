@@ -30,6 +30,7 @@ if [ ! -d "$DEST" ]; then
   git -C "$REPO" worktree add --detach "$DEST" "$SHA" >/dev/null
 fi
 (cd "$DEST" && uv sync --frozen --no-dev -q)
+(cd "$DEST/web" && npm ci --legacy-peer-deps --no-fund --no-audit --silent && npx --no-install vite build >/dev/null)
 set -a; . "$ENV_FILE"; set +a
 (cd "$DEST" && .venv/bin/alembic -c api/alembic.ini upgrade head)
 cur="$(readlink "$BASE/current" 2>/dev/null | xargs -r basename || true)"
