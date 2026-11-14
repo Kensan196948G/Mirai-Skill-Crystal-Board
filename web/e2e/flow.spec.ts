@@ -226,3 +226,33 @@ test('⑤ 幅390 では、書を画面の下半分に重ねる', async ({ browse
   expect(overflow).toBe(false);
   await L.ctx.close();
 });
+
+test('別のタブで集中の輪を入れても、開いたままのタブの戦いで輪が出る（F-5）', async ({ browser }) => {
+  // 画面は開いた時点の設定で判断し、サーバーは戦いを始めた時点の設定で判断していた。
+  // 食い違うと、止めた位置を送らず、技を選ぶたびに 422 になっていた（2026-11-15 Deep Debug）
+  const L = await as(browser, 'learner');
+  const setFocus = async (page: Page, on: boolean): Promise<void> => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'この盤について' }).click();
+    const box = page.getByLabel('集中の輪を使う');
+    if ((await box.isChecked()) === on) await box.setChecked(!on);
+    const saved = page.waitForResponse((r) => r.url().endsWith('/api/v1/me/settings') && r.request().method() === 'PUT' && r.ok());
+    await box.setChecked(on);
+    await saved;
+  };
+  await setFocus(L.page, false); // このタブは「切」を覚えている
+  const other = await L.ctx.newPage();
+  await setFocus(other, true); // 別のタブで「入」に変える
+  await other.close();
+
+  await L.page.getByRole('button', { name: '閉じる' }).first().click().catch(() => undefined);
+  await L.page.getByRole('navigation', { name: '機能' }).getByRole('button', { name: '現場の戦い' }).click();
+  await L.page.locator('.card', { hasText: '冷え継ぎの影' }).getByRole('button', { name: '挑む' }).click();
+  const battle = L.page.getByRole('dialog', { name: /冷え継ぎの影/ });
+  await expect(battle).toBeVisible();
+  const bad = L.page.waitForResponse((r) => r.url().includes('/actions') && r.status() === 422, { timeout: 3000 }).catch(() => null);
+  await battle.getByRole('button', { name: /^締固め/ }).click();
+  await expect(battle.getByRole('button', { name: /いまだ/ })).toBeVisible();
+  expect(await bad).toBeNull();
+  await L.ctx.close();
+});
