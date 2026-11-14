@@ -77,3 +77,16 @@ critical はありませんでした。直したものと、残したものは�
 
 1〜4 は 2026-11-14 に回答済み（docs/approvals/2026-11-14.md）。自動マージの許可リストへの登録とブランチ保護は、ユーザーの設定待ち。
 5. 使う生成AI（O-04）、判断シート V1.1 の33問（O-01）、個人情報と保持期間（O-05）。
+
+## 公開サイトでの確認（2026-11-14、skill-crystal.mirai-dx-platform.com）
+
+| 確かめたこと | 証拠 |
+|---|---|
+| ログイン（Access、One-time PIN） | Access の監査ログ: 13:55:11Z、kensan1969@gmail.com のログインを許可 |
+| アプリが本物の Access トークンを受け入れる | api のログ: `GET /api/v1/me` 200、`GET /api/v1/me/consent-text` 200 |
+| 同意と盤の表示、見取り図、案の確認 | api のログ: `POST /me/consent` 200、`GET /board` 200、`GET /map` 200、`GET /board/changes` 200 |
+| 盤の版の承認と公開 | api のログ: `POST /board/changes/2/submit`、`/board/versions/2/approve`、`/board/versions/2/publish`。すべて 200 |
+| 認定 → 点灯 | 架空の若手の実務実績の申請を、持ち主が公開サイトで認めた。`POST /cert-requests/{id}/certify` 200。灯が 1 → 2、操作ログの連鎖に切れ目なし |
+
+- Error 1033: 公開直後、DNS が別の Tunnel を向いていた。PR #6 で直した（`publish.sh` で設定ファイルを明示し、`verify.sh` で DNS の向き先を確かめる）。
+- 2026-11-14、ユーザーの承認により、持ち主に本人の役割と試用の灯を足した。目的は、公開サイトで戦い→申請を試せるようにすること。自分の申請は自分では認められない（設計どおり）。
