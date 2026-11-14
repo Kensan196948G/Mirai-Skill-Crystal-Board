@@ -126,7 +126,8 @@ systemctl --user daemon-reload
 systemctl --user enable --now mscb-cloudflared.service >/dev/null
 
 echo "== 5. DNS（最後に向ける）"
-cloudflared tunnel route dns "$TUNNEL" "$HOST"
+# 既定の ~/.cloudflared/config.yml にある別の Tunnel を使わないよう、この Tunnel の設定を明示する（2026-11-14 の障害）
+cloudflared --config "$CONF" tunnel route dns --overwrite-dns "$TUNNEL" "$HOST"
 
 echo "== 6. 確かめる"
 "$ROOT/deploy/cloudflare/verify.sh"
