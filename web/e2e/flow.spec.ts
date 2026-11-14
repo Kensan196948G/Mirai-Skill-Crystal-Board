@@ -51,7 +51,9 @@ test('① 戦い → 申請 → 認定 → 点灯 を3つの役割で通す', as
   await expect(L.page.getByRole('navigation', { name: '視点' }).getByRole('button')).toHaveText(['若手技師']);
   await expect(L.page.getByRole('button', { name: '管理', exact: true })).toHaveCount(0);
   await L.page.getByRole('button', { name: 'この盤について' }).click();
+  const saved = L.page.waitForResponse((r) => r.url().endsWith('/api/v1/me/settings') && r.request().method() === 'PUT' && r.ok());
   await L.page.getByLabel('集中の輪を使う').uncheck();
+  await saved;
   await expect(L.page.getByLabel('集中の輪を使う')).not.toBeChecked();
   await L.page.getByRole('navigation', { name: '機能' }).getByRole('button', { name: '現場の戦い' }).click();
   const card = L.page.locator('.card', { hasText: '冷え継ぎの影' });
@@ -105,6 +107,9 @@ test('① 戦い → 申請 → 認定 → 点灯 を3つの役割で通す', as
 test('役割にない機能は出さない（UR-08）', async ({ browser }) => {
   const L = await as(browser, 'learner');
   await L.page.goto('/');
+  // 中央の結晶には「土木技術者」の名前が付いている（2026-11-14 ユーザー依頼）
+  await expect(L.page.getByRole('img', { name: '原初の結晶　土木技術者' })).toBeVisible();
+  await expect(L.page.locator('#board .core-label')).toHaveText('土木技術者');
   const dockL = L.page.getByRole('navigation', { name: '機能' });
   await expect(dockL.getByRole('button', { name: /認定の儀/ })).toHaveCount(0);
   await expect(dockL.getByRole('button', { name: '技術の見取り図' })).toHaveCount(0);
@@ -135,7 +140,9 @@ test('② キーボードだけで戦える（フォーカスを保ち、集中�
 
   // 集中の輪を使う設定に戻す（①で切っている）
   await L.page.getByRole('button', { name: 'この盤について' }).press('Enter');
+  const saved2 = L.page.waitForResponse((r) => r.url().endsWith('/api/v1/me/settings') && r.request().method() === 'PUT' && r.ok());
   await L.page.getByLabel('集中の輪を使う').check();
+  await saved2;
   await L.page.getByRole('navigation', { name: '機能' }).getByRole('button', { name: '現場の戦い' }).press('Enter');
   await L.page.locator('.card', { hasText: 'たわみの大蛇' }).getByRole('button', { name: '挑む' }).press('Enter');
   const battle = L.page.getByRole('dialog', { name: /たわみの大蛇/ });

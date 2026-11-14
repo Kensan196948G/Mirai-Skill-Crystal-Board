@@ -73,7 +73,7 @@ button { cursor: pointer; }
 .core { filter: drop-shadow(0 0 8px rgba(245, 226, 168, .9)); }
 .core-halo { animation-duration: 4.2s; }
 .core-label { font-family: var(--serif); font-weight: 600; font-size: calc(18px / var(--k, 1)); letter-spacing: .18em;
-  transform: translateY(calc(30px / var(--k, 1)));
+  transform: translateY(calc(22px / var(--k, 1)));
   fill: var(--gold2); text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: #070618;
   stroke-width: calc(4px / var(--k, 1)); filter: drop-shadow(0 0 4px rgba(245, 226, 168, .7)); }
 .cr:hover .halo, .cr.sel .halo { animation-duration: 1.4s; }
