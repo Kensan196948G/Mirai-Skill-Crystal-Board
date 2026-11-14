@@ -24,5 +24,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    # 開発・試験の環境だけで使う。本番では downgrade しない（列は残してもアプリは動く）
-    op.execute("ALTER TABLE mscb.idempotency DROP COLUMN IF EXISTS request_hash")
+    # 何もしない。追加だけの列は、古いアプリが使わないので残してよい（データを消す操作を migration に置かない）。
+    # 試験の環境で作り直すときは、0001 の downgrade がスキーマごと消す。0002 を当て直しても IF NOT EXISTS で重ならない
+    pass
