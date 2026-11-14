@@ -37,8 +37,8 @@ jobs:
           } > "$RUNNER_TEMP/test.env"
           echo "MSCB_TEST_ENV_FILE=$RUNNER_TEMP/test.env" >> "$GITHUB_ENV"
       - run: uv sync --frozen
-      - run: uv run ruff check api worker ai_port scripts
-      - run: uv run ruff format --check api worker ai_port scripts
+      - run: uv run ruff check api worker ai_port scripts tests
+      - run: uv run ruff format --check api worker ai_port scripts tests
       - run: uv run mypy api/mscb ai_port worker/mscb_worker scripts
       - run: uv run pytest -q
   web:
