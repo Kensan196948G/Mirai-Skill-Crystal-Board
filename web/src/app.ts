@@ -454,7 +454,7 @@ export async function requestCert(b: { crystal_id: string; light: number }, runI
 }
 
 async function fight(id: string, from?: HTMLElement): Promise<void> {
-  await openBattle(id, { useFocus: S.me.settings.use_focus, onClose: async () => { await loadBoard(); await go(S.mode, false); }, onRequest: requestCert, toast }, from);
+  await openBattle(id, { onClose: async () => { await loadBoard(); await go(S.mode, false); }, onRequest: requestCert, toast }, from);
 }
 
 async function pBattles(): Promise<void> {
