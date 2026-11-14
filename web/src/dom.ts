@@ -4,8 +4,8 @@ type Child = Node | string | number | null | undefined | false;
 type Attrs = Record<string, string | number | boolean | EventListener | null | undefined>;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const SVG_TAGS = new Set(['svg', 'g', 'circle', 'path', 'polygon', 'polyline', 'text', 'line', 'ellipse', 'rect', 'title', 'defs',
-  'radialGradient', 'linearGradient', 'stop']);
+const SVG_TAGS = new Set(['svg', 'g', 'circle', 'path', 'polygon', 'text', 'line', 'ellipse', 'rect', 'title', 'defs',
+  'radialGradient', 'stop']);
 
 export function h(tag: string, attrs: Attrs = {}, ...children: Child[]): HTMLElement {
   const el = document.createElement(tag);
