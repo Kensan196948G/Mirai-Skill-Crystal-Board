@@ -14,6 +14,21 @@ export interface ViewOpts {
 }
 
 const HEX = '0,-15 10,-6 10,6 0,15 -10,6 -10,-6';
+// 結晶の切り子（中心から各頂点へ）と、左上の照り返し
+const FACETS = 'M0,-15 L0,0 M10,-6 L0,0 M10,6 L0,0 M0,15 L0,0 M-10,6 L0,0 M-10,-6 L0,0';
+const GLINT = '0,-13 -8,-5.5 -3,-3';
+// 4つの灯がそろった結晶のきらめき（4方向の星）
+const STAR = 'M0,-7 L1.4,-1.4 L7,0 L1.4,1.4 L0,7 L-1.4,1.4 L-7,0 L-1.4,-1.4 Z';
+const AURA: Record<string, string> = { seko: '#f3b450', sekkei: '#7cc0ff', senmon: '#6fe6b6', shin: '#d99bff' };
+const gid = (c: string): string => `halo-${c.replace('#', '')}`;
+
+/** 結晶の後光（中心が明るく、外へ透明になる）。色ごとに1つだけ定義する */
+function haloGradient(c: string): SVGElement {
+  return s('radialGradient', { id: gid(c) },
+    s('stop', { offset: '0', 'stop-color': c, 'stop-opacity': '0.95' }),
+    s('stop', { offset: '0.45', 'stop-color': c, 'stop-opacity': '0.35' }),
+    s('stop', { offset: '1', 'stop-color': c, 'stop-opacity': '0' }));
+}
 const ALPHA = [0.1, 0.32, 0.52, 0.74, 1];
 // 見取り図の区分の色（色だけに頼らず、ふきだし・表で言葉も出す。UR-07）
 const RISK_LABEL: Record<string, string> = { lack: '不足', solo: '特定の1名に依存', flow: '継承が進行中', ok: '保有' };
@@ -31,7 +46,7 @@ export class BoardView {
   constructor(svg: SVGSVGElement) {
     this.svg = svg;
     this.world = s('g') as SVGGElement;
-    svg.append(this.world);
+    svg.append(s('defs', {}, ...Object.values(AURA).map((c) => haloGradient(c)), haloGradient('#f5e2a8')), this.world);
     this.bindGestures();
   }
 
@@ -75,10 +90,11 @@ export class BoardView {
           c.state === 'dormant'
             ? 'まだ生まれていない結晶'
             : `${c.name}。${risk ? `区分 ${RISK_LABEL[risk] ?? risk}` : c.light === null ? '' : `灯 ${lv} / 4`}${c.pending ? '、認定待ち' : ''}${c.state === 'fading' ? '、風化中' : ''}`;
+        const glow = !risk && c.state !== 'dormant' && lv > 0;
         const node = s(
           'g',
           {
-            class: `cr ${c.state}${o.selected === c.id ? ' sel' : ''}${risk ? ` risk-${risk}` : ''}`,
+            class: `cr ${c.state}${o.selected === c.id ? ' sel' : ''}${risk ? ` risk-${risk}` : ''}${glow ? ` lit lv${lv}` : ''}`,
             transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`,
             tabindex: 0,
             role: 'button',
@@ -86,6 +102,9 @@ export class BoardView {
             'data-id': c.id,
           },
           s('title', {}, label),
+          // 灯った結晶の後光。灯が多いほど大きく明るい。呼吸の間合いを結晶ごとにずらす
+          glow ? s('circle', { class: 'halo', r: 16 + lv * 6, fill: `url(#${gid(AURA[f.area_id] ?? '#f5e2a8')})`,
+            style: `animation-delay:${((p.x + p.y) % 37) / 10}s`, 'aria-hidden': 'true' }) : null,
           s('polygon', {
             class: 'body',
             points: HEX,
@@ -94,6 +113,13 @@ export class BoardView {
             stroke: risk ? (RISK_COLOR[risk] ?? col) : col,
           }),
         );
+        if (glow) {
+          node.append(
+            s('path', { class: 'facet', d: FACETS, 'aria-hidden': 'true' }),
+            s('polygon', { class: 'glint', points: GLINT, style: `animation-delay:${((p.x * 3 + p.y) % 53) / 10}s`, 'aria-hidden': 'true' }),
+          );
+          if (lv >= 4) node.append(s('path', { class: 'star', d: STAR, transform: 'translate(9 -12)', style: `animation-delay:${(p.y % 29) / 10}s`, 'aria-hidden': 'true' }));
+        }
         if (c.pending) node.append(s('polygon', { class: 'pd', points: '0,-20 14,-8 14,8 0,20 -14,8 -14,-8' }));
         if (c.state !== 'dormant') node.append(s('text', { class: 'cr-label', y: 32, 'aria-hidden': 'true' }, c.name));
         node.addEventListener('click', () => o.onSelect(c.id));
@@ -107,7 +133,10 @@ export class BoardView {
         g.append(node);
       }
     }
-    g.append(s('polygon', { class: 'core', points: '0,-18 13,-8 13,8 0,18 -13,8 -13,-8', transform: `translate(${CX} ${CY})`, 'aria-hidden': 'true' }));
+    g.append(s('g', { transform: `translate(${CX} ${CY})`, 'aria-hidden': 'true' },
+      s('circle', { class: 'halo core-halo', r: 46, fill: `url(#${gid('#f5e2a8')})` }),
+      s('polygon', { class: 'core', points: '0,-18 13,-8 13,8 0,18 -13,8 -13,-8' }),
+      s('path', { class: 'facet', d: 'M0,-18 L0,0 M13,-8 L0,0 M13,8 L0,0 M0,18 L0,0 M-13,8 L0,0 M-13,-8 L0,0' })));
     this.world.replaceChildren(g);
   }
 
@@ -125,6 +154,7 @@ export class BoardView {
     this.svg.style.setProperty('--k', this.cam.k.toFixed(4));
     this.svg.classList.toggle('near', this.cam.k >= 2);
     this.svg.classList.toggle('far', this.cam.k < 0.45);
+    this.svg.classList.toggle('tiny', this.cam.k < 0.3);
   }
 
   fit(): void {
