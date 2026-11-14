@@ -1,0 +1,188 @@
+"""データの登録（NFR-11: 結晶、戦い、判定基準の追加は、プログラムを変えずにデータの登録だけで行う）。
+
+盤・規則の登録は mscb_ops の接続で、人（管理者）が実行する（scripts/mscb_ops.py）。
+戦いの下書きはエージェントも登録できる（insert_battle_def、状態は draft だけ）。
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from sqlalchemy import Connection
+
+from . import audit
+from .db import execute, scalar
+from .errors import invalid
+
+
+def load_rules(conn: Connection, rule_set: dict[str, Any], wish_rules: list[dict[str, Any]], consent: dict[str, Any]) -> None:
+    for k, v in rule_set.items():
+        execute(
+            conn,
+            "INSERT INTO rule_set (key, value) VALUES (:k, CAST(:v AS jsonb)) "
+            "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()",
+            k=k,
+            v=json.dumps(v, ensure_ascii=False),
+        )
+    for g in wish_rules:
+        execute(
+            conn,
+            "INSERT INTO wish_rule (id, sort, keywords, title, steps) VALUES (:i, :s, :k, :t, CAST(:st AS jsonb)) "
+            "ON CONFLICT (id) DO UPDATE SET sort = :s, keywords = :k, title = :t, steps = CAST(:st AS jsonb)",
+            i=g["id"],
+            s=g["sort"],
+            k=g["keywords"],
+            t=g["title"],
+            st=json.dumps(g["steps"], ensure_ascii=False),
+        )
+    execute(
+        conn,
+        "INSERT INTO consent_text (version, body) VALUES (:v, CAST(:b AS jsonb)) ON CONFLICT (version) DO NOTHING",
+        v=consent["version"],
+        b=json.dumps(consent["body"], ensure_ascii=False),
+    )
+    for f in ("all", "wish", "advice", "cert_sheet", "battle_draft", "criteria_draft"):
+        execute(conn, "INSERT INTO ai_switch (feature, enabled) VALUES (:f, true) ON CONFLICT DO NOTHING", f=f)
+
+
+def load_board(conn: Connection, data: dict[str, Any], approver_id: str) -> int:
+    """はじめの盤を版1として公開し、更新案があれば版2の下書きとして登録する。既に版があれば何もしない。"""
+    if scalar(conn, "SELECT count(*) FROM board_version"):
+        return 0
+    no = int(data["version"])
+    execute(
+        conn,
+        "INSERT INTO board_version (no, status, note, created_kind, created_by, approved_by, approved_at, "
+        "published_by, published_at) VALUES (:n, 'published', :note, 'person', :cb, :a, now(), :a, now())",
+        n=no,
+        note=data["note"],
+        a=approver_id,
+        cb=approver_id,
+    )
+    for a in data["areas"]:
+        execute(
+            conn,
+            "INSERT INTO area (id, name, alias, color, center_deg, born_version) VALUES (:i, :n, :al, :c, :d, :v)",
+            i=a["id"],
+            n=a["name"],
+            al=a["alias"],
+            c=a["color"],
+            d=a["center_deg"],
+            v=no if a["visible"] else no + 1,
+        )
+        if a["visible"]:
+            execute(conn, "INSERT INTO board_version_area (version_no, area_id) VALUES (:n, :a)", n=no, a=a["id"])
+    for f in data["fields"]:
+        execute(
+            conn,
+            "INSERT INTO field (id, area_id, name, sort) VALUES (:i, :a, :n, :s)",
+            i=f["id"],
+            a=f["area_id"],
+            n=f["name"],
+            s=f["sort"],
+        )
+    for c in data["crystals"]:
+        execute(
+            conn,
+            "INSERT INTO crystal (id, field_id, sort, name, learn, origin, deep, born_version) "
+            "VALUES (:i, :f, :s, :n, :l, :o, :d, :v)",
+            i=c["id"],
+            f=c["field_id"],
+            s=c["sort"],
+            n=c["name"],
+            l=c["learn"],
+            o=c["origin"],
+            d=c["deep"],
+            v=no,
+        )
+        execute(
+            conn,
+            "INSERT INTO board_version_item (version_no, crystal_id, state) VALUES (:n, :c, :st)",
+            n=no,
+            c=c["id"],
+            st=c["state"],
+        )
+    audit.write(conn, "person", approver_id, "board.load", {"version": no, "crystals": len(data["crystals"])})
+    prop = data.get("proposal")
+    if prop and prop.get("items"):
+        execute(
+            conn,
+            "INSERT INTO board_version (no, status, note, created_kind, created_by) "
+            "VALUES (:n, 'draft', :note, 'system', 'loader')",
+            n=no + 1,
+            note=prop["note"],
+        )
+        for i, it in enumerate(prop["items"], start=1):
+            execute(
+                conn,
+                "INSERT INTO board_change_item (version_no, seq, kind, target, payload, reason, created_kind, "
+                "created_by) VALUES (:n, :s, :k, :t, CAST(:p AS jsonb), :r, 'system', 'loader')",
+                n=no + 1,
+                s=i,
+                k=it["kind"],
+                t=it["target"],
+                p=json.dumps(it.get("payload") or {}, ensure_ascii=False),
+                r=it["reason"],
+            )
+    return no
+
+
+def insert_battle_def(
+    conn: Connection, b: dict[str, Any], status: str, created_kind: str, confirmed_by: str | None = None
+) -> tuple[str, int]:
+    """戦いの定義を登録する。使える技は盤にある結晶6個、構えは3つ、効く技は使える技の中（AI-06 の出力の検査）。"""
+    bid = str(b.get("id") or "")
+    techs = b.get("tech_ids") or []
+    stances = b.get("stances") or []
+    if not bid or len(bid) > 40 or not isinstance(techs, list) or len(techs) != 6 or len(set(techs)) != 6:
+        raise invalid("戦いの番号と、使える技（6個）を確かめてください。")
+    if b.get("light") not in (1, 3) or not isinstance(b.get("hp"), int) or b["hp"] <= 0:
+        raise invalid("対象の灯（1か3）と体力を確かめてください。")
+    known = scalar(conn, "SELECT count(*) FROM crystal WHERE id = ANY(:t)", t=[*techs, b.get("crystal_id")])
+    if known != len(set([*techs, b.get("crystal_id")])):
+        raise invalid("盤にない結晶が含まれています。")
+    if len(stances) != 3 or any(
+        not set(s.get("weak_ids") or []) <= set(techs)
+        or not 1 <= len(s.get("weak_ids") or []) <= 3
+        or not isinstance(s.get("damage"), int)
+        or s["damage"] <= 0
+        for s in stances
+    ):
+        raise invalid("構えは3つ。効く技は、使える技の中から1〜3個にしてください。")
+    # 版は常に新しく足す（確認済みの版を書き換えない。FR-BT-08）
+    ver = int(scalar(conn, "SELECT coalesce(max(version), 0) + 1 FROM battle_def WHERE id = :i", i=bid))
+    execute(
+        conn,
+        "INSERT INTO battle_def (id, version, crystal_id, light, foe_name, art, intro, hp, tech_ids, ally_label, "
+        "status, created_kind, confirmed_by, confirmed_at) VALUES (:i, :v, :c, :l, :f, :a, :intro, :hp, :t, :al, :st, "
+        ":ck, CAST(:cb AS uuid), CASE WHEN CAST(:cb AS uuid) IS NULL THEN NULL ELSE now() END)",
+        i=bid,
+        v=ver,
+        c=b["crystal_id"],
+        l=b["light"],
+        f=str(b.get("foe_name") or "")[:60],
+        a=str(b.get("art") or "shade")[:20],
+        intro=str(b.get("intro") or "")[:200],
+        hp=b["hp"],
+        t=techs,
+        al=str(b.get("ally_label") or "")[:40],
+        st=status,
+        ck=created_kind,
+        cb=confirmed_by,
+    )
+    for s in stances:
+        execute(
+            conn,
+            "INSERT INTO battle_stance (battle_id, battle_version, no, name, omen, weak_ids, damage, why) "
+            "VALUES (:b, :v, :n, :nm, :o, :w, :d, :y)",
+            b=bid,
+            v=ver,
+            n=s["no"],
+            nm=str(s["name"])[:40],
+            o=str(s["omen"])[:200],
+            w=s["weak_ids"],
+            d=s["damage"],
+            y=str(s["why"])[:200],
+        )
+    return bid, ver

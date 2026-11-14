@@ -1,0 +1,23 @@
+# MSCB api（systemd ユーザーユニット）。Docker は使わない（ADR-0001）
+# 置き場所: ~/.config/systemd/user/mscb-api.service（deploy/native/deploy.sh が置く）
+[Unit]
+Description=MSCB api (preview)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/mscb/current
+EnvironmentFile=%h/.config/mscb/preview.env
+# api は ai_port（レポジトリ直下）も読み込むため、ルートを import の対象に入れる
+Environment=PYTHONPATH=api:worker:.
+# 内側の網（127.0.0.1）にだけ口を開く。外からは cloudflared のトンネル経由（P-01、SEC-01）
+ExecStart=%h/.local/share/mscb/current/.venv/bin/uvicorn mscb.main:app --host 127.0.0.1 --port 8770 --proxy-headers --no-server-header
+Restart=on-failure
+RestartSec=3
+StartLimitIntervalSec=300
+StartLimitBurst=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target

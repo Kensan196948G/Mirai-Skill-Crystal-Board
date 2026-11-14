@@ -1,0 +1,268 @@
+[
+ {
+  "id": "b1",
+  "version": 1,
+  "crystal_id": "concrete-4",
+  "light": 3,
+  "foe_name": "冷え継ぎの影",
+  "art": "shade",
+  "intro": "打ち重ねた層のすき間に棲む影。打設が止まると現れる。",
+  "hp": 240,
+  "tech_ids": [
+   "concrete-2",
+   "concrete-3",
+   "concrete-4",
+   "concrete-5",
+   "concrete-6",
+   "concrete-0"
+  ],
+  "ally_label": "磯部 航",
+  "stances": [
+   {
+    "no": 0,
+    "name": "時を奪う",
+    "omen": "ポンプ車が止まった。下の層が固まりはじめる。",
+    "weak_ids": [
+     "concrete-4",
+     "concrete-2"
+    ],
+    "damage": 20,
+    "why": "打重ねの間隔と打込みの段取りを押さえれば、固まる前に次の層を打てる。"
+   },
+   {
+    "no": 1,
+    "name": "層を裂く",
+    "omen": "上下の層の境目に、すき間が走る。",
+    "weak_ids": [
+     "concrete-3"
+    ],
+    "damage": 22,
+    "why": "振動機を下の層まで差し込めば、上下が一体になる。"
+   },
+   {
+    "no": 2,
+    "name": "熱を奪う",
+    "omen": "冷たい風が、打ち上がった面を乾かしていく。",
+    "weak_ids": [
+     "concrete-5",
+     "concrete-6"
+    ],
+    "damage": 18,
+    "why": "養生で温度と湿り気を保てば、表面は守られる。"
+   }
+  ]
+ },
+ {
+  "id": "b2",
+  "version": 1,
+  "crystal_id": "katawaku-3",
+  "light": 3,
+  "foe_name": "側圧の巨人",
+  "art": "giant",
+  "intro": "型枠の内側から押し広げる巨人。打ち上がりが速いほど力を増す。",
+  "hp": 250,
+  "tech_ids": [
+   "katawaku-1",
+   "katawaku-2",
+   "katawaku-3",
+   "katawaku-7",
+   "concrete-2",
+   "katawaku-0"
+  ],
+  "ally_label": "潮見 匠",
+  "stances": [
+   {
+    "no": 0,
+    "name": "押し広げる",
+    "omen": "巨人が型枠を内側から押す。締付けがきしむ。",
+    "weak_ids": [
+     "katawaku-1",
+     "katawaku-3"
+    ],
+    "damage": 22,
+    "why": "側圧を見込んで締付けの間隔を決めておけば、型枠は開かない。"
+   },
+   {
+    "no": 1,
+    "name": "急ぎ立てる",
+    "omen": "打ち上がりが速すぎる。圧が一気に高まる。",
+    "weak_ids": [
+     "concrete-2",
+     "katawaku-3"
+    ],
+    "damage": 24,
+    "why": "打上がりの速さを抑えれば、側圧は下がる。"
+   },
+   {
+    "no": 2,
+    "name": "ゆがませる",
+    "omen": "型枠の通りが、じわりと狂いはじめる。",
+    "weak_ids": [
+     "katawaku-2"
+    ],
+    "damage": 18,
+    "why": "建入れと通りを打設前に確かめておけば、狂いに気づける。"
+   }
+  ]
+ },
+ {
+  "id": "b3",
+  "version": 1,
+  "crystal_id": "katawaku-6",
+  "light": 3,
+  "foe_name": "たわみの大蛇",
+  "art": "serpent",
+  "intro": "桁にからみつき、中央をしならせる大蛇。",
+  "hp": 190,
+  "tech_ids": [
+   "katawaku-4",
+   "katawaku-5",
+   "katawaku-6",
+   "katawaku-7",
+   "kozo-4",
+   "kozo-3"
+  ],
+  "ally_label": "潮見 匠",
+  "stances": [
+   {
+    "no": 0,
+    "name": "のしかかる",
+    "omen": "大蛇が桁の中央に体重をかける。",
+    "weak_ids": [
+     "katawaku-6",
+     "kozo-3"
+    ],
+    "damage": 20,
+    "why": "曲げ応力度を照査しておけば、桁が耐えられるかが分かる。"
+   },
+   {
+    "no": 1,
+    "name": "しならせる",
+    "omen": "桁が弓なりに下がっていく。",
+    "weak_ids": [
+     "kozo-4",
+     "katawaku-6"
+    ],
+    "damage": 20,
+    "why": "たわみを計算しておけば、変形が許容に収まるかが分かる。"
+   },
+   {
+    "no": 2,
+    "name": "足をすくう",
+    "omen": "大蛇の尾が、支柱の根元を払う。",
+    "weak_ids": [
+     "katawaku-7",
+     "katawaku-4"
+    ],
+    "damage": 22,
+    "why": "荷重の流れと水平つなぎを押さえれば、支柱は倒れない。"
+   }
+  ]
+ },
+ {
+  "id": "b4",
+  "version": 1,
+  "crystal_id": "kui-1",
+  "light": 1,
+  "foe_name": "沈みの沼主",
+  "art": "swamp",
+  "intro": "やわらかい地盤にひそみ、構造物を引きずり込む沼の主。",
+  "hp": 150,
+  "tech_ids": [
+   "kui-0",
+   "kui-1",
+   "kui-2",
+   "kui-3",
+   "jiban-0",
+   "jiban-1"
+  ],
+  "ally_label": "浜崎 澪",
+  "stances": [
+   {
+    "no": 0,
+    "name": "引きずり込む",
+    "omen": "足もとの地盤が、ゆっくり沈む。",
+    "weak_ids": [
+     "kui-1",
+     "jiban-1"
+    ],
+    "damage": 20,
+    "why": "先端と周面で支える力を見積もれば、沈まない深さが分かる。"
+   },
+   {
+    "no": 1,
+    "name": "層を偽る",
+    "omen": "固い層に届いたように見せかけてくる。",
+    "weak_ids": [
+     "kui-2",
+     "kui-3",
+     "jiban-0"
+    ],
+    "damage": 20,
+    "why": "打止めの管理と載荷試験で、本当に支持層に届いたかを確かめられる。"
+   },
+   {
+    "no": 2,
+    "name": "泥を噴く",
+    "omen": "杭のまわりの土が乱される。",
+    "weak_ids": [
+     "kui-0"
+    ],
+    "damage": 16,
+    "why": "地盤に合った工法を選べば、まわりを乱さずに施工できる。"
+   }
+  ]
+ },
+ {
+  "id": "b5",
+  "version": 1,
+  "crystal_id": "kozo-5",
+  "light": 1,
+  "foe_name": "片持ちの魔像",
+  "art": "statue",
+  "intro": "張り出した腕木に宿る石像。根元と先端を交互に狙う。",
+  "hp": 150,
+  "tech_ids": [
+   "kozo-0",
+   "kozo-1",
+   "kozo-4",
+   "kozo-5",
+   "kozo-7",
+   "kozo-2"
+  ],
+  "ally_label": "灘 浩一郎",
+  "stances": [
+   {
+    "no": 0,
+    "name": "根元をねじる",
+    "omen": "魔像が腕木の根元に力を集める。",
+    "weak_ids": [
+     "kozo-1",
+     "kozo-5"
+    ],
+    "damage": 20,
+    "why": "片持ち梁の曲げは根元で最大になる。そこを固めれば折れない。"
+   },
+   {
+    "no": 1,
+    "name": "先をしならせる",
+    "omen": "腕木の先が、大きく下がる。",
+    "weak_ids": [
+     "kozo-4"
+    ],
+    "damage": 18,
+    "why": "先端のたわみを見積もれば、長さと断面を決められる。"
+   },
+   {
+    "no": 2,
+    "name": "支えを外す",
+    "omen": "支点がぐらつきはじめる。",
+    "weak_ids": [
+     "kozo-0"
+    ],
+    "damage": 20,
+    "why": "反力を求めておけば、支点に必要な強さが分かる。"
+   }
+  ]
+ }
+]

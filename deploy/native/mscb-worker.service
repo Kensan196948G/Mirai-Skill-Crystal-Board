@@ -1,0 +1,12 @@
+# MSCB worker（1回実行）。mscb-worker.timer から1分ごとに呼ぶ。エージェント用の接続だけを使う
+[Unit]
+Description=MSCB worker run-once (preview)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/mscb/current
+EnvironmentFile=%h/.config/mscb/preview.env
+Environment=PYTHONPATH=api:worker:.
+ExecStart=%h/.local/share/mscb/current/.venv/bin/python -m mscb_worker run-once
+NoNewPrivileges=yes
+PrivateTmp=yes

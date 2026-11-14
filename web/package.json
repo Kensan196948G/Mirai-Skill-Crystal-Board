@@ -1,0 +1,16 @@
+{
+  "name": "mscb-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "技晶盤の画面。PoC 段階では盤の配置の計算（SP-BD-01）だけを置く。画面の実装は WebUI 設計の承認後",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

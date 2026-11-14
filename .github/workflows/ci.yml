@@ -1,0 +1,79 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - name: Start PostgreSQL (runner の同梱版。コンテナは使わない)
+        run: |
+          sudo systemctl start postgresql.service
+          pg_isready
+      - name: Create test roles and database
+        run: |
+          set -euo pipefail
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -qAt -c "SELECT version()"
+          for r in mscb_ops mscb_person mscb_agent mscb_audit; do
+            sudo -u postgres psql -v ON_ERROR_STOP=1 -q -c "CREATE ROLE $r LOGIN PASSWORD 'ci-only-$r' NOINHERIT"
+          done
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -q -c "CREATE DATABASE mscb_test OWNER mscb_ops"
+          {
+            echo "MSCB_ENV=test"
+            for r in ops person agent audit; do
+              echo "MSCB_DB_DSN_${r^^}=postgresql+psycopg://mscb_$r:ci-only-mscb_$r@127.0.0.1:5432/mscb_test"
+            done
+          } > "$RUNNER_TEMP/test.env"
+          echo "MSCB_TEST_ENV_FILE=$RUNNER_TEMP/test.env" >> "$GITHUB_ENV"
+      - run: uv sync --frozen
+      - run: uv run ruff check api worker ai_port scripts
+      - run: uv run ruff format --check api worker ai_port scripts
+      - run: uv run mypy api/mscb ai_port worker/mscb_worker scripts
+      - run: uv run pytest -q
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --legacy-peer-deps --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm audit --audit-level=high
+  secret-scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read  # gitleaks-action が PR のコミット一覧を読むため
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  deps-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv export --frozen --no-hashes --no-dev -q > "$RUNNER_TEMP/req.txt"
+      - run: uvx pip-audit --progress-spinner off -r "$RUNNER_TEMP/req.txt"

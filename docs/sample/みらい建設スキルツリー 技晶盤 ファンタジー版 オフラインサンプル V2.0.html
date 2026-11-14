@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>技晶盤 みらい建設スキルツリー ファンタジー版</title>
+<style>
+:root{
+  --night:#070618; --deep:#0e0b2a; --plum:#17123c; --plum2:#211a52; --edge:#3a3470;
+  --gold:#d8b96a; --gold2:#f5e2a8; --ivory:#f2eddf; --mist:#aba6cc; --dim:#6f6a94;
+  --red:#ff7b6b; --green:#6fe6b6; --blue:#7cc0ff;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","BIZ UDPMincho","Noto Serif CJK JP",serif;
+  --sans:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Noto Sans CJK JP",system-ui,sans-serif;
+  --panelW:430px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--sans);color:var(--ivory);font-size:14px;line-height:1.7;overflow:hidden;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(90% 70% at 30% 20%,#2a1a5e 0%,transparent 60%),radial-gradient(80% 70% at 80% 85%,#0f3a52 0%,transparent 60%),var(--night)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.win{background:linear-gradient(180deg,#1b1546 0%,#0f0c2c 100%);border:1px solid var(--gold);box-shadow:inset 0 0 0 3px #0f0c2c,inset 0 0 0 4px rgba(216,185,106,.32);
+  clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+
+/* 盤 */
+#stars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#board{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#board.drag{cursor:grabbing}
+#board text{font-family:var(--sans);pointer-events:none}
+.ringl{fill:none;stroke:#3b3672;stroke-width:1;stroke-dasharray:2 7}
+.ringl.deepr{stroke:var(--gold);opacity:.55}
+.ringt{font-size:12px;fill:var(--dim);text-anchor:middle}
+.wedge{opacity:.07}
+.wedge.fog{fill:#0b0920;opacity:.75}
+.areat{font-family:var(--serif)!important;font-size:30px;letter-spacing:.2em;text-anchor:middle;opacity:.9}
+.areas{font-size:13px;fill:var(--mist);text-anchor:middle;letter-spacing:.2em}
+.fieldt{font-size:12.5px;fill:var(--mist);text-anchor:middle;paint-order:stroke;stroke:#0a0822;stroke-width:4px;pointer-events:auto!important;cursor:pointer}
+.fieldt:hover,.fieldt.sel{fill:var(--gold2)}
+#board.lod .fieldt{font-size:calc(11.5px / var(--k,1));stroke-width:calc(4px / var(--k,1))}
+#board.lod .ringt{font-size:calc(10.5px / var(--k,1))}
+#board.lod .areas{font-size:calc(11px / var(--k,1))}
+#board.lod .coreg text{font-size:calc(11.5px / var(--k,1))}
+.ed{stroke:#35306a;stroke-width:1.6}
+.ed.on{stroke:var(--c);opacity:.8;stroke-width:2}
+.cr{cursor:pointer;transform-box:fill-box;transform-origin:center}
+.cr:focus{outline:none}
+.cr .body{fill:#130f38;stroke:#4c4788;stroke-width:1.4}
+.cr .fc{stroke:#4c4788;stroke-width:.8;fill:none}
+.cr.lit .body{fill:var(--c);fill-opacity:.2;stroke:var(--c);stroke-width:1.7}
+.cr.lit .fc{stroke:var(--c);opacity:.6}
+.cr .core{fill:var(--c)}
+.cr.l4 .core{fill:#fff}
+.cr .halo{fill:var(--c);opacity:.3}
+.cr.l3 .halo{opacity:.42}.cr.l4 .halo{opacity:.62;animation:tw 3.2s ease-in-out infinite}
+.cr.pend .ring{transform-box:fill-box;transform-origin:center;fill:none;stroke:var(--gold2);stroke-width:1.6;stroke-dasharray:3 4;animation:spin 9s linear infinite}
+.cr.sel .body{stroke:#fff;stroke-width:2.4}
+.cr:focus-visible .body{stroke:var(--gold2);stroke-width:3}
+.cr.fade{opacity:.38}
+.cr.fade .body{stroke-dasharray:3 3}
+.cr.dimd{opacity:.16}
+.cr.rk-solo .body{fill:var(--red);fill-opacity:.85;stroke:var(--red)}
+.cr.rk-lack .body{fill:#130f38;stroke:var(--red);stroke-dasharray:3 3;stroke-width:2}
+.cr.rk-flow .body{fill:var(--green);fill-opacity:.8;stroke:var(--green)}
+.cr.rk-ok .body{fill:#4c4788;stroke:#4c4788}
+.seedn .body{fill:#0e0b2a;stroke:var(--mist);stroke-dasharray:2 4}
+.seedn text{font-family:var(--serif)!important;font-size:13px;fill:var(--mist);text-anchor:middle}
+.coreg .cbody{fill:#fff;fill-opacity:.14;stroke:var(--gold2);stroke-width:2}
+.coreg .chalo{fill:var(--gold2);opacity:.4;animation:tw 4s ease-in-out infinite}
+.coreg text{font-family:var(--serif)!important;font-size:13px;fill:var(--gold2);text-anchor:middle;letter-spacing:.1em}
+.guide{fill:none;stroke:var(--gold2);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s ease-out forwards;filter:drop-shadow(0 0 5px #f5e2a8)}
+.gnum{transform-box:fill-box;transform-origin:center;opacity:0;animation:pop .35s ease-out forwards}
+.gnum circle{fill:var(--gold2)}
+.gnum text{font-size:12px;font-weight:700;fill:#221a04;text-anchor:middle}
+.burst circle{fill:none;stroke:#fff;stroke-width:3;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:ring 1.1s ease-out forwards}
+.burst .b2{animation-delay:.18s;stroke:var(--c)}
+.burst line{stroke:#fff;stroke-width:2.4;stroke-linecap:round;animation:ray .9s ease-out forwards}
+.burst .flash{fill:#fff;transform-box:fill-box;transform-origin:center;animation:flash .7s ease-out forwards}
+.mk path{fill:var(--gold2)}
+.mk text{font-size:11.5px;fill:var(--gold2);text-anchor:middle;paint-order:stroke;stroke:#0a0822;stroke-width:4px}
+@keyframes tw{50%{opacity:.25}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}70%{transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}
+@keyframes ring{0%{transform:scale(1);opacity:1}100%{transform:scale(12);opacity:0}}
+@keyframes ray{0%{opacity:1;stroke-dasharray:0 60}40%{opacity:1;stroke-dasharray:26 60}100%{opacity:0;stroke-dasharray:26 60;stroke-dashoffset:-34}}
+@keyframes flash{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(3.4)}}
+@keyframes born{0%{opacity:0;transform:scale(0) rotate(-90deg)}60%{opacity:1;transform:scale(1.5) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes away{to{opacity:0;transform:scale(.2) translateY(-30px)}}
+.cr.born{animation:born 1s ease-out}
+
+/* HUD */
+.top{position:fixed;left:12px;right:12px;top:10px;display:flex;gap:10px;align-items:flex-start;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{padding:7px 16px 8px}
+.brand b{display:block;font-family:var(--serif);font-size:21px;letter-spacing:.3em;color:var(--gold2);font-weight:600;line-height:1.3}
+.brand span{font-size:11px;color:var(--mist);white-space:nowrap}
+.views{display:flex;gap:2px;padding:5px;margin:0 auto}
+.views button{border:0;background:transparent;padding:5px 14px;color:var(--mist);line-height:1.3;text-align:left}
+.views button b{display:block;font-size:13.5px}
+.views button small{font-size:11px}
+.views button[aria-pressed=true]{background:var(--plum2);color:var(--gold2)}
+.views .sm{display:none}
+.tr{display:flex;gap:8px;align-items:stretch}
+.lamp{padding:5px 14px;text-align:right;line-height:1.35;border:0;color:var(--ivory)}
+.lamp b{font-size:18px;color:var(--gold2);font-variant-numeric:tabular-nums}
+.lamp span{display:block;font-size:11px;color:var(--mist)}
+.ib{padding:0 12px;color:var(--mist);font-size:12.5px;min-height:44px;border:0}
+.ib:hover{color:var(--ivory)}
+.dock{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:6px;z-index:5;max-width:calc(100vw - 16px);overflow-x:auto}
+body.panel-open .dock{left:calc((100vw - var(--panelW)) / 2)}
+.dock button{border:0;background:transparent;padding:6px 16px;color:var(--mist);white-space:nowrap;font-size:13px;position:relative;font-family:var(--serif);letter-spacing:.08em}
+.dock button:hover{color:var(--ivory)}
+.dock button[aria-current=true]{background:var(--plum2);color:var(--gold2)}
+.dock .cnt{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--gold2);color:#221a04;font:700 11px var(--sans);margin-left:6px;padding:0 5px}
+.zoom{position:fixed;left:12px;bottom:12px;z-index:4;display:flex;flex-direction:column;gap:6px}
+.zoom .zb{display:flex;width:max-content}
+.zoom .zb button{border:0;background:transparent;padding:6px 12px;color:var(--mist)}
+.zoom .zb button+button{border-left:1px solid var(--edge)}
+#legend{padding:8px 12px;font-size:11.5px;color:var(--mist);max-width:240px}
+#legend div{display:flex;gap:8px;align-items:center;margin:2px 0}
+#legend svg{width:16px;height:22px;flex:none}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#05041a;border:1px solid var(--gold);padding:5px 10px;font-size:12.5px;max-width:270px;display:none}
+#tip small{display:block;color:var(--mist)}
+#toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:30;background:var(--gold2);color:#221a04;padding:9px 16px;font-size:13.5px;font-weight:700;max-width:min(560px,90vw);display:none;border-radius:4px}
+#toast button{margin-left:10px;border:1px solid #221a04;background:transparent;color:#221a04;padding:2px 9px;font-weight:700}
+
+/* 書（パネル） */
+#panel{position:fixed;top:78px;right:12px;bottom:12px;width:calc(var(--panelW) - 12px);z-index:6;display:none;flex-direction:column}
+body.panel-open #panel{display:flex}
+.ph{display:flex;gap:10px;align-items:flex-start;padding:16px 18px 8px}
+.ph h2{font-family:var(--serif);font-weight:600;font-size:21px;line-height:1.35;margin:0;flex:1;letter-spacing:.08em;color:var(--gold2)}
+.ph .crumb{display:block;font:12px var(--sans);color:var(--mist);letter-spacing:0;margin-bottom:2px}
+.ph .x{border:1px solid var(--edge);background:transparent;width:30px;height:30px;color:var(--mist);flex:none}
+.pb{padding:0 18px 20px;overflow:auto;flex:1}
+.pb p{margin:0 0 10px}
+.lead{color:var(--mist);font-size:13px}
+h3{font-family:var(--serif);font-size:14.5px;margin:20px 0 8px;color:var(--gold);font-weight:600;letter-spacing:.1em}
+.note{font-size:12px;color:var(--mist);border-left:2px solid var(--edge);padding:2px 0 2px 10px;margin:14px 0 0}
+.btn{border:1px solid var(--gold);background:transparent;padding:7px 14px;font-size:13.5px;color:var(--ivory)}
+.btn:hover{background:var(--plum2)}
+.btn.pri{background:var(--gold2);border-color:var(--gold2);color:#221a04;font-weight:700}
+.btn.pri:hover{background:#fff}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.link{border:0;background:transparent;color:var(--mist);text-decoration:underline;text-underline-offset:3px;padding:0;font-size:12.5px}
+.link:hover{color:var(--ivory)}
+.rowb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.tag{display:inline-block;font-size:11.5px;border:1px solid var(--edge);padding:0 9px;line-height:20px;color:var(--mist);white-space:nowrap}
+.tag.g{color:var(--gold2);border-color:var(--gold)} .tag.k{color:var(--green);border-color:var(--green)} .tag.c{color:var(--red);border-color:var(--red)}
+.gauge{background:var(--deep);border:1px solid var(--edge);padding:12px 14px;margin-bottom:8px}
+.gauge .n{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--mist)}
+.gauge .n b{font-size:24px;color:var(--gold2);font-variant-numeric:tabular-nums}
+.bar{height:6px;background:#1d1848;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .6s}
+.lv4{display:inline-grid;grid-template-columns:repeat(4,1fr);gap:3px;width:100%;height:6px}
+.lv4 i{background:#1d1848}
+.lv4 i.on{background:var(--c,var(--gold2))}
+.lv4 i.pd{background:repeating-linear-gradient(90deg,var(--gold2) 0 4px,transparent 4px 7px)}
+.lv4.mini{width:70px;height:5px;flex:none}
+.fl{list-style:none;margin:0;padding:0}
+.fl li{border-top:1px solid #231d55}
+.fl li:first-child{border-top:0}
+.fl button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 4px 10px}
+.fl button:hover{background:var(--deep)}
+.fl .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:5px}
+.fl .t b{font-size:14.5px}
+.fl .t span{font-size:12px;color:var(--mist);white-space:nowrap}
+.sl{list-style:none;margin:0;padding:0}
+.sl li{border-top:1px solid #231d55}
+.sl button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;border:0;background:transparent;padding:7px 4px}
+.sl button:hover{background:var(--deep)}
+.sl .nm{flex:1;min-width:0}
+.sl .st{display:block;font-size:11.5px;color:var(--mist)}
+.card{background:var(--deep);border:1px solid var(--edge);padding:12px 14px;margin:8px 0}
+.card.hl{border-color:var(--gold)}
+.card h4{margin:0 0 4px;font-size:15px;font-family:var(--serif);letter-spacing:.06em}
+.card .meta{font-size:12px;color:var(--mist);margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.card p{font-size:13px;margin:0 0 6px}
+table.tb{width:100%;border-collapse:collapse;font-size:12.5px}
+table.tb th,table.tb td{text-align:left;padding:6px;border-top:1px solid #231d55;vertical-align:top}
+table.tb th{color:var(--mist);font-weight:400;border-top:0;font-size:11.5px;white-space:nowrap}
+table.tb td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.axl{list-style:none;margin:0;padding:0}
+.axl li{display:grid;grid-template-columns:26px 1fr auto;gap:8px;padding:7px 0;border-top:1px solid #231d55;align-items:start}
+.axl li:first-child{border-top:0}
+.axl .no{width:24px;height:24px;border:1.5px solid var(--edge);display:grid;place-items:center;font-size:12px;color:var(--mist);transform:rotate(45deg)}
+.axl .no span{transform:rotate(-45deg)}
+.axl li.ok .no{background:var(--gold2);border-color:var(--gold2);color:#221a04;font-weight:700}
+.axl li.pd .no{border-color:var(--gold2);border-style:dashed;color:var(--gold2)}
+.axl b{font-size:13.5px}
+.axl small{display:block;color:var(--mist);font-size:12px}
+.fin{display:flex;gap:6px}
+.fin input{flex:1;min-width:0;background:var(--deep);border:1px solid var(--edge);padding:8px 12px}
+.fin input::placeholder{color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.chips button{border:1px solid var(--edge);background:transparent;padding:3px 11px;font-size:12.5px;color:var(--mist)}
+.chips button:hover,.chips button[aria-pressed=true]{color:var(--ivory);border-color:var(--gold)}
+.chips button[aria-pressed=true]{background:var(--plum2)}
+.steps{list-style:none;margin:0;padding:0}
+.steps>li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:7px 0;border-top:1px solid #231d55}
+.steps>li:first-child{border-top:0}
+.steps>li>.no{width:26px;height:26px;border-radius:50%;background:var(--gold2);color:#221a04;font-weight:700;display:grid;place-items:center;font-size:13px}
+.steps small{display:block;color:var(--mist);font-size:12px}
+blockquote{margin:6px 0;padding:8px 12px;border-left:2px solid var(--gold);background:#0a0822;font-family:var(--serif);font-size:14px;line-height:1.8}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0}
+.kp div{background:var(--deep);border:1px solid var(--edge);padding:8px 10px;font-size:11.5px;color:var(--mist);line-height:1.35}
+.kp b{display:block;font-size:22px;color:var(--ivory);font-variant-numeric:tabular-nums}
+.kp .c b{color:var(--red)} .kp .k b{color:var(--green)}
+.era{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}
+.era button{border:1px solid var(--edge);background:var(--deep);padding:8px 6px;text-align:center;color:var(--mist);line-height:1.4}
+.era button b{display:block;font-family:var(--serif);font-size:15px;color:inherit}
+.era button[aria-pressed=true]{border-color:var(--gold);color:var(--gold2);background:var(--plum2)}
+.who{display:flex;gap:10px;align-items:flex-start}
+.who .av{width:36px;height:36px;border:1px solid var(--gold);display:grid;place-items:center;font-family:var(--serif);font-size:17px;flex:none;color:var(--gold2);transform:rotate(45deg)}
+.who .av span{transform:rotate(-45deg)}
+
+/* バトル */
+#battle{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:radial-gradient(70% 60% at 50% 30%,#3a1f6e 0%,#120d38 55%,#05041a 100%)}
+#battle.on{display:flex}
+.bhead{margin:14px auto 0;padding:10px 18px;width:min(720px,94vw)}
+.bhead .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.bhead b{font-family:var(--serif);font-size:20px;letter-spacing:.14em;color:var(--gold2)}
+.bhead small{color:var(--mist);font-size:12px}
+.hp{height:9px;background:#1d1848;margin:6px 0 8px;overflow:hidden}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,#c0392b,#ff7b6b);transition:width .5s}
+#omen{margin:0;font-family:var(--serif);font-size:15px;min-height:1.7em}
+#omen span{color:var(--gold2)}
+.bfoe{flex:1;position:relative;display:grid;place-items:center;min-height:120px;overflow:hidden}
+#foe{width:min(46vh,380px);height:auto;animation:float 4s ease-in-out infinite}
+#foe.hit{animation:shake .35s}
+#foe.dead{animation:away 1s ease-in forwards}
+#battle.struck{animation:shake .3s}
+.dmg{position:absolute;left:50%;top:38%;font:700 34px var(--serif);color:#fff;text-shadow:0 0 12px #000,0 2px 0 #000;pointer-events:none;animation:dmg 1s ease-out forwards}
+.dmg.crit{color:var(--gold2);font-size:46px}
+.dmg.weak{color:#ffd0a0}
+.dmg.me{top:auto;bottom:6%;color:var(--red)}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes dmg{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-70px)}}
+.bbot{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;width:min(980px,96vw);margin:0 auto 14px}
+.bcmd,.bstat{padding:12px 16px}
+.bcmd h4,.bstat h4{margin:0 0 6px;font:600 13px var(--serif);color:var(--gold);letter-spacing:.14em}
+.tech{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tech button{border:1px solid var(--edge);background:var(--deep);padding:6px 10px;text-align:left;font-size:13px;line-height:1.4;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tech button:hover:not(:disabled){border-color:var(--gold)}
+.tech button small{color:var(--mist);white-space:nowrap}
+.tech button.rev{border-color:var(--gold2);box-shadow:0 0 10px rgba(245,226,168,.45)}
+.tech button:disabled{opacity:.4;cursor:not-allowed}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.st2{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:13px}
+.st2 .hp{margin:0}
+.st2 .hp.q i{background:linear-gradient(90deg,#2e9c7c,#6fe6b6)}
+.sp{display:flex;gap:3px}
+.sp i{width:11px;height:11px;transform:rotate(45deg);border:1px solid var(--blue);margin:0 2px}
+.sp i.on{background:var(--blue)}
+#blog{margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--mist);height:92px;overflow:auto}
+#blog li{padding:1px 0}
+#blog li b{color:var(--ivory);font-weight:400}
+#blog li.why{color:var(--gold2)}
+#timing{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:min(520px,90vw);padding:12px 16px;text-align:center;display:none}
+#timing.on{display:block}
+#timing p{margin:0 0 8px;font-family:var(--serif);letter-spacing:.1em}
+.tbar{position:relative;height:16px;background:#1d1848;border:1px solid var(--edge)}
+.tbar .z1{position:absolute;left:30%;width:40%;top:0;bottom:0;background:rgba(124,192,255,.25)}
+.tbar .z2{position:absolute;left:43%;width:14%;top:0;bottom:0;background:rgba(245,226,168,.7)}
+.tbar .m{position:absolute;top:-5px;bottom:-5px;width:4px;background:#fff;box-shadow:0 0 8px #fff;left:0}
+#bres{position:absolute;inset:0;display:none;place-items:center;background:rgba(5,4,26,.72);padding:16px}
+#bres.on{display:grid}
+#bres .win{width:min(520px,96vw);padding:18px 22px;max-height:92vh;overflow:auto}
+#bres h3{margin:0 0 8px;font-size:22px;color:var(--gold2);letter-spacing:.2em}
+
+@media (max-width:900px){
+  .brand span,.lamp span,.tr .ib.opt{display:none}
+  .top{flex-wrap:wrap}
+  .views{order:3;width:100%;margin:0}
+  .views button{flex:1;text-align:center;padding:5px 4px}
+  .views small,.views .lg{display:none}
+  .views .sm{display:inline}
+  #panel{top:auto;left:8px;right:8px;bottom:70px;width:auto;height:50vh}
+  body.panel-open .dock{left:50%}
+  .zoom{bottom:auto;top:118px}
+  #legend{display:none}
+  .tr{margin-left:auto}
+  .bbot{grid-template-columns:1fr}
+  #blog{height:60px}
+  .tech{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .cr.l4 .halo,.coreg .chalo,.cr.pend .ring,#foe{animation:none}
+  .guide{animation-duration:.01s}
+}
+</style>
+</head>
+<body>
+<svg id="stars" aria-hidden="true"></svg>
+<svg id="board" role="application" aria-label="技晶盤。ドラッグで移動、ホイールで拡大縮小。結晶を選ぶと詳しい内容が出ます">
+  <defs><filter id="gl" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+  <g id="world"><g id="bg"></g><g id="edges"></g><g id="guide"></g><g id="nodes"></g><g id="fx"></g></g>
+</svg>
+
+<div class="top">
+  <div class="brand win"><b>技晶盤</b><span>みらい建設スキルツリー　ファンタジー版サンプル V2.0（仮データ）</span></div>
+  <div class="views win" id="views" role="group" aria-label="視点の切り替え"></div>
+  <div class="tr">
+    <button class="lamp win" data-act="go" data-mode="book" title="技師の書を開く"><b id="lampN">0</b><span id="lampS"></span></button>
+    <button class="ib win" data-act="mute" id="muteB" aria-pressed="false">音 入</button>
+    <button class="ib win opt" data-act="go" data-mode="about">この盤について</button>
+    <button class="ib win opt" data-act="reset">はじめに戻す</button>
+  </div>
+</div>
+<nav class="dock win" id="dock" aria-label="機能"></nav>
+<aside id="panel" class="win" aria-live="polite"></aside>
+<div class="zoom">
+  <div id="legend" class="win"></div>
+  <div class="zb win"><button data-act="zoom" data-d="1" aria-label="拡大">＋</button><button data-act="zoom" data-d="-1" aria-label="縮小">−</button><button data-act="fit">全体を見る</button></div>
+</div>
+<div id="tip"></div>
+<div id="toast" role="status"></div>
+
+<div id="battle" aria-live="polite">
+  <div class="bhead win"><div class="r"><b id="bname"></b><small id="bturn"></small></div><div class="hp"><i id="ehp"></i></div><p id="omen"></p></div>
+  <div class="bfoe"><svg id="foe" viewBox="0 0 400 300"></svg><div id="dmgs"></div>
+    <div id="timing" class="win"><p>集中の輪　光の帯が中央に来たら止める</p><div class="tbar"><i class="z1"></i><i class="z2"></i><i class="m" id="tm"></i></div><div class="rowb" style="justify-content:center"><button class="btn pri" data-act="tstop">いまだ（スペースキー）</button></div></div>
+  </div>
+  <div class="bbot">
+    <div class="bcmd win"><h4>技を放つ</h4><div class="tech" id="tech"></div><div class="acts" id="acts"></div></div>
+    <div class="bstat win"><h4>現場の状態</h4><div class="st2"><span>品質</span><div class="hp q"><i id="php"></i></div><span id="phpn"></span><span>気力</span><div class="sp" id="sp"></div><span id="spn"></span></div><ul id="blog"></ul></div>
+  </div>
+  <div id="bres"><div class="win" id="bresw"></div></div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   技晶盤 ― みらい建設スキルツリー ファンタジー版 完全オフラインサンプル
+   外部通信なし。データ・人物・資料名・時代の筋書きはすべて仮のもの。
+   世界観と絵はこのサンプルのために作ったオリジナル。
+   「AIの提案」は決められた規則で再現している。
+   ===================================================================== */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CX=700,CY=700,RING=[0,210,330,450,570],LAYER=['','基本の層','専門の層','高度の層','深層'];
+const AX=['知識','実践経験','技能','指導能力'],AXD=['技術や基準を理解している','実際に業務で使用した','自力で適切に実行できる','他者に教え、技術を継承できる'];
+const ERAS=['いま','5年後','10年後'];
+
+/* ---------------- データ ---------------- */
+const AREAS=[
+ {id:'seko',name:'施工管理',alias:'築の領域',col:'#f3b450',c:-135},
+ {id:'sekkei',name:'設計・解析',alias:'理の領域',col:'#7cc0ff',c:-45},
+ {id:'senmon',name:'専門技術',alias:'匠の領域',col:'#6fe6b6',c:45},
+ {id:'shin',name:'洋上・環境',alias:'拓の領域',col:'#d99bff',c:135,era:1}];
+/* sk: [名前, 初期の灯, 学ぶこと, {fade:風化が始まる時代, gone:消える時代}]　deep: [名前, {era:生まれる時代 | seed:暗黙知ID}, 学ぶこと] */
+const FIELDS=[
+ {id:'concrete',area:'seko',name:'コンクリート施工',poc:1,sk:[
+  ['配合と材料の基礎',4,'水セメント比・単位水量・スランプが、強度と施工性にどう効くかを理解する。'],
+  ['受入れ検査',4,'スランプ・空気量・塩化物量・温度の試験手順と、判定に迷ったときの連絡手順を身につける。'],
+  ['運搬・打込み計画',4,'打込み順序・打上がり速度・ポンプ配置を、数量と時間から計画する。'],
+  ['締固め',3,'振動機の挿入間隔と時間、引抜き方を、打込み層の厚さに合わせて決める。'],
+  ['打重ね・打継ぎ管理',3,'打重ね時間間隔を管理し、下層と一体化させる手順と、コールドジョイントの防ぎ方を学ぶ。'],
+  ['養生計画',3,'湿潤養生の方法と期間を、セメントの種類と気温から計画する。'],
+  ['暑中・寒中コンクリート',3,'気温に応じた打込み温度の管理と、凍結・乾燥を防ぐ対策を計画する。'],
+  ['ひび割れ抑制',3,'温度ひび割れと乾燥収縮ひび割れの原因を見分け、誘発目地などの対策を選ぶ。'],
+  ['品質記録と出来形管理',3,'試験結果・打設記録・出来形を、後から追える形で残す。'],
+  ['マスコンクリートの温度管理',2,'部材寸法と配合から温度上昇を見積もり、打込み区画と養生で内外の温度差を抑える。']],deep:[]},
+ {id:'katawaku',area:'seko',name:'型枠・支保工',poc:1,sk:[
+  ['型枠の構成と部材名称',3,'せき板・端太・セパレータ・フォームタイなど、部材の役割を説明できるようにする。'],
+  ['せき板と締付け金物の選定',3,'仕上がり・転用回数・側圧に応じて、材料と締付け間隔を選ぶ。'],
+  ['型枠の組立と精度管理',3,'建入れ・通り・寸法の許容差を確認し、打設前の検査で是正する。'],
+  ['コンクリート側圧の考え方',3,'打上がり速度・温度・打込み高さで側圧が変わることを理解し、計画に反映する。'],
+  ['支保工の荷重の流れ',2,'せき板から根太、大引、支柱、基礎へと荷重が流れる順序を追えるようにする。'],
+  ['支保工設計計算書の読解',2,'荷重条件・部材・照査項目（曲げ・せん断・たわみ）を読み、現場条件との違いに気づけるようにする。'],
+  ['主桁・大引の照査',2,'等分布荷重を受ける梁として曲げ応力度とたわみを計算し、許容値と比べる。'],
+  ['支柱の座屈と水平つなぎ',2,'支柱の長さと、水平つなぎ・筋かいの配置が耐力に与える影響を理解する。'],
+  ['脱型時期の判断',1,'部位ごとに必要な強度と確認方法を理解し、取外しの順序を計画する。'],
+  ['特殊支保工（張出し・高所）',1,'張出し部や高い支保工で増えるリスクと、追加で検討する項目を整理する。']],
+  deep:[['支保工の「鳴き」で沈下の兆候をつかむ',{seed:'h2'}]]},
+ {id:'kotei',area:'seko',name:'工程・安全管理',sk:[['手書きの工程表',0,'',{fade:1,gone:2}],['工程表の作成と読み方',0],['進捗管理と出来高',0],['リスクアセスメント',0],['安全施設と作業手順',0]],deep:[]},
+ {id:'keikaku',area:'seko',name:'施工計画・仮設',sk:[['紙の野帳による出来形記録',0,'',{fade:1,gone:2}],['施工計画書の構成',0],['仮設計画（足場・桟橋）',0],['土留め・締切り',0],['資機材と搬入の計画',0]],deep:[]},
+ {id:'kozo',area:'sekkei',name:'構造計算',poc:1,sk:[
+  ['力のつり合いと支点反力',2,'力とモーメントのつり合い式から、支点反力を求める。'],
+  ['断面力図（M・S・N）',2,'曲げモーメント・せん断力・軸力の図を描き、最大値の位置を読む。'],
+  ['断面性能（I・Z）',1,'断面二次モーメント I と断面係数 Z を、形鋼表と計算の両方から求める。'],
+  ['応力度と許容応力度',1,'σ = M / Z などで応力度を求め、許容値と比べる考え方を理解する。'],
+  ['たわみの計算',1,'梁のたわみ公式を使い、スパンと剛性の影響をつかむ。'],
+  ['単純梁・片持ち梁の公式',1,'代表的な荷重条件の最大曲げモーメントとたわみを、公式から素早く求める。'],
+  ['鉄筋コンクリート断面の考え方',1,'鉄筋が引張を、コンクリートが圧縮を受け持つ考え方と、かぶり・配筋の意味を理解する。'],
+  ['座屈の基礎',1,'細長い圧縮材が曲がって壊れる現象と、有効座屈長の考え方を理解する。'],
+  ['不静定構造の入口',0,'連続梁などで、反力がつり合い式だけでは決まらない理由を理解する。'],
+  ['計算書のまとめ方と概算チェック',0,'条件、計算、判定の順に書き、概算で桁違いがないかを確かめる。']],
+  deep:[['計算書の桁違いを暗算で見抜く',{seed:'h4'}]]},
+ {id:'jiban',area:'sekkei',name:'地盤・基礎設計',sk:[['土質試験の読み方',0],['地盤の支持力',0],['沈下と圧密',0],['液状化の基礎',0]],deep:[]},
+ {id:'kui',area:'sekkei',name:'杭基礎',sk:[['杭の種類と工法',2,'既製杭・場所打ち杭の違いと、地盤条件に応じた工法の選び方を整理する。'],['支持力の考え方',1,'先端支持力と周面摩擦力の合計から、杭1本が支えられる力を見積もる。'],['施工管理（打止め・出来形）',1],['載荷試験の種類',1],['杭頭処理と結合',1]],
+  deep:[['打止め時の貫入量の読み方',{seed:'h3'}]]},
+ {id:'fem',area:'sekkei',name:'FEM解析',sk:[['モデル化の基礎',0],['メッシュと境界条件',0],['線形解析の結果の読み方',0],['非線形解析の入口',0]],deep:[['AI解析結果の検証',{era:2}]]},
+ {id:'kowan',area:'senmon',name:'港湾構造物',sk:[['ケーソンの製作と据付',0],['桟橋上部工',0],['防波堤・護岸の構造',0],['浚渫・埋立',0],['海上作業の気象・海象判断',0]],
+  deep:[['潮位を読んだ打設段取り',{seed:'h1'}]]},
+ {id:'ict',area:'senmon',name:'ICT・BIM/CIM',sk:[['3次元測量（点群）',0],['BIM/CIMモデルの作成',0],['ICT施工（マシンガイダンス）',0],['4D工程シミュレーション',0]],deep:[['遠隔臨場の段取り',{era:1}]]},
+ {id:'rnd',area:'senmon',name:'研究開発',sk:[['実験計画と計測',0],['技術報告・論文のまとめ',0],['新技術の現場実証',0]],deep:[]},
+ {id:'yojo',area:'shin',name:'洋上・環境',era:1,sk:[['洋上風力の基礎施工',0,'',{era:1}],['低炭素コンクリートの配合と施工',0,'',{era:1}],['藻場・干潟の造成',0,'',{era:1}],['海域環境のモニタリング',0,'',{era:1}]],deep:[['自律施工機械の監理',{era:2}]]}
+];
+const SEEDS={
+ h1:{owner:'m1',init:'seed',src:'聞き取りの記録（海上工事の回）',txt:'干満を見込んで、打設の開始時刻と打継ぎ位置を先に決める。潮が上がる前に下段を仕上げる段取りを組む。'},
+ h2:{owner:'m1',init:'seed',src:'過去の施工検討書への手書きメモ',txt:'打設中、くさびのゆるみや支柱まわりの音の変化に気づいたら、いったん打込みを止めて沈下を測る。'},
+ h3:{owner:'m4',init:'seed',src:'聞き取りの記録（杭工事の回）',txt:'打止め付近では、1打あたりの貫入量とリバウンド量の変化を並べて見て、支持層への到達を判断する。'},
+ h4:{owner:'m3',init:'born',src:'設計レビューの議事メモ',txt:'計算書を受け取ったら、まず wL²/8 の暗算で曲げモーメントの桁を確かめる。'}};
+const MENTORS=[
+ {id:'m1',name:'潮見 匠',dept:'技術部',yrs:28,fields:['katawaku','keikaku'],tags:['型枠','支保工','支保工計算','計算書','特殊支保工','仮設計画','足場']},
+ {id:'m2',name:'磯部 航',dept:'工事部',yrs:22,fields:['concrete'],tags:['コンクリート','マスコンクリート','温度管理','暑中','寒中','打継ぎ','養生','ひび割れ']},
+ {id:'m3',name:'灘 浩一郎',dept:'設計部',yrs:25,fields:['kozo'],tags:['構造計算','鉄筋コンクリート','計算書','断面力','概算チェック']},
+ {id:'m4',name:'浜崎 澪',dept:'技術部 基礎グループ',yrs:17,fields:['kui','jiban'],tags:['鋼管杭','衝撃載荷試験','載荷試験','杭','支持力','打止め','地盤']},
+ {id:'m5',name:'堤 千尋',dept:'技術研究所',yrs:12,fields:['fem','rnd'],tags:['FEM','非線形解析','解析','実験','計測','研究']},
+ {id:'m6',name:'岬 良太',dept:'工事部 海上工事グループ',yrs:30,fields:['kowan'],tags:['ケーソン','据付','桟橋','海象','浚渫','防波堤','港湾']},
+ {id:'m7',name:'湊 あかり',dept:'工事部 ICT施工グループ',yrs:9,fields:['ict'],tags:['BIM','CIM','点群','3次元','4D','ICT施工']}];
+const ME='m1';
+const MB={};MENTORS.forEach(m=>MB[m.id]=m);
+/* バトル：現場で起きる不具合を「魔物」に見立てる。構えごとに効く技が変わる */
+const BATTLES=[
+ {id:'b1',foe:'冷え継ぎの影',art:'shade',sk:'concrete-4',target:4,hp:240,intro:'打ち重ねた層のすき間に棲む影。打設が止まると現れる。',
+  techs:['concrete-2','concrete-3','concrete-4','concrete-5','concrete-6','concrete-0'],ally:'m2',
+  st:[{n:'時を奪う',o:'ポンプ車が止まった。下の層が固まりはじめる。',w:['concrete-4','concrete-2'],d:20,y:'打重ねの間隔と打込みの段取りを押さえれば、固まる前に次の層を打てる。'},
+      {n:'層を裂く',o:'上下の層の境目に、すき間が走る。',w:['concrete-3'],d:22,y:'振動機を下の層まで差し込めば、上下が一体になる。'},
+      {n:'熱を奪う',o:'冷たい風が、打ち上がった面を乾かしていく。',w:['concrete-5','concrete-6'],d:18,y:'養生で温度と湿り気を保てば、表面は守られる。'}]},
+ {id:'b2',foe:'側圧の巨人',art:'giant',sk:'katawaku-3',target:4,hp:250,intro:'型枠の内側から押し広げる巨人。打ち上がりが速いほど力を増す。',
+  techs:['katawaku-1','katawaku-2','katawaku-3','katawaku-7','concrete-2','katawaku-0'],ally:'m1',
+  st:[{n:'押し広げる',o:'巨人が型枠を内側から押す。締付けがきしむ。',w:['katawaku-1','katawaku-3'],d:22,y:'側圧を見込んで締付けの間隔を決めておけば、型枠は開かない。'},
+      {n:'急ぎ立てる',o:'打ち上がりが速すぎる。圧が一気に高まる。',w:['concrete-2','katawaku-3'],d:24,y:'打上がりの速さを抑えれば、側圧は下がる。'},
+      {n:'ゆがませる',o:'型枠の通りが、じわりと狂いはじめる。',w:['katawaku-2'],d:18,y:'建入れと通りを打設前に確かめておけば、狂いに気づける。'}]},
+ {id:'b3',foe:'たわみの大蛇',art:'serpent',sk:'katawaku-6',target:3,hp:190,intro:'桁にからみつき、中央をしならせる大蛇。',
+  techs:['katawaku-4','katawaku-5','katawaku-6','katawaku-7','kozo-4','kozo-3'],ally:'m1',
+  st:[{n:'のしかかる',o:'大蛇が桁の中央に体重をかける。',w:['katawaku-6','kozo-3'],d:20,y:'曲げ応力度を照査しておけば、桁が耐えられるかが分かる。'},
+      {n:'しならせる',o:'桁が弓なりに下がっていく。',w:['kozo-4','katawaku-6'],d:20,y:'たわみを計算しておけば、変形が許容に収まるかが分かる。'},
+      {n:'足をすくう',o:'大蛇の尾が、支柱の根元を払う。',w:['katawaku-7','katawaku-4'],d:22,y:'荷重の流れと水平つなぎを押さえれば、支柱は倒れない。'}]},
+ {id:'b4',foe:'沈みの沼主',art:'swamp',sk:'kui-1',target:2,hp:150,intro:'やわらかい地盤にひそみ、構造物を引きずり込む沼の主。',
+  techs:['kui-0','kui-1','kui-2','kui-3','jiban-0','jiban-1'],ally:'m4',
+  st:[{n:'引きずり込む',o:'足もとの地盤が、ゆっくり沈む。',w:['kui-1','jiban-1'],d:20,y:'先端と周面で支える力を見積もれば、沈まない深さが分かる。'},
+      {n:'層を偽る',o:'固い層に届いたように見せかけてくる。',w:['kui-2','kui-3','jiban-0'],d:20,y:'打止めの管理と載荷試験で、本当に支持層に届いたかを確かめられる。'},
+      {n:'泥を噴く',o:'杭のまわりの土が乱される。',w:['kui-0'],d:16,y:'地盤に合った工法を選べば、まわりを乱さずに施工できる。'}]},
+ {id:'b5',foe:'片持ちの魔像',art:'statue',sk:'kozo-5',target:2,hp:150,intro:'張り出した腕木に宿る石像。根元と先端を交互に狙う。',
+  techs:['kozo-0','kozo-1','kozo-4','kozo-5','kozo-7','kozo-2'],ally:'m3',
+  st:[{n:'根元をねじる',o:'魔像が腕木の根元に力を集める。',w:['kozo-1','kozo-5'],d:20,y:'片持ち梁の曲げは根元で最大になる。そこを固めれば折れない。'},
+      {n:'先をしならせる',o:'腕木の先が、大きく下がる。',w:['kozo-4'],d:18,y:'先端のたわみを見積もれば、長さと断面を決められる。'},
+      {n:'支えを外す',o:'支点がぐらつきはじめる。',w:['kozo-0'],d:20,y:'反力を求めておけば、支点に必要な強さが分かる。'}]}];
+const BB={};BATTLES.forEach(b=>BB[b.id]=b);
+const GOALS=[
+ {kw:['設計','技術部','構造計算'],title:'設計を担う技師への道',steps:[['kozo',2],['jiban',1],['kui',2],['fem',1]]},
+ {kw:['港湾','桟橋','岸壁','防波堤','海上','ケーソン'],title:'港を築く技師への道',steps:[['concrete',4],['kui',2],['kowan',1]]},
+ {kw:['BIM','CIM','ICT','3D','デジタル','点群'],title:'デジタルで現場を導く道',steps:[['keikaku',1],['kotei',1],['ict',1]]},
+ {kw:['研究','開発','解析','新技術'],title:'研究で技を拓く道',steps:[['kozo',3],['fem',1],['rnd',1]]},
+ {kw:['所長','現場','施工管理','工事','監理'],title:'現場を束ねる所長への道',steps:[['kotei',1],['keikaku',1],['katawaku',3],['concrete',4]]},
+ {kw:['洋上','風力','環境','脱炭素'],title:'海の新しい領域を拓く道',steps:[['kowan',1],['yojo',1]]}];
+const GOAL_CHIPS=['将来、技術部で設計を担当したい','港湾構造物の施工を任されたい','現場所長になりたい','研究開発に進みたい'];
+const MENTOR_CHIPS=['鋼管杭の衝撃載荷試験に詳しい人は？','マスコンクリートの温度管理を相談したい','支保工の計算書を見てほしい'];
+
+/* ---------------- 盤の配置（階層＝半径、エリア＝角度） ---------------- */
+const AB={},FB={},SK={};AREAS.forEach(a=>{AB[a.id]=a;a.fields=[];});
+const rad=d=>d*Math.PI/180,pol=(r,a)=>[CX+r*Math.cos(rad(a)),CY+r*Math.sin(rad(a))];
+FIELDS.forEach(f=>{FB[f.id]=f;f.area=AB[f.area];f.area.fields.push(f);});
+AREAS.forEach(a=>{
+  const tot=a.fields.reduce((s,f)=>s+f.sk.length,0);let ang=a.c-40;
+  a.fields.forEach(f=>{
+    const span=80*f.sk.length/tot;f.a0=ang;f.a1=ang+span;f.mid=ang+span/2;ang+=span;
+    const n=f.sk.length,r1=Math.ceil(n*.3),r3=Math.max(1,Math.floor(n*.3)),cnt=[0,r1,n-r1-r3,r3];
+    f.skills=[];let i=0;
+    for(let k=1;k<=3;k++)for(let j=0;j<cnt[k];j++,i++){
+      const t=(j+.5)/cnt[k],an=k%2?f.a0+span*t:f.a1-span*t,[x,y]=pol(RING[k],an),d=f.sk[i],o=d[3]||{};
+      f.skills.push({id:f.id+'-'+i,f,i,name:d[0],init:d[1],learn:d[2]||'',ring:k,x,y,era:o.era??f.era??0,fade:o.fade,gone:o.gone});}
+    f.deepS=f.deep.map((d,j)=>{const an=f.a0+span*(j+.5)/f.deep.length,[x,y]=pol(RING[4],an);
+      return {id:f.id+'-d'+j,f,i:n+j,name:d[0],init:0,learn:d[2]||'',ring:4,x,y,era:d[1].era??0,seed:d[1].seed,deep:1};});
+    f.all=f.skills.concat(f.deepS);f.all.forEach(s=>SK[s.id]=s);
+  });});
+const ALL=Object.values(SK);
+ALL.forEach((s,k)=>{s.ex=[3,1,5,2,0,4,6,2,1,7,3,2][(k*7+s.ring*3)%12];s.lr=[2,1,3,0,2,4,1,2][(k*5+1)%8];});
+Object.assign(SK['kui-3'],{ex:1,lr:1});Object.assign(SK['kowan-4'],{ex:1,lr:0});Object.assign(SK['ict-3'],{ex:0,lr:1});
+const CPTS=[[0,-15],[10,-6],[10,6],[0,15],[-10,6],[-10,-6]],P=k=>CPTS.map(p=>(p[0]*k).toFixed(1)+','+(p[1]*k).toFixed(1)).join(' ');
+
+/* ---------------- 状態 ---------------- */
+const KEY='mirai-gisho-v2';
+function fresh(){const levels={};ALL.forEach(s=>levels[s.id]=s.init);const seeds={};Object.keys(SEEDS).forEach(k=>seeds[k]=SEEDS[k].init);
+  return {view:'young',mode:'book',levels,battles:{},seeds,era:0,mute:false,notime:false};}
+let S=fresh();
+try{const t=localStorage.getItem(KEY);if(t){const o=JSON.parse(t);if(o&&o.levels)S=Object.assign(fresh(),o,{levels:Object.assign(fresh().levels,o.levels)});}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{mode:['skill','field','battleList'].includes(S.mode)?'book':S.mode})));}catch(e){}}
+const U={panel:true,sel:null,selF:null,route:null,goal:'',mq:'',mres:null,risk:'all',bornId:null};
+let cam={x:0,y:0,k:1};
+const lv=id=>S.levels[id]||0;
+const vis=s=>s.seed?S.seeds[s.seed]==='born':(S.era>=s.era&&!(s.gone!=null&&S.era>=s.gone));
+const fading=s=>s.fade!=null&&S.era>=s.fade;
+const areaOn=a=>S.era>=(a.era||0);
+const VIS=()=>ALL.filter(vis);
+const bst=id=>S.battles[id]||'open';
+const pendOf=sid=>BATTLES.find(b=>b.sk===sid&&bst(b.id)==='won');
+const pendList=()=>BATTLES.filter(b=>bst(b.id)==='won');
+const risk=s=>s.ex===0?'lack':s.ex===1?'solo':s.lr>=2?'flow':'ok';
+const RISK={lack:'不足',solo:'特定の1名に依存',flow:'継承が進行中',ok:'保有'};
+const lvWord=n=>n?`「${AX[n-1]}」の灯まで`:'まだ灯っていない';
+const title=n=>n>=200?'名匠':n>=120?'熟練の技師':n>=60?'一人前の技師':'見習い技師';
+
+/* ---------------- 音（その場で合成。音声ファイルは使わない） ---------------- */
+let AC=null;
+function tone(f,at,d,type,g){const o=AC.createOscillator(),v=AC.createGain(),t=AC.currentTime+at;o.type=type||'sine';o.frequency.value=f;
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g||.12,t+.015);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+d+.05);}
+function sfx(n){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  ({chime(){tone(1318.5,0,.22);tone(1975.5,.1,.7);tone(2637,.2,.9,'sine',.06);},tick(){tone(988,0,.09,'triangle',.07);},
+    hit(){tone(150,0,.12,'square',.07);},crit(){tone(660,0,.12,'triangle',.1);tone(990,.07,.3,'triangle',.1);},hurt(){tone(110,0,.2,'sawtooth',.06);},
+    born(){tone(523.3,0,.25);tone(784,.13,.3);tone(1046.5,.26,.7);},fade(){tone(440,0,.3);tone(330,.18,.5);},
+    win(){[523.3,659.3,784,1046.5].forEach((f,i)=>tone(f,i*.12,.35,'triangle',.1));tone(1318.5,.5,.9,'sine',.1);},lose(){[392,330,262].forEach((f,i)=>tone(f,i*.2,.4,'triangle',.08));}})[n]();}catch(e){}}
+
+/* ---------------- 盤の描画 ---------------- */
+function drawStars(){let seed=7,h='';const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<150;i++)h+=`<circle cx="${(r()*100).toFixed(2)}%" cy="${(r()*100).toFixed(2)}%" r="${(.4+r()*1.1).toFixed(2)}" fill="#fff" opacity="${(.15+r()*.55).toFixed(2)}"/>`;
+  $('#stars').innerHTML=h;}
+function arc(r,a0,a1){const [x0,y0]=pol(r,a0),[x1,y1]=pol(r,a1);return `M${CX},${CY}L${x0.toFixed(1)},${y0.toFixed(1)}A${r},${r} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}Z`;}
+const deepOn=()=>ALL.some(s=>s.deep&&vis(s));
+function drawBg(){
+  let h='';const dp=deepOn();
+  AREAS.forEach(a=>{const on=areaOn(a),R=dp?RING[4]+40:RING[3]+50;
+    h+=`<path class="wedge${on?'':' fog'}" d="${arc(R,a.c-42,a.c+42)}" fill="${a.col}"/>`;
+    const [tx,ty]=pol(R+52,a.c);
+    h+=on?`<text class="areat" x="${tx.toFixed(0)}" y="${ty.toFixed(0)}" fill="${a.col}">${esc(a.name)}</text><text class="areas" x="${tx.toFixed(0)}" y="${(ty+32).toFixed(0)}">${esc(a.alias)}</text>`
+         :`<text class="areas" x="${tx.toFixed(0)}" y="${ty.toFixed(0)}">未踏の領域</text>`;});
+  for(let k=1;k<=(dp?4:3);k++){h+=`<circle class="ringl${k===4?' deepr':''}" cx="${CX}" cy="${CY}" r="${RING[k]}"/><text class="ringt" x="${CX}" y="${CY-RING[k]-7}">${LAYER[k]}</text>`;}
+  FIELDS.forEach(f=>{if(!areaOn(f.area))return;const [x,y]=pol(RING[3]+52,f.mid);
+    h+=`<text class="fieldt${U.selF===f.id?' sel':''}" data-node="f:${f.id}" x="${x.toFixed(0)}" y="${y.toFixed(0)}">${esc(f.name)}</text>`;});
+  $('#bg').innerHTML=h;
+}
+function drawWorld(){
+  drawBg();
+  const exec=S.view==='exec',next=new Set(U.route?U.route.seq.map(s=>s.id):[]);
+  let E='',N='';
+  FIELDS.forEach(f=>{if(!areaOn(f.area))return;const c=f.area.col;let prev=null,last3=null;
+    f.all.forEach(s=>{if(!vis(s)){return;}
+      const from=s.deep?(last3||prev):prev,x0=from?from.x:CX,y0=from?from.y:CY,on=lv(s.id)>0&&(!from||lv(from.id)>0);
+      E+=`<line class="ed${on&&!exec?' on':''}" style="--c:${c}" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${s.x.toFixed(1)}" y2="${s.y.toFixed(1)}"/>`;
+      if(!s.deep){prev=s;last3=s;}});});
+  $('#edges').innerHTML=E;
+  N+=`<g class="coreg" data-node="core" tabindex="0" role="button" aria-label="原初の結晶。この盤について" data-tip="原初の結晶|すべての技は、ここから枝分かれする">
+    <polygon class="chalo" points="${P(4.2)}" transform="translate(${CX},${CY})" filter="url(#gl)"/><polygon class="cbody" points="${P(3.2)}" transform="translate(${CX},${CY})"/>
+    <path d="M${CX},${CY-48}V${CY+48}M${CX-32},${CY-19}L${CX+32},${CY+19}M${CX+32},${CY-19}L${CX-32},${CY+19}" stroke="#f5e2a8" stroke-width=".8" opacity=".5"/>
+    <text x="${CX}" y="${CY+72}">土木技術者</text></g>`;
+  ALL.forEach(s=>{
+    if(!areaOn(s.f.area))return;
+    if(!vis(s)){ if(s.seed&&S.seeds[s.seed]==='seed'&&!exec)N+=`<g class="cr seedn" data-node="seed:${s.seed}" tabindex="0" role="button" aria-label="まだ生まれていない結晶" data-tip="まだ生まれていない結晶|ベテランの経験の中に眠っている" transform="translate(${s.x.toFixed(1)},${s.y.toFixed(1)})"><polygon class="body" points="${P(1)}"/><text y="5">？</text></g>`;return;}
+    const l=lv(s.id),pd=!!pendOf(s.id),c=s.f.area.col;let cls='cr',tp,body='';
+    if(exec){const r=risk(s);cls+=' rk-'+r+(U.risk!=='all'&&U.risk!==r?' dimd':'');tp=`${s.name}|${RISK[r]}（灯3つ以上 ${s.ex}名、学習中 ${s.lr}名）`;
+      body=`<polygon class="body" points="${P(r==='ok'?.7:1)}"/>`;}
+    else{if(l)cls+=' lit l'+l;if(pd)cls+=' pend';if(U.sel===s.id)cls+=' sel';
+      tp=`${s.name}|${lvWord(l)}${pd?'（次の灯は確認待ち）':''}${fading(s)?'　風化が始まっている':''}`;
+      body=(l?`<polygon class="halo" points="${P(1.7+l*.18)}" filter="url(#gl)"/>`:'')+`<polygon class="body" points="${P(1)}"/><path class="fc" d="M0,-15V15M-10,-6L10,6M10,-6L-10,6"/>`+(l?`<polygon class="core" points="${P(.2+l*.17)}"/>`:'')+(pd?`<circle class="ring" r="21"/>`:'');
+      if(next.has(s.id))cls+=' nx';}
+    if(fading(s))cls+=' fade';if(U.bornId===s.id)cls+=' born';
+    N+=`<g class="${cls}" style="--c:${c}" data-node="sk:${s.id}" tabindex="0" role="button" aria-label="${esc(tp.replace('|','。'))}" data-tip="${esc(tp)}"><g transform="translate(${s.x.toFixed(1)},${s.y.toFixed(1)})">${body}</g></g>`;
+  });
+  if(U.mres&&S.view==='young')U.mres.forEach(r=>r.m.fields.forEach(fid=>{const f=FB[fid],[x,y]=pol(RING[3]+86,f.mid);
+    N+=`<g class="mk"><path d="M${x-7},${y+8}l4,-18h6l4,18zM${x-6},${y-13}h12v-6h-12z"/><text x="${x}" y="${y-26}">${esc(r.m.name)}</text></g>`;}));
+  $('#nodes').innerHTML=N;U.bornId=null;
+  drawGuide(false);
+}
+function drawGuide(animate){
+  const g=$('#guide');if(!U.route||S.view!=='young'){g.innerHTML='';return;}
+  const seq=U.route.seq.filter(vis);let h='',px=CX,py=CY;
+  seq.forEach((s,i)=>{const d=animate?i*.42:0;
+    h+=`<path class="guide" pathLength="1" style="animation-delay:${d}s" d="M${px.toFixed(1)},${py.toFixed(1)}L${s.x.toFixed(1)},${s.y.toFixed(1)}"/>`;px=s.x;py=s.y;});
+  const q=Math.max(1,.75/((camT||cam).k)),o=9+8*q;
+  seq.forEach((s,i)=>{const d=animate?i*.42+.4:0;
+    h+=`<g class="gnum" style="animation-delay:${d}s"><circle cx="${(s.x+o).toFixed(1)}" cy="${(s.y-o).toFixed(1)}" r="${(10*q).toFixed(1)}"/><text x="${(s.x+o).toFixed(1)}" y="${(s.y-o+4.2*q).toFixed(1)}" style="font-size:${(12*q).toFixed(1)}px">${i+1}</text></g>`;});
+  g.innerHTML=h;
+  if(animate)seq.forEach((s,i)=>setTimeout(()=>sfx('tick'),i*420+380));
+}
+function burst(s,big){
+  const g=$('#fx'),c=s.f.area.col;let rays='';for(let i=0;i<8;i++){const a=i*45,[x,y]=[Math.cos(rad(a)),Math.sin(rad(a))];rays+=`<line x1="${(x*16).toFixed(1)}" y1="${(y*16).toFixed(1)}" x2="${(x*(big?78:56)).toFixed(1)}" y2="${(y*(big?78:56)).toFixed(1)}"/>`;}
+  const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','burst');el.setAttribute('transform',`translate(${s.x.toFixed(1)},${s.y.toFixed(1)})`);el.style.setProperty('--c',c);
+  el.innerHTML=`<polygon class="flash" points="${P(1.2)}"/><circle class="b1" r="6"/><circle class="b2" r="6"/>${rays}`;g.appendChild(el);setTimeout(()=>el.remove(),1500);
+}
+function lightUp(sid,to){const s=SK[sid];S.levels[sid]=Math.max(lv(sid),to);draw();focusOn(s.x,s.y);setTimeout(()=>{burst(s,true);sfx('chime');},260);}
+
+/* ---------------- カメラ ---------------- */
+const svg=$('#board'),world=$('#world'),mobile=()=>innerWidth<=900;
+function viewRect(){const w=innerWidth,h=innerHeight,pw=(U.panel&&!mobile())?430:0;return mobile()?{x:0,y:160,w,h:(U.panel?h*.5-70-160:h-70-170)}:{x:0,y:70,w:w-pw,h:h-150};}
+function applyCam(){svg.style.setProperty('--k',cam.k.toFixed(4));svg.classList.toggle('lod',cam.k<.9);world.setAttribute('transform',`translate(${cam.x.toFixed(1)},${cam.y.toFixed(1)}) scale(${cam.k.toFixed(4)})`);}
+let tw=null,camT=null;
+function camTo(t,instant){camT=t;if(tw)cancelAnimationFrame(tw);if(instant||matchMedia('(prefers-reduced-motion:reduce)').matches){cam=t;applyCam();return;}
+  const s={...cam},t0=performance.now();const step=n=>{const p=Math.min(1,(n-t0)/520),e=1-Math.pow(1-p,3);cam={x:s.x+(t.x-s.x)*e,y:s.y+(t.y-s.y)*e,k:s.k+(t.k-s.k)*e};applyCam();if(p<1)tw=requestAnimationFrame(step);};tw=requestAnimationFrame(step);}
+function fit(instant){const R=(deepOn()?RING[4]:RING[3])+130,v=viewRect(),k=Math.max(.12,Math.min(v.w/(2*R),v.h/(2*R)));camTo({k,x:v.x+v.w/2-CX*k,y:v.y+v.h/2-CY*k},instant);}
+function focusOn(x,y,k){const v=viewRect();k=k||Math.max(cam.k,mobile()?.7:1.05);camTo({k,x:v.x+v.w/2-x*k,y:v.y+v.h/2-y*k});}
+function zoomAt(f,cx,cy){const k=Math.max(.12,Math.min(2.6,cam.k*f));cam={x:cx-(cx-cam.x)*(k/cam.k),y:cy-(cy-cam.y)*(k/cam.k),k};applyCam();}
+
+/* ---------------- 部品 ---------------- */
+function bar4(n,pd,mini,c){let h='';for(let i=0;i<4;i++)h+=`<i class="${i<n?'on':(pd&&i===n?'pd':'')}"></i>`;return `<span class="lv4${mini?' mini':''}" style="${c?'--c:'+c:''}" role="img" aria-label="灯 ${n} / 4">${h}</span>`;}
+const head=(t,c)=>`<div class="ph"><h2>${c?`<span class="crumb">${c}</span>`:''}${t}</h2><button class="x" data-act="close" aria-label="書を閉じる">✕</button></div>`;
+let tt=null;function toast(m,btn,act){const t=$('#toast');t.innerHTML=esc(m)+(btn?`<button data-act="${act}">${esc(btn)}</button>`:'');t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',btn?7000:3200);}
+const VIEWS=[['young','若手技師','自分の盤を育てる','若手'],['vet','ベテラン・専門者','技を伝え、認める','ベテラン'],['exec','経営・WG','盤の全体を見渡す','経営・WG']];
+const DOCK={young:[['book','技師の書'],['wish','こうなりたい'],['battles','現場の戦い'],['mentor','師匠を探す']],vet:[['rite','認定の儀'],['spring','記憶の泉']],exec:[['map','技術の見取り図'],['era','時代を進める']]};
+function drawHud(){
+  $('#views').innerHTML=VIEWS.map(v=>`<button data-act="view" data-v="${v[0]}" aria-pressed="${S.view===v[0]}"><b><span class="lg">${v[1]}</span><span class="sm">${v[3]}</span></b><small>${v[2]}</small></button>`).join('');
+  const pc=pendList().length,sc=Object.keys(SEEDS).filter(k=>SEEDS[k].owner===ME&&S.seeds[k]==='seed').length;
+  $('#dock').innerHTML=DOCK[S.view].map(d=>{const c=d[0]==='rite'?pc:d[0]==='spring'?sc:0,cur=S.mode===d[0];
+    return `<button data-act="go" data-mode="${d[0]}" aria-current="${cur}">${d[1]}${c?`<span class="cnt">${c}</span>`:''}</button>`;}).join('');
+  const V=VIS(),lit=V.filter(s=>lv(s.id)>0).length;
+  $('#lampN').textContent=lit+' / '+V.length;$('#lampS').textContent='灯った結晶';
+  $('#muteB').textContent=S.mute?'音 切':'音 入';$('#muteB').setAttribute('aria-pressed',!S.mute);
+  const cz=(f,s,x)=>`<svg viewBox="-12 -17 24 34"><polygon points="${P(1)}" fill="${f}" stroke="${s}" stroke-width="1.6" ${x||''}/></svg>`;
+  $('#legend').innerHTML=S.view==='exec'
+   ?`<div>${cz('#ff7b6b','#ff7b6b')}特定の1名に依存している技</div><div>${cz('#130f38','#ff7b6b','stroke-dasharray="3 3"')}社内に不足している技</div><div>${cz('#6fe6b6','#6fe6b6')}継承が進んでいる技</div>`
+   :`<div>${cz('rgba(245,226,168,.35)','#f5e2a8')}灯った結晶。明るいほど習得が深い</div><div>${cz('#130f38','#4c4788')}まだ灯っていない結晶</div><div>${cz('#0e0b2a','#aba6cc','stroke-dasharray="2 4"')}まだ生まれていない結晶</div><div style="margin-top:4px">中心から外へ＝深さ　円周の向き＝広さ</div>`;
+}
+
+/* ---------------- 書：若手 ---------------- */
+function nextBattle(){return BATTLES.find(b=>bst(b.id)==='open')||null;}
+function pBook(){
+  const V=VIS(),lit=V.filter(s=>lv(s.id)>0).length,fac=V.reduce((a,s)=>a+lv(s.id),0),nb=nextBattle(),pc=pendList();
+  const fs=FIELDS.filter(f=>areaOn(f.area)).map(f=>({f,v:f.all.filter(vis)})).map(o=>Object.assign(o,{sum:o.v.reduce((a,s)=>a+lv(s.id),0)}));
+  const act=fs.filter(o=>o.sum>0).sort((a,b)=>b.sum/b.v.length-a.sum/a.v.length),rest=fs.filter(o=>o.sum===0);
+  return head('技師の書',`${title(fac)}　入社4年目・工事係員（仮データ）`)+`<div class="pb">
+   <div class="gauge"><div class="n"><span>灯った結晶</span><span><b>${lit}</b> / ${V.length}</span></div><div class="bar"><i style="width:${lit/V.length*100}%"></i></div>
+     <div class="n" style="margin-top:8px"><span>灯の合計（結晶1つに4つ）</span><span><b style="font-size:17px">${fac}</b> / ${V.length*4}</span></div></div>
+   <p class="lead">すべての結晶に灯をともすまで、あと ${V.length-lit} 個。</p>
+   <h3>歩んできた分野</h3>
+   <ul class="fl">${act.map(o=>`<li><button data-act="field" data-id="${o.f.id}"><span class="t"><b>${esc(o.f.name)}</b><span>灯 ${o.sum} / ${o.v.length*4}</span></span><span class="bar" style="display:block;margin:0"><i style="width:${o.sum/(o.v.length*4)*100}%;background:${o.f.area.col}"></i></span></button></li>`).join('')}</ul>
+   <p class="lead" style="margin-top:8px">まだ踏み入れていない分野：${rest.map(o=>`<button class="link" data-act="field" data-id="${o.f.id}">${esc(o.f.name)}</button>`).join('、')}</p>
+   <h3>次の戦い</h3>
+   ${nb?battleCard(nb,true):`<p class="lead">いま挑める戦いは、すべて終えています。</p>`}
+   ${pc.length?`<p class="lead">認定待ち：${pc.map(b=>esc(SK[b.sk].name)).join('、')}</p>`:''}
+   <p class="note">操作を体験するための仮データです。灯は、戦いの記録や実務の実績を専門者が確認してともします。順位づけや人事評価には使いません。</p></div>`;
+}
+function battleCard(b,hl){
+  const st=bst(b.id),s=SK[b.sk];
+  return `<div class="card${hl?' hl':''}"><div class="meta"><span class="tag g">${AX[b.target-1]}の灯</span><span>${esc(s.f.name)}</span>${st==='won'?'<span class="tag g">認定待ち</span>':st==='done'?'<span class="tag k">認定済み</span>':''}</div>
+   <h4>${esc(b.foe)}</h4><p>${esc(b.intro)}</p><p class="lead">勝つと「${esc(s.name)}」の次の灯を、専門者に認めてもらえる。</p>
+   ${st==='open'?`<button class="btn ${hl?'pri':'sm'}" data-act="fight" data-id="${b.id}">戦いに挑む</button>`:st==='won'?`<span class="lead">勝利の記録を専門者に届けました。</span>`:`<span class="lead">灯がともりました。</span> <button class="link" data-act="fight" data-id="${b.id}">もう一度戦う</button>`}</div>`;
+}
+function pBattles(){return head('現場の戦い','不具合を、魔物に見立てて倒す')+`<div class="pb"><p class="lead">魔物は構えを変えながら攻めてきます。構えに合った技を選び、集中の輪で力を乗せます。問いに答える形式ではありません。</p>
+  ${BATTLES.map(b=>battleCard(b)).join('')}
+  <label class="lead" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-chg="notime" ${S.notime?'checked':''}>集中の輪を使わずに戦う（タイミング操作なし）</label>
+  <p class="note">魔物の強さと数値は、遊びとしての仮の値です。実務では社内基準と、適用する指針に従います。</p></div>`;}
+function pField(f){
+  const exec=S.view==='exec',v=f.all.filter(vis);
+  return head(esc(f.name),`${esc(f.area.name)}（${esc(f.area.alias)}）`)+`<div class="pb">
+   ${exec?`<table class="tb"><tr><th>技</th><th>灯3つ以上</th><th>学習中</th><th>状態</th></tr>${v.map(s=>{const r=risk(s);return `<tr><td><button class="link" style="color:inherit;text-decoration:none;text-align:left" data-act="skill" data-id="${s.id}">${esc(s.name)}</button></td><td class="n">${s.ex}名</td><td class="n">${s.lr}名</td><td><span class="tag ${r==='flow'?'k':r==='ok'?'':'c'}">${RISK[r]}</span></td></tr>`;}).join('')}</table><p class="note">人数だけを集計しています。個人名と個人の灯は、この視点では見えません。</p>`
+   :`<ul class="sl">${v.map(s=>{const l=lv(s.id),pd=pendOf(s.id);return `<li><button data-act="skill" data-id="${s.id}"><span class="nm">${esc(s.name)}<span class="st">${LAYER[s.ring]}　${lvWord(l)}${pd?'、次は認定待ち':''}${fading(s)?'　風化中':''}</span></span>${bar4(l,!!pd,true,f.area.col)}</button></li>`;}).join('')}</ul>
+     ${f.poc?'':`<p class="note">この分野は実証実験の対象外です。技の名前だけを登録しています。</p>`}`}</div>`;
+}
+function pSkill(s){
+  const f=s.f,l=lv(s.id),pd=pendOf(s.id);
+  if(S.view==='exec'){const r=risk(s);return head(esc(s.name),esc(f.name))+`<div class="pb"><div class="kp"><div><b>${s.ex}</b>灯3つ以上の人数</div><div><b>${s.lr}</b>学習中の人数</div><div class="${r==='flow'?'k':r==='ok'?'':'c'}"><b style="font-size:14px;line-height:33px">${RISK[r]}</b>状態</div></div>
+    <p class="lead">${r==='solo'?'自力で実行できる人がひとりだけです。その人が異動や退職をすると、この技が社内から失われるおそれがあります。':r==='lack'?'自力で実行できる社員がいません。育成するか、外の力を借りるかを検討する技です。':r==='flow'?'教えられる人と学んでいる人の両方がいます。':'複数の社員が保有しています。'}</p>
+    <p class="note">人数は仮データです。個人の査定ではなく、後継者の育成と技術伝承の計画に使います。</p></div>`;}
+  const ms=MENTORS.filter(m=>m.fields.includes(f.id)),bs=BATTLES.filter(b=>b.sk===s.id),sd=s.seed?SEEDS[s.seed]:null;
+  return head(esc(s.name),`<button class="link" data-act="field" data-id="${f.id}">${esc(f.name)}</button>　${LAYER[s.ring]}`)+`<div class="pb">
+   <div class="gauge"><div class="n"><span>${lvWord(l)}</span><span><b>${l}</b> / 4</span></div><div style="margin-top:6px">${bar4(l,!!pd,false,f.area.col)}</div></div>
+   ${fading(s)?`<p><span class="tag c">風化中</span>　時代の移り変わりで、使われなくなりつつある技です。次の時代には盤から消えます。</p>`:''}
+   ${sd?`<h3>暗黙知から生まれた結晶</h3><blockquote>${esc(sd.txt)}</blockquote><p class="lead">語り手：${esc(MB[sd.owner].name)}さん（${esc(MB[sd.owner].dept)}）　もとになった記録：${esc(sd.src)}</p>`:''}
+   ${s.deep&&!sd?`<p><span class="tag g">時代が生んだ結晶</span>　${ERAS[s.era]}の盤に、新しく現れた技です。</p>`:''}
+   <h3>4つの灯</h3>
+   <ol class="axl">${AX.map((a,i)=>{const st=i<l?'ok':(pd&&i===l?'pd':'');return `<li class="${st}"><span class="no"><span>${i<l?'✓':i+1}</span></span><span><b>${a}</b><small>${AXD[i]}</small></span><span class="tag ${st==='ok'?'g':st==='pd'?'g':''}">${st==='ok'?'灯った':st==='pd'?'認定待ち':'これから'}</span></li>`;}).join('')}</ol>
+   ${s.learn?`<h3>何を学ぶか</h3><p>${esc(s.learn)}</p>`:''}
+   <h3>聞ける人</h3>${ms.length?ms.map(m=>`<div class="card"><div class="who"><span class="av"><span>${esc(m.name[0])}</span></span><div><h4>${esc(m.name)}</h4><div class="meta">${esc(m.dept)}　経験${m.yrs}年</div></div></div></div>`).join(''):`<p class="lead">公開を承諾している相談先は、まだ登録されていません。</p>`}
+   ${bs.length?`<h3>この技を試す戦い</h3>${bs.map(b=>battleCard(b)).join('')}`:''}
+   <p class="note">学ぶ内容と相談先は、AIの提案として表示しています（このサンプルでは決められた規則で選んでいます）。人物は架空です。</p></div>`;
+}
+function computeRoute(text){
+  const t=text.normalize('NFKC').toUpperCase(),hits=g=>g.kw.filter(k=>t.includes(k.toUpperCase())).length;
+  const g=GOALS.map(g=>[hits(g),g]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1])[0];if(!g)return null;
+  const seq=[],parts=[];
+  g.steps.forEach(([fid,target])=>{const f=FB[fid];if(!areaOn(f.area)){parts.push({f,locked:true,todo:[]});return;}
+    const todo=f.skills.filter(s=>vis(s)&&!fading(s)&&lv(s.id)<target).slice(0,4);parts.push({f,target,todo});todo.forEach(s=>seq.push(s));});
+  return {title:g.title,parts,seq:seq.slice(0,14)};
+}
+function pWish(){
+  const r=U.route;let n=0;
+  return head('こうなりたい','なりたい姿を告げると、灯す順番が光で示される')+`<div class="pb">
+   <form data-form="wish" class="fin"><input name="q" value="${esc(U.goal)}" placeholder="例：将来、技術部で設計を担当したい" aria-label="なりたい姿"><button class="btn pri">道を照らす</button></form>
+   <div class="chips">${GOAL_CHIPS.map(c=>`<button data-act="wish" data-q="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+   ${U.goal&&!r?`<p class="card" style="border-color:var(--red)">なりたい姿から、進む領域を読み取れませんでした。「設計」「港湾」「所長」「研究」「BIM」など、進みたい方向の言葉を入れてください。</p>`:''}
+   ${r?`<h3>${esc(r.title)}</h3><p class="lead">盤の上に、灯していく順番を金色の線で示しました。数字の順に進みます。</p>
+    ${r.parts.map(p=>`<div class="card"><div class="meta"><span class="tag" style="color:${p.f.area.col};border-color:${p.f.area.col}">${esc(p.f.area.name)}</span>${p.locked?'<span class="tag">未踏の領域</span>':`<span class="tag g">${AX[p.target-1]}の灯まで</span>`}</div><h4><button class="link" style="font:inherit;color:inherit;text-decoration:none" data-act="field" data-id="${p.f.id}">${esc(p.f.name)}</button></h4>
+      ${p.locked?`<p class="lead">この領域は、まだ盤に現れていません。時代が進むと開けます。</p>`:p.todo.length?`<ol class="steps">${p.todo.map(s=>{n++;return n<=14?`<li><span class="no">${n}</span><span><button class="link" style="color:var(--ivory);font-size:13.5px" data-act="skill" data-id="${s.id}">${esc(s.name)}</button><small>${LAYER[s.ring]}　いま灯 ${lv(s.id)}</small></span></li>`:'';}).join('')}</ol>`:`<p class="lead">この分野は、必要な灯がすでに灯っています。</p>`}</div>`).join('')}
+    <div class="rowb"><button class="btn sm" data-act="replay">もう一度光らせる</button><button class="btn sm" data-act="clearRoute">線を消す</button></div>`:''}
+   <p class="note">AIが習得状況から順番を提案する場面を、決められた規則で再現しています。</p></div>`;
+}
+function searchMentor(q){const t=q.normalize('NFKC').toUpperCase();return MENTORS.map(m=>{const hit=m.tags.filter(g=>t.includes(g.toUpperCase()));return {m,hit,score:hit.reduce((a,h)=>a+h.length,0)};}).filter(r=>r.score>0).sort((a,b)=>b.score-a.score).slice(0,3);}
+function pMentor(){const res=U.mres;return head('師匠を探す','技の言葉から、社内の相談先を見つける')+`<div class="pb">
+   <form data-form="mentor" class="fin"><input name="q" value="${esc(U.mq)}" placeholder="例：鋼管杭の衝撃載荷試験に詳しい人は？" aria-label="聞きたいこと"><button class="btn pri">探す</button></form>
+   <div class="chips">${MENTOR_CHIPS.map(c=>`<button data-act="mq" data-q="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+   ${res?(res.length?`<h3>相談先の候補</h3>${res.map(r=>`<div class="card"><div class="who"><span class="av"><span>${esc(r.m.name[0])}</span></span><div style="flex:1"><h4>${esc(r.m.name)}</h4><div class="meta">${esc(r.m.dept)}　経験${r.m.yrs}年　<span class="tag k">公開を承諾</span></div><p>公開している専門分野のうち、${r.hit.map(h=>`「${esc(h)}」`).join('')}が一致しました。</p><button class="btn sm" data-act="ask" data-id="${r.m.id}">相談を申し込む</button></div></div></div>`).join('')}`:`<p class="card" style="border-color:var(--red)">一致する相談先が見つかりませんでした。工法や試験の名前など、技の言葉を入れて探してください。</p>`):''}
+   <p class="lead" style="margin-top:12px">師匠は、戦いの中で一度だけ「助太刀」に呼べます。</p>
+   <p class="note">本人が公開を承諾した専門分野だけを検索しています。人物は架空です。</p></div>`;}
+function pSeed(k){const d=SEEDS[k];return head('まだ生まれていない結晶','深層に眠る技')+`<div class="pb"><p>この場所には、ベテランの経験の中にだけある技が眠っています。</p><p class="lead">AIが社内資料や聞き取りの記録から種を見つけ、語り手本人が内容を確かめると、新しい結晶として盤に生まれます。</p><div class="rowb"><button class="btn" data-act="view" data-v="vet" data-mode="spring">ベテランの視点で確かめる</button></div></div>`;}
+
+/* ---------------- 書：ベテラン・専門者 ---------------- */
+function pRite(){const ps=pendList();return head('認定の儀',`${esc(MB[ME].name)}さん（${esc(MB[ME].dept)}）として確認`)+`<div class="pb">
+  <p class="lead">若手の戦いの記録を見て、妥当なら次の灯をともします。AIは記録をまとめるだけで、灯はともしません。</p>
+  ${ps.length?ps.map(b=>{const r=S.battles_log&&S.battles_log[b.id]||{},s=SK[b.sk];return `<div class="card hl"><div class="meta"><span>${esc(s.f.name)}</span><span class="tag g">${AX[b.target-1]}の灯の確認</span></div><h4>${esc(s.name)}</h4>
+   <table class="tb"><tr><td>倒した魔物</td><td>${esc(b.foe)}</td></tr><tr><td>かかった手数</td><td class="n">${r.turns||'—'}手</td></tr><tr><td>構えに合った技</td><td class="n">${r.weak??'—'}回</td></tr><tr><td>守りきった品質</td><td class="n">${r.hp??'—'} / 100</td></tr></table>
+   <div class="rowb"><button class="btn pri" data-act="approve" data-id="${b.id}">妥当と認め、灯をともす</button><button class="btn" data-act="reject" data-id="${b.id}">差し戻す</button></div></div>`;}).join('')
+   :`<p>確認を待っている記録はありません。</p><p class="lead">若手技師の視点で戦いに勝つと、ここに届きます。</p><div class="rowb"><button class="btn" data-act="view" data-v="young" data-mode="battles">若手技師の視点で戦いを見る</button></div>`}
+  <p class="note">灯は、本人の申告・実績・演習と、上司や専門者の確認を組み合わせてともします。</p></div>`;}
+function pSpring(){
+  const card=k=>{const d=SEEDS[k],st=S.seeds[k],me=d.owner===ME,s=ALL.find(x=>x.seed===k);
+   return `<div class="card ${st==='seed'&&me?'hl':''}"><div class="meta"><span>${esc(s.f.name)}の深層</span>${st==='born'?'<span class="tag k">盤に生まれた</span>':st==='no'?'<span class="tag">生み出さない</span>':me?'<span class="tag g">あなたの確認待ち</span>':`<span class="tag">${esc(MB[d.owner].name)}さんの確認待ち</span>`}</div>
+    <h4>${esc(s.name)}</h4><blockquote>${esc(d.txt)}</blockquote><p class="lead">AIが見つけた場所：${esc(d.src)}</p>
+    ${st==='seed'&&me?`<div class="rowb"><button class="btn pri" data-act="bear" data-id="${k}">内容を確かめ、結晶を生み出す</button><button class="btn" data-act="nobear" data-id="${k}">生み出さない</button></div>`:st!=='seed'&&me?`<button class="link" data-act="unbear" data-id="${k}">確認待ちに戻す</button>`:''}</div>`;};
+  const ks=Object.keys(SEEDS);
+  return head('記憶の泉','経験を、新しい結晶に変える')+`<div class="pb"><p class="lead">AIが社内資料と聞き取りの記録から、手引きにない判断の勘所を「種」として汲み上げました。正しいか、残してよいかは、語り手であるあなたが決めます。生み出した結晶は、盤の深層に現れます。</p>
+   <h3>あなたの経験からの種</h3>${ks.filter(k=>SEEDS[k].owner===ME).map(card).join('')}
+   <h3>ほかの語り手の種</h3>${ks.filter(k=>SEEDS[k].owner!==ME).map(card).join('')}
+   <p class="note">人物と記録は架空です。</p></div>`;
+}
+
+/* ---------------- 書：経営・WG ---------------- */
+function pMap(){
+  const V=VIS(),cnt=r=>V.filter(s=>risk(s)===r).length,f=U.risk,chip=(k,l)=>`<button data-act="risk" data-r="${k}" aria-pressed="${f===k}">${l}</button>`;
+  const list=r=>V.filter(s=>risk(s)===r).map(s=>`<tr><td><button class="link" style="color:inherit;text-decoration:none;text-align:left" data-act="skill" data-id="${s.id}">${esc(s.name)}</button><br><span style="color:var(--mist);font-size:11.5px">${esc(s.f.name)}</span></td><td class="n">${s.ex}名</td><td class="n">${s.lr}名</td></tr>`).join('');
+  const sec=(r,t,l)=>(f==='all'&&r!=='flow'||f===r)?`<h3>${t}</h3><p class="lead">${l}</p><table class="tb"><tr><th>技</th><th>灯3つ以上</th><th>学習中</th></tr>${list(r)}</table>`:'';
+  return head('技術の見取り図','会社全体の技を見渡す')+`<div class="pb">
+   <div class="kp"><div class="c"><b>${cnt('solo')}</b>特定の1名に依存</div><div class="c"><b>${cnt('lack')}</b>社内に不足</div><div class="k"><b>${cnt('flow')}</b>継承が進行中</div></div>
+   <p class="lead">盤にある ${V.length} 個の技について、自力で実行できる水準（灯3つ以上）の社員が何人いるかを集計しています。</p>
+   <div class="chips">${chip('all','すべて')}${chip('solo','特定の1名に依存')}${chip('lack','不足')}${chip('flow','継承が進行中')}</div>
+   ${sec('solo','特定の社員に依存している技','後継者を育てる優先度が高い技です。')}${sec('lack','社内に不足している技','自力で実行できる社員がいません。')}${sec('flow','継承が進んでいる技','教えられる人と学んでいる人の両方がいます。')}
+   <p class="note">人数は仮データです。個人名と個人の灯は表示しません。個人の査定ではなく、後継者の育成と技術伝承の計画に使います。</p></div>`;
+}
+const ERA_NOTE=[
+ 'いまの盤です。3つの領域と、3つの層でできています。',
+ '新しい領域「洋上・環境」が開け、4つの結晶が生まれました。深層には「遠隔臨場の段取り」が現れました。「手書きの工程表」と「紙の野帳による出来形記録」は、風化が始まっています。',
+ '風化していた2つの技が、盤から消えました。深層には「AI解析結果の検証」と「自律施工機械の監理」が生まれました。'];
+function pEra(){
+  const V=VIS();return head('時代を進める','盤は、時代に合わせて姿を変える')+`<div class="pb">
+   <p class="lead">盤は固定されていません。新しい技が生まれて広がり、深くなり、使われなくなった技は消えていきます。</p>
+   <div class="era" role="group" aria-label="時代">${ERAS.map((e,i)=>`<button data-act="era" data-e="${i}" aria-pressed="${S.era===i}"><b>${e}</b>${i===0?'現在の盤':i===1?'広がる':'深まり、消える'}</button>`).join('')}</div>
+   <div class="card hl"><h4>${ERAS[S.era]}の盤</h4><p>${ERA_NOTE[S.era]}</p><p class="lead">結晶 ${V.length} 個　領域 ${AREAS.filter(areaOn).length} つ　層 ${deepOn()?4:3} つ</p></div>
+   <h3>盤が変わる3つのしくみ</h3>
+   <table class="tb"><tr><td>生まれる</td><td>ベテランの暗黙知（記憶の泉）と、時代が求める新しい技から、結晶が生まれる</td></tr><tr><td>広がり、深まる</td><td>新しい領域が開けると広がり、深層に結晶が増えると深まる</td></tr><tr><td>消える</td><td>使われなくなった技は風化し、やがて盤から消える</td></tr></table>
+   <p class="note">時代の筋書きは、動きを見せるための仮のものです。実際にどの技を加え、どの技を外すかは、AIが案を出し、人が決めます。</p></div>`;
+}
+function pAbout(){return head('この盤について','技晶盤')+`<div class="pb">
+  <p>社内のノウハウを、社員の成長と会社の技術力につなげる仕組みの体験版です。技を結晶に見立て、習得するほど灯がともります。</p>
+  <h3>盤の読み方</h3><table class="tb"><tr><td>深さ</td><td>中心から外へ、基本の層、専門の層、高度の層、深層</td></tr><tr><td>広さ</td><td>円周の向きに、施工管理、設計・解析、専門技術の領域</td></tr><tr><td>灯</td><td>結晶1つに4つ。知識、実践経験、技能、指導能力</td></tr></table>
+  <h3>3つの視点</h3><table class="tb"><tr><td>若手技師</td><td>なりたい姿への道を照らし、戦いで技を試す</td></tr><tr><td>ベテラン・専門者</td><td>戦いの記録を見て灯をともし、経験を結晶に変える</td></tr><tr><td>経営・WG</td><td>技の偏りを見渡し、時代に合わせて盤を変える</td></tr></table>
+  <h3>約束</h3><ul style="margin:0;padding-left:18px"><li>戦いに勝っても、灯は自動ではともりません。専門者が記録を確認してともします。</li><li>順位づけや人事評価には使いません。</li><li>師匠の検索に出るのは、本人が公開を承諾した専門分野だけです。</li></ul>
+  <h3>操作</h3><p class="lead">盤はドラッグで移動、ホイールやピンチで拡大縮小できます。結晶や分野の名前を選ぶと、右の書に詳しい内容が出ます。</p>
+  <p class="note">完全オフラインで動きます。通信は行わず、記録はこのブラウザの中だけに保存します。世界観と絵は、このサンプルのために作ったオリジナルです。データ・人物・時代の筋書きはすべて仮のものです。音は、その場で合成しています。</p></div>`;}
+const PANELS={book:pBook,battles:pBattles,wish:pWish,mentor:pMentor,rite:pRite,spring:pSpring,map:pMap,era:pEra,about:pAbout,field:()=>pField(FB[U.selF]),skill:()=>pSkill(SK[U.sel]),seed:()=>pSeed(U.seedK)};
+
+/* ---------------- まとめて描く ---------------- */
+function drawPanel(keep){const p=$('#panel'),sc=keep&&$('.pb',p)?$('.pb',p).scrollTop:0;document.body.classList.toggle('panel-open',U.panel);p.innerHTML=(PANELS[S.mode]||pAbout)();if(sc&&$('.pb',p))$('.pb',p).scrollTop=sc;}
+function draw(keep){drawHud();drawWorld();drawPanel(keep);save();}
+function go(m){S.mode=m;U.panel=true;if(!['skill','field'].includes(m)){U.sel=null;U.selF=null;}draw();}
+function openField(id){const f=FB[id];U.selF=id;U.sel=null;S.mode='field';U.panel=true;draw();const [x,y]=pol(RING[2],f.mid);focusOn(x,y,Math.max(cam.k,mobile()?.55:.85));}
+function openSkill(id){const s=SK[id];U.sel=id;U.selF=s.f.id;S.mode='skill';U.panel=true;draw();focusOn(s.x,s.y);}
+function setView(v,m){$('#toast').style.display='none';S.view=v;U.sel=U.selF=null;S.mode=m||{young:'book',vet:'rite',exec:'map'}[v];U.panel=true;draw();}
+function runWish(q){U.goal=q.trim();U.route=U.goal?computeRoute(U.goal):null;S.mode='wish';U.sel=null;draw();if(U.route){fit();setTimeout(()=>drawGuide(true),450);}}
+function runMentor(q){U.mq=q.trim();U.mres=U.mq?searchMentor(U.mq):null;S.mode='mentor';draw();if(U.mres&&U.mres.length){const f=FB[U.mres[0].m.fields[0]],[x,y]=pol(RING[2],f.mid);focusOn(x,y,Math.max(cam.k,.7));}}
+
+/* ---------------- バトル ---------------- */
+const ART={
+ shade:`<g fill="#241a55" stroke="#8f7fe0" stroke-width="2"><path d="M70,250q-20,-60 20,-90q-30,-50 30,-80q30,-60 90,-40q70,-20 90,50q50,40 20,90q30,40 -10,70z"/></g><path d="M80,170q60,-18 120,0t120,0" fill="none" stroke="#05041a" stroke-width="7"/><path d="M95,212q55,-14 110,0t110,0" fill="none" stroke="#05041a" stroke-width="5"/>`,
+ giant:`<g fill="#3a2a1a" stroke="#f3b450" stroke-width="2"><path d="M110,270V120q0,-70 90,-70t90,70V270z"/><path d="M110,150q-50,10 -50,60v40h50zM290,150q50,10 50,60v40h-50z"/></g><g fill="#f3b450"><circle cx="140" cy="190" r="5"/><circle cx="200" cy="190" r="5"/><circle cx="260" cy="190" r="5"/><circle cx="140" cy="235" r="5"/><circle cx="200" cy="235" r="5"/><circle cx="260" cy="235" r="5"/></g>`,
+ serpent:`<path d="M30,120q80,-10 110,60t70,60t70,-50t90,-60" fill="none" stroke="#1d4a3c" stroke-width="46" stroke-linecap="round"/><path d="M30,120q80,-10 110,60t70,60t70,-50t90,-60" fill="none" stroke="#6fe6b6" stroke-width="2" stroke-dasharray="14 12"/><path d="M340,100l40,-28l-6,44z" fill="#1d4a3c" stroke="#6fe6b6" stroke-width="2"/>`,
+ swamp:`<g fill="#1d2a4a" stroke="#7cc0ff" stroke-width="2"><path d="M30,260q-10,-80 70,-90q20,-70 100,-70t100,70q80,10 70,90z"/></g><g fill="#05041a" stroke="#7cc0ff" stroke-width="1.5"><path d="M120,260v-50l14,-14l14,14v50zM186,260v-70l14,-14l14,14v70zM252,260v-50l14,-14l14,14v50z"/></g>`,
+ statue:`<g fill="#33304a" stroke="#c9c4e8" stroke-width="2"><path d="M150,270V70h80v60h130v44h-130v96z"/><path d="M130,270h120v18h-120z"/></g>`};
+const EYES={shade:[150,130,250,130],giant:[170,120,230,120],serpent:[352,96,366,90],swamp:[160,150,240,150],statue:[176,104,206,104]};
+let B=null,tRaf=null;
+function foeSvg(b){const e=EYES[b.art];return ART[b.art]+`<g fill="#fff"><ellipse cx="${e[0]}" cy="${e[1]}" rx="${b.art==='serpent'?3:9}" ry="${b.art==='serpent'?3:6}"/><ellipse cx="${e[2]}" cy="${e[3]}" rx="${b.art==='serpent'?3:9}" ry="${b.art==='serpent'?3:6}"/></g>`;}
+function startBattle(id){
+  const b=BB[id];B={b,ehp:b.hp,hp:100,sp:6,turn:0,lib:2,ally:1,rev:false,phase:'cmd',log:[],weak:0,whys:[]};
+  $('#battle').classList.add('on');$('#bres').classList.remove('on');$('#foe').className.baseVal='';$('#foe').innerHTML=foeSvg(b);$('#bname').textContent=b.foe;
+  blog(`${b.foe}が現れた。`,1);bturn();
+}
+const stance=()=>B.b.st[B.turn%B.b.st.length];
+function blog(t,strong,cls){B.log.push({t,strong,cls});const ul=$('#blog');ul.innerHTML=B.log.slice(-30).map(l=>`<li class="${l.cls||''}">${l.strong?'<b>'+esc(l.t)+'</b>':esc(l.t)}</li>`).join('');ul.scrollTop=ul.scrollHeight;}
+function bturn(){B.phase='cmd';B.rev=false;const st=stance();blog(`${B.b.foe}の構え「${st.n}」。${st.o}`,1);bdraw();}
+function bdraw(){
+  const b=B.b,st=stance();
+  $('#bturn').textContent=`${B.turn+1}手目`;$('#ehp').style.width=Math.max(0,B.ehp/b.hp*100)+'%';
+  $('#omen').innerHTML=`<span>構え「${esc(st.n)}」</span>　${esc(st.o)}`;
+  $('#php').style.width=Math.max(0,B.hp)+'%';$('#phpn').textContent=Math.max(0,B.hp)+' / 100';
+  $('#sp').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<B.sp?'on':''}"></i>`).join('');$('#spn').textContent=B.sp+' / 10';
+  const off=B.phase!=='cmd';
+  $('#tech').innerHTML=b.techs.map(id=>{const s=SK[id],l=lv(id),dis=off||l===0||B.sp<3;
+    return `<button data-act="tech" data-id="${id}" ${dis?'disabled':''} class="${B.rev&&st.w.includes(id)?'rev':''}"><span>${esc(s.name)}</span><small>${l?`灯${l}　気力3`:'未灯'}</small></button>`;}).join('');
+  $('#acts').innerHTML=`<button class="btn sm" data-act="guard" ${off?'disabled':''}>守りを固める（気力＋3）</button><button class="btn sm" data-act="lib" ${off||!B.lib||B.rev?'disabled':''}>基準書をひらく（残り${B.lib}）</button><button class="btn sm" data-act="ally" ${off||!B.ally?'disabled':''}>助太刀を呼ぶ（残り${B.ally}）</button><button class="link" data-act="flee">退く</button>`;
+}
+function popDmg(n,cls){const d=document.createElement('div');d.className='dmg '+(cls||'');d.textContent=n;$('#dmgs').appendChild(d);setTimeout(()=>d.remove(),1000);}
+function useTech(id){
+  if(B.phase!=='cmd')return;B.tech=id;
+  if(S.notime){resolveTech(1);return;}
+  B.phase='time';bdraw();$('#timing').classList.add('on');const t0=performance.now(),m=$('#tm');
+  const loop=n=>{const p=((n-t0)/1300)%2,x=p<1?p:2-p;B.tp=x;m.style.left=`calc(${(x*100).toFixed(2)}% - 2px)`;tRaf=requestAnimationFrame(loop);};tRaf=requestAnimationFrame(loop);
+}
+function stopTiming(){if(!B||B.phase!=='time')return;cancelAnimationFrame(tRaf);$('#timing').classList.remove('on');const d=Math.abs(B.tp-.5);resolveTech(d<=.07?1.5:d<=.2?1:.7);}
+function resolveTech(mult){
+  B.phase='anim';const st=stance(),s=SK[B.tech],weak=st.w.includes(B.tech),dmg=Math.round((12+6*lv(B.tech))*(weak?2:1)*mult);
+  B.sp-=3;B.ehp-=dmg;if(weak){B.weak++;if(!B.whys.includes(st.y))B.whys.push(st.y);}
+  popDmg(dmg,mult>1?'crit':weak?'weak':'');sfx(mult>1?'crit':'hit');const foe=$('#foe');foe.classList.remove('hit');void foe.getBoundingClientRect();foe.classList.add('hit');
+  blog(`「${s.name}」${mult>1?'会心の一撃。':mult<1?'集中が浅い。':''}${dmg} の手ごたえ。`);
+  blog(weak?st.y:'手ごたえは浅い。この構えには、別の技が効く。',0,weak?'why':'');
+  bdraw();if(B.ehp<=0)return setTimeout(bwin,700);setTimeout(()=>foeAct(weak?.25:1,weak),850);
+}
+function foeAct(k,blocked){
+  const st=stance(),d=Math.round(st.d*k);B.hp-=d;
+  if(k===0)blog(`${B.b.foe}の「${st.n}」は、封じられた。`);else blog(blocked?`構えを崩した。「${st.n}」の勢いは弱い。品質に ${d}。`:`${B.b.foe}の「${st.n}」。品質に ${d}。`);
+  if(d>0){popDmg('−'+d,'me');sfx('hurt');const el=$('#battle');el.classList.remove('struck');void el.offsetWidth;el.classList.add('struck');}
+  if(B.hp<=0){bdraw();return setTimeout(blose,600);}
+  B.turn++;B.sp=Math.min(10,B.sp+2);bturn();
+}
+function bwin(){
+  B.phase='end';sfx('win');$('#foe').classList.add('dead');const b=B.b,s=SK[b.sk],again=bst(b.id)==='done';
+  S.battles_log=S.battles_log||{};S.battles_log[b.id]={turns:B.turn+1,weak:B.weak,hp:Math.max(0,B.hp)};
+  if(!again)S.battles[b.id]='won';save();
+  $('#bresw').innerHTML=`<h3>勝利</h3><p>${esc(b.foe)}を退けた。${B.turn+1}手、品質 ${Math.max(0,B.hp)} を守りきった。</p>
+   ${B.whys.length?`<h3 style="font-size:14.5px;letter-spacing:.1em;color:var(--gold)">この戦いで効いたこと</h3><ul style="margin:0 0 10px;padding-left:18px;font-size:13px">${B.whys.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
+   ${again?`<p class="lead">この結晶の灯は、すでに認められています。</p><div class="rowb"><button class="btn pri" data-act="bclose">盤へ戻る</button></div>`
+    :`<p class="lead">勝っただけでは、灯はともりません。戦いの記録を専門者が確かめて、「${esc(s.name)}」に${AX[b.target-1]}の灯をともします。</p>
+      <div class="card hl"><div class="meta"><span class="tag g">認定の儀</span><span>専門者（${esc(MB[b.ally].name)}さん）の役として確かめる</span></div><p>構えに合った技を ${B.weak} 回選び、${B.turn+1}手で倒した。この記録を妥当と認めますか。</p>
+      <div class="rowb"><button class="btn pri" data-act="approveNow" data-id="${b.id}">妥当と認め、灯をともす</button><button class="btn" data-act="bclose">あとで確かめる（盤へ戻る）</button></div></div>`}`;
+  $('#bres').classList.add('on');
+}
+function blose(){B.phase='end';sfx('lose');$('#bresw').innerHTML=`<h3>退却</h3><p>品質を守りきれなかった。${esc(B.b.foe)}は、まだそこにいる。</p><p class="lead">構えが変わるたびに、効く技も変わります。「基準書をひらく」と、その構えに効く技が光ります。</p><div class="rowb"><button class="btn pri" data-act="fight" data-id="${B.b.id}">もう一度挑む</button><button class="btn" data-act="bclose">盤へ戻る</button></div>`;$('#bres').classList.add('on');}
+function bclose(){cancelAnimationFrame(tRaf);$('#battle').classList.remove('on');$('#timing').classList.remove('on');B=null;draw();}
+function approve(id){const b=BB[id],s=SK[b.sk];S.battles[id]='done';lightUp(s.id,b.target);toast(`「${s.name}」に、${AX[b.target-1]}の灯がともった。`);}
+
+/* ---------------- 操作 ---------------- */
+const ACT={
+ close(){U.panel=false;document.body.classList.remove('panel-open');},
+ go(el){if(el.dataset.mode==='book'&&S.view!=='young')return setView('young','book');go(el.dataset.mode);},
+ view(el){setView(el.dataset.v,el.dataset.mode);fit();},
+ mute(){S.mute=!S.mute;drawHud();save();if(!S.mute)sfx('tick');},
+ reset(){try{localStorage.removeItem(KEY);}catch(e){}S=fresh();Object.assign(U,{panel:true,sel:null,selF:null,route:null,goal:'',mq:'',mres:null,risk:'all'});draw();fit();toast('はじめの状態に戻しました。');},
+ zoom(el){const v=viewRect();zoomAt(el.dataset.d>0?1.25:.8,v.x+v.w/2,v.y+v.h/2);},
+ fit(){fit();},
+ field(el){openField(el.dataset.id);},skill(el){openSkill(el.dataset.id);},
+ wish(el){runWish(el.dataset.q);},replay(){fit();setTimeout(()=>drawGuide(true),300);},clearRoute(){U.route=null;U.goal='';draw();},
+ mq(el){runMentor(el.dataset.q);},ask(el){toast(`${MB[el.dataset.id].name}さんへの相談を申し込みました（デモ）。`);},
+ fight(el){if(S.view!=='young'){S.view='young';S.mode='battles';}startBattle(el.dataset.id);},
+ tech(el){useTech(el.dataset.id);},tstop(){stopTiming();},
+ guard(){if(B.phase!=='cmd')return;B.phase='anim';B.sp=Math.min(10,B.sp+3);blog('守りを固め、息を整えた。');bdraw();setTimeout(()=>foeAct(.5),500);},
+ lib(){if(B.phase!=='cmd'||!B.lib)return;B.lib--;B.rev=true;sfx('tick');blog('基準書をひらいた。この構えに効く技が光っている。',0,'why');bdraw();},
+ ally(){if(B.phase!=='cmd'||!B.ally)return;B.phase='anim';B.ally--;const m=MB[B.b.ally];B.ehp-=60;popDmg(60,'crit');sfx('crit');const foe=$('#foe');foe.classList.remove('hit');void foe.getBoundingClientRect();foe.classList.add('hit');
+   blog(`${m.name}さんが助太刀に駆けつけた。「ここは任せろ」　60 の手ごたえ。`,1);bdraw();if(B.ehp<=0)return setTimeout(bwin,700);setTimeout(()=>foeAct(0),850);},
+ flee(){bclose();},bclose(){bclose();},
+ approveNow(el){const id=el.dataset.id;bclose();approve(id);},
+ approve(el){approve(el.dataset.id);},
+ reject(el){delete S.battles[el.dataset.id];draw();toast('差し戻しました。若手技師は、もう一度挑めます。');},
+ bear(el){const k=el.dataset.id,s=ALL.find(x=>x.seed===k),was=deepOn();S.seeds[k]='born';U.bornId=s.id;draw();if(!was)fit();else focusOn(s.x,s.y);setTimeout(()=>{burst(s);sfx('born');},300);toast(`新しい結晶「${s.name}」が、深層に生まれた。`,'若手技師の視点で見る','toYoung');},
+ nobear(el){S.seeds[el.dataset.id]='no';draw();toast('生み出さないことにしました。盤には現れません。');},
+ unbear(el){S.seeds[el.dataset.id]='seed';draw();},
+ toYoung(){setView('young','book');fit();},
+ risk(el){U.risk=el.dataset.r;draw(true);},
+ era(el){const e=+el.dataset.e;if(e===S.era)return;const before=new Set(VIS().map(s=>s.id)),up=e>S.era;S.era=e;U.route=null;
+   const after=VIS(),born=after.filter(s=>!before.has(s.id));draw(true);fit();
+   if(up&&born.length){born.slice(0,8).forEach((s,i)=>setTimeout(()=>burst(s),350+i*120));setTimeout(()=>sfx('born'),350);}
+   else if(!up)sfx('tick');else sfx('fade');
+   toast(e===0?'いまの盤に戻りました。':e===1?'5年後。盤が広がり、新しい領域が開けた。':'10年後。盤が深まり、風化した技が消えた。');}
+};
+function activate(node){const [k,id]=node.split(':');
+  if(k==='core')return go('about');if(k==='f')return openField(id);if(k==='sk')return openSkill(id);
+  if(k==='seed'){if(S.view==='vet')return go('spring');U.seedK=id;S.mode='seed';U.panel=true;draw();const s=ALL.find(x=>x.seed===id);focusOn(s.x,s.y);}}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el&&ACT[el.dataset.act]&&!el.disabled){e.preventDefault();ACT[el.dataset.act](el);}});
+document.addEventListener('change',e=>{if(e.target.dataset.chg==='notime'){S.notime=e.target.checked;save();}});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();if(f.dataset.form==='wish')runWish(f.q.value);else runMentor(f.q.value);});
+document.addEventListener('keydown',e=>{
+  if(B&&B.phase==='time'&&(e.key===' '||e.key==='Enter')){e.preventDefault();return stopTiming();}
+  if(e.key==='Escape'&&!B&&U.panel)ACT.close();
+  const nd=e.target.closest&&e.target.closest('[data-node]');if(nd&&(e.key==='Enter'||e.key===' ')){e.preventDefault();activate(nd.dataset.node);}});
+const ptrs=new Map();let drag=null;
+svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1)drag={sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y,moved:false,node:e.target.closest('[data-node]')};
+  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];drag={pinch:Math.hypot(a.x-b.x,a.y-b.y),moved:true};}
+  if(tw)cancelAnimationFrame(tw);});
+svg.addEventListener('pointermove',e=>{
+  if(ptrs.has(e.pointerId)){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===2&&drag&&drag.pinch){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(d/drag.pinch,(a.x+b.x)/2,(a.y+b.y)/2);drag.pinch=d;return;}
+    if(drag&&!drag.pinch){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;svg.classList.add('drag');try{svg.setPointerCapture(e.pointerId);}catch(_){}}
+      if(drag.moved){cam.x=drag.cx+dx;cam.y=drag.cy+dy;applyCam();}}
+    $('#tip').style.display='none';return;}
+  const nd=e.target.closest('[data-tip]'),tip=$('#tip');
+  if(nd&&e.pointerType!=='touch'){const [a,b]=nd.dataset.tip.split('|');tip.innerHTML=esc(a)+(b?`<small>${esc(b)}</small>`:'');tip.style.display='block';tip.style.left=Math.min(innerWidth-280,e.clientX+14)+'px';tip.style.top=Math.min(innerHeight-70,e.clientY+16)+'px';}else tip.style.display='none';});
+const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);svg.classList.remove('drag');const d=drag;
+  if(ptrs.size===0)drag=null;else if(ptrs.size===1){const p=[...ptrs.values()][0];drag={sx:p.x,sy:p.y,cx:cam.x,cy:cam.y,moved:true};}
+  if(d&&!d.moved&&d.node)activate(d.node.dataset.node);};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);svg.addEventListener('pointerleave',()=>$('#tip').style.display='none');
+svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);},{passive:false});
+let rz=null;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>fit(true),150);});
+
+/* ---------------- 起動 ---------------- */
+drawStars();
+if(!PANELS[S.mode]||['field','skill','seed'].includes(S.mode))S.mode={young:'book',vet:'rite',exec:'map'}[S.view];
+draw();fit(true);
+</script>
+</body>
+</html>

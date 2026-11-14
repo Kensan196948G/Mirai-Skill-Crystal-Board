@@ -1,0 +1,8 @@
+# gitleaks の設定。既定の規則を使い、確認済みの誤検知だけを値で除外する（ファイル単位では除外しない）
+[extend]
+useDefault = true
+
+[allowlist]
+description = "確認済みの誤検知"
+# 企画構想案 V2.1 の HTML が、ブラウザの localStorage のキー名として持つ文字列（秘密ではない。2026-11-14 確認）
+regexes = ['''^mirai-skill-plan-quests-v2$''']
