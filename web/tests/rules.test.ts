@@ -10,6 +10,10 @@ describe('viewsFor (DF-01: 役割で使える視点だけ)', () => {
   it('本人だけ', () => expect(viewsFor(['learner'])).toEqual(['young']));
   it('技術者（上司・専門者・管理者）', () => expect(viewsFor(['supervisor', 'expert', 'admin'])).toEqual(['vet']));
   it('経営・WG', () => expect(viewsFor(['exec'])).toEqual(['exec']));
-  it('管理者だけでは視点を足さない', () => expect(viewsFor(['admin'])).toEqual([]));
   it('複数の役割は、すべて並べる', () => expect(viewsFor(['learner', 'expert', 'exec'])).toEqual(['young', 'vet', 'exec']));
+});
+
+describe('viewsFor: 管理者だけの人（レビュー M-3）', () => {
+  it('管理者だけなら、管理の視点を1つ出す', () => expect(viewsFor(['admin'])).toEqual(['adm']));
+  it('ほかの視点があれば、管理の視点は足さない', () => expect(viewsFor(['expert', 'admin'])).toEqual(['vet']));
 });

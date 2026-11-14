@@ -166,7 +166,24 @@ def test_return_and_reapply(as_: Any, consented_all: None) -> None:
     r = as_("m1").post(f"/api/v1/cert-requests/{req['id']}/return", {"reason": "助太刀なしで、もう一度挑んでください。"})
     assert r.json()["status"] == "returned"
     assert light_of(as_, "kui-1") == 0
-    again = as_("learner").post("/api/v1/cert-requests", {"crystal_id": "kui-1", "light": 1, "run_ids": [run]})
+    # 差し戻された記録は、もう一度は使えない。一覧にも「申請に使える勝ち」として出さない（レビュー M-4）
+    reuse = as_("learner").post("/api/v1/cert-requests", {"crystal_id": "kui-1", "light": 1, "run_ids": [run]})
+    assert reuse.status_code == 422 and "前の申請で使いました" in reuse.json()["message"]
+    b4 = {b["id"]: b for b in as_("learner").get("/api/v1/battles").json()}["b4"]
+    assert b4["status"] == "open" and b4["won_run_id"] is None
+    run2, outs2 = fight(
+        as_,
+        "b4",
+        [
+            {"action": "ally"},
+            {"action": "tech", "tech_id": "kui-2", "stop_pos": 0.5},
+            {"action": "tech", "tech_id": "kui-0", "stop_pos": 0.5},
+        ],
+    )
+    assert outs2[-1]["status"] == "won"
+    b4 = {b["id"]: b for b in as_("learner").get("/api/v1/battles").json()}["b4"]
+    assert b4["status"] == "won" and b4["won_run_id"] == run2
+    again = as_("learner").post("/api/v1/cert-requests", {"crystal_id": "kui-1", "light": 1, "run_ids": [run2]})
     assert again.status_code == 200 and again.json()["id"] != req["id"]
     assert as_("learner").post(f"/api/v1/cert-requests/{again.json()['id']}/withdraw").json()["status"] == "withdrawn"
 

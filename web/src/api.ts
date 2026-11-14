@@ -19,18 +19,19 @@ export function setFetch(f: Fetch): void {
   fetcher = f;
 }
 
-function newKey(): string {
+export function newKey(): string {
   const c = globalThis.crypto;
   return c && 'randomUUID' in c ? c.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-export async function call<T>(method: string, path: string, body?: unknown, opts: { idem?: boolean } = {}): Promise<T> {
+export async function call<T>(method: string, path: string, body?: unknown, opts: { idem?: boolean | string } = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (method !== 'GET') {
     headers['X-MSCB-Request'] = '1';
     headers['Content-Type'] = 'application/json';
   }
-  if (opts.idem) headers['Idempotency-Key'] = newKey();
+  // 鍵は操作ごとに1つ。押し直し（再送）でも同じ鍵を送り、二重の申請・認定を防ぐ
+  if (opts.idem) headers['Idempotency-Key'] = typeof opts.idem === 'string' ? opts.idem : newKey();
   let res: Response;
   try {
     res = await fetcher(`/api/v1${path}`, {
@@ -57,7 +58,7 @@ export async function call<T>(method: string, path: string, body?: unknown, opts
 }
 
 export const get = <T>(p: string): Promise<T> => call<T>('GET', p);
-export const post = <T>(p: string, b: unknown = {}, idem = false): Promise<T> => call<T>('POST', p, b, { idem });
+export const post = <T>(p: string, b: unknown = {}, idem: boolean | string = false): Promise<T> => call<T>('POST', p, b, { idem });
 export const put = <T>(p: string, b: unknown): Promise<T> => call<T>('PUT', p, b);
 export const del = <T>(p: string): Promise<T> => call<T>('DELETE', p);
 

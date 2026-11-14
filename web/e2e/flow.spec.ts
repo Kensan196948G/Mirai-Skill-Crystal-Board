@@ -100,15 +100,85 @@ test('① 戦い → 申請 → 認定 → 点灯 を3つの役割で通す', as
   for (const x of [L, M, E]) await x.ctx.close();
 });
 
-test('② キーボードで結晶を選べる / ④ AIが止まっていると、その旨が出る', async ({ browser }) => {
+test('役割にない機能は出さない（UR-08）', async ({ browser }) => {
   const L = await as(browser, 'learner');
   await L.page.goto('/');
-  const c = L.page.locator('#board .cr[data-id="kozo-0"]');
-  await c.focus();
+  const dockL = L.page.getByRole('navigation', { name: '機能' });
+  await expect(dockL.getByRole('button', { name: /認定の儀/ })).toHaveCount(0);
+  await expect(dockL.getByRole('button', { name: '技術の見取り図' })).toHaveCount(0);
+  const E = await as(browser, 'exec');
+  await E.page.goto('/');
+  await expect(E.page.getByRole('button', { name: '妥当と認め、灯をともす' })).toHaveCount(0);
+  await expect(E.page.getByRole('navigation', { name: '機能' }).getByRole('button', { name: /認定の儀/ })).toHaveCount(0);
+  for (const x of [L, E]) await x.ctx.close();
+});
+
+test('② キーボードだけで戦える（フォーカスを保ち、集中の輪はスペースで止める）', async ({ browser }) => {
+  const L = await as(browser, 'learner');
+  await L.page.goto('/');
+  // Tab で結晶に届き、フォーカスが見える
+  await L.page.locator('body').focus();
+  let onCrystal = false;
+  for (let i = 0; i < 40 && !onCrystal; i++) {
+    await L.page.keyboard.press('Tab');
+    onCrystal = await L.page.evaluate(() => !!document.activeElement?.closest('#board .cr'));
+  }
+  expect(onCrystal).toBe(true);
+  const stroke = await L.page.evaluate(() => getComputedStyle(document.activeElement!.querySelector('.body')!).stroke);
+  expect(stroke).toBe('rgb(245, 226, 168)'); // :focus-visible の金色の縁
   await L.page.keyboard.press('Enter');
-  await expect(L.page.getByRole('heading', { name: /力のつり合いと支点反力/ })).toBeVisible();
+  await expect(L.page.locator('#panel-title')).toBeFocused(); // 書を開いたら見出しへ
   await L.page.keyboard.press('Escape');
   await expect(L.page.locator('body')).not.toHaveClass(/panel-open/);
+
+  // 集中の輪を使う設定に戻す（①で切っている）
+  await L.page.getByRole('button', { name: 'この盤について' }).press('Enter');
+  await L.page.getByLabel('集中の輪を使う').check();
+  await L.page.getByRole('navigation', { name: '機能' }).getByRole('button', { name: '現場の戦い' }).press('Enter');
+  await L.page.locator('.card', { hasText: 'たわみの大蛇' }).getByRole('button', { name: '挑む' }).press('Enter');
+  const battle = L.page.getByRole('dialog', { name: /たわみの大蛇/ });
+  await expect(battle).toBeVisible();
+  await expect(L.page.locator('#board')).toHaveAttribute('inert', '');
+  const pick: Record<string, string> = { のしかかる: '主桁・大引の照査', しならせる: '主桁・大引の照査', 足をすくう: '支柱の座屈と水平つなぎ' };
+  for (let turn = 0; turn < 12; turn++) {
+    if (await battle.getByRole('heading', { name: /勝利|退却/ }).count()) break;
+    const stance = (await battle.locator('.stance b').textContent()) ?? '';
+    const spirit = Number(/気力 (\d+)/.exec((await battle.locator('.lead[aria-live]').last().textContent()) ?? '')?.[1] ?? 0);
+    if (spirit < 3) {
+      const g = battle.getByRole('button', { name: '守りを固める' });
+      const logs0 = await battle.locator('.blog li').count();
+      await g.focus();
+      await L.page.keyboard.press('Enter');
+      await expect.poll(() => battle.locator('.blog li').count()).toBeGreaterThan(logs0);
+      await expect(g).toBeFocused();
+      continue;
+    }
+    const btn = battle.getByRole('button', { name: new RegExp(`^${pick[stance] ?? '主桁・大引の照査'}`) });
+    const logs = await battle.locator('.blog li').count();
+    await btn.focus();
+    await L.page.keyboard.press('Enter');
+    // 集中の輪: 「いまだ」にフォーカスが移り、スペースで止める
+    await expect(battle.getByRole('button', { name: /いまだ/ })).toBeFocused();
+    await L.page.keyboard.press(' ');
+    // 手番の処理が終わる（記録が増える）のを待ってから確かめる
+    await expect.poll(() => battle.locator('.blog li').count()).toBeGreaterThan(logs + 1);
+    await expect(battle.locator('[aria-disabled="true"]', { hasText: '守りを固める' })).toHaveCount(0, { timeout: 5000 }).catch(() => undefined);
+    if (!(await battle.getByRole('heading', { name: /勝利|退却/ }).count())) await expect(btn).toBeFocused(); // 手番のあともフォーカスが残る（レビュー H-1）
+  }
+  await expect(battle.getByRole('heading', { name: '勝利' })).toBeVisible();
+  // フォーカスは戦いの画面の中で回る
+  for (let i = 0; i < 25; i++) await L.page.keyboard.press('Tab');
+  expect(await L.page.evaluate(() => !!document.activeElement?.closest('.battle-ov'))).toBe(true);
+  await battle.getByRole('button', { name: '認定を申請する' }).focus();
+  await L.page.keyboard.press('Enter');
+  await expect(L.page.locator('#toast')).toContainText('認定を申請しました。');
+  await expect(L.page.locator('#board')).not.toHaveAttribute('inert', '');
+  await L.ctx.close();
+});
+
+test('④ AIが止まっていると、その旨が出る', async ({ browser }) => {
+  const L = await as(browser, 'learner');
+  await L.page.goto('/');
 
   const M = await as(browser, 'm1');
   await M.page.goto('/');
@@ -120,6 +190,8 @@ test('② キーボードで結晶を選べる / ④ AIが止まっていると�
   await expect(L.page.getByText('AIの機能は、管理者が止めています。決められた規則で提案します。')).toBeVisible();
   await expect(L.page.getByRole('heading', { name: '現場を束ねる所長への道' })).toBeVisible();
   await expect(L.page.locator('#board .guide path')).toHaveCount(1);
+  await M.page.getByLabel('導きの線').check(); // 後の試験に影響しないよう戻す
+  await expect(M.page.locator('#toast')).toContainText('導きの線を動かしました。');
   for (const x of [L, M]) await x.ctx.close();
 });
 
@@ -130,7 +202,7 @@ test('⑤ 幅390 では、書を画面の下半分に重ねる', async ({ browse
   const box = await L.page.locator('#panel').boundingBox();
   expect(box).not.toBeNull();
   expect(box!.width).toBeGreaterThan(380);
-  expect(box!.y).toBeGreaterThan(844 * 0.3);
+  expect(box!.y).toBeGreaterThanOrEqual(844 * 0.4); // 下半分（50%）に、ドックの高さぶんの余裕
   await expect(L.page.getByRole('navigation', { name: '視点' }).getByRole('button')).toHaveText(['若手']);
   if (shots) await L.page.screenshot({ path: `${shots}/mobile.png` });
   const overflow = await L.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

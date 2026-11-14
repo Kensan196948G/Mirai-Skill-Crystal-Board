@@ -42,7 +42,10 @@ systemctl --user reset-failed mscb-api.service 2>/dev/null || true
 systemctl --user enable --now mscb-api.service mscb-worker.timer >/dev/null
 systemctl --user restart mscb-api.service
 for i in $(seq 1 20); do
-  if curl -fsS http://127.0.0.1:8770/healthz >/dev/null 2>&1; then echo "deployed $SHA"; exit 0; fi
+  # api の生存に加えて、画面（index.html）が配信されていることも確かめる
+  if curl -fsS http://127.0.0.1:8770/healthz >/dev/null 2>&1 && curl -fsS http://127.0.0.1:8770/ | grep -q '<title>技晶盤'; then
+    echo "deployed $SHA"; exit 0
+  fi
   sleep 1
 done
 echo "health check failed" >&2; exit 1

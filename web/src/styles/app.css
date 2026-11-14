@@ -183,3 +183,6 @@ table.tb td.n { text-align: right; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 body.calm *, body.calm *::before, body.calm *::after { animation: none !important; transition: none !important; }
+
+/* 押せない状態（フォーカスを保つため disabled ではなく aria-disabled。色だけでなく文言でも示す） */
+.btn.off, .techs button.off { opacity: .42; cursor: not-allowed; }

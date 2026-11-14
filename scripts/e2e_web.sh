@@ -8,9 +8,14 @@ cd "$ROOT"
 ENV_FILE="${MSCB_TEST_ENV_FILE:-$HOME/.config/mscb/test.env}"
 set -a; . "$ENV_FILE"; set +a
 [ "${MSCB_ENV:-}" = "test" ] || { echo "MSCB_ENV=test の環境だけで動かします" >&2; exit 2; }
-case "$MSCB_DB_DSN_OPS" in *_test) ;; *) echo "試験用の DB（_test）ではありません" >&2; exit 2;; esac
+for dsn in "$MSCB_DB_DSN_OPS" "$MSCB_DB_DSN_PERSON" "$MSCB_DB_DSN_AGENT"; do
+  case "$dsn" in *_test) ;; *) echo "試験用の DB（_test）ではありません" >&2; exit 2;; esac
+done
 export MSCB_ACCESS_TEAM_DOMAIN=mscb-e2e.cloudflareaccess.com MSCB_ACCESS_AUD=mscb-e2e-aud
-export MSCB_DEV_ACCESS_DIR="${MSCB_DEV_ACCESS_DIR:-$(mktemp -d)}"
+if [ -z "${MSCB_DEV_ACCESS_DIR:-}" ]; then
+  MSCB_DEV_ACCESS_DIR="$(mktemp -d)"; CLEAN_DIR="$MSCB_DEV_ACCESS_DIR"
+fi
+export MSCB_DEV_ACCESS_DIR
 export MSCB_ACCESS_CERTS_URL="$(uv run python scripts/dev_token.py init)"
 PORT="${MSCB_E2E_PORT:-8779}"
 export MSCB_ALLOWED_ORIGINS="http://127.0.0.1:${PORT}"
@@ -31,7 +36,9 @@ export MSCB_E2E_TOKEN_NOBODY="$(uv run python scripts/dev_token.py person --emai
 export MSCB_WEB_DIST="$ROOT/web/dist"
 PYTHONPATH=api:worker:. .venv/bin/uvicorn mscb.main:app --host 127.0.0.1 --port "$PORT" --no-server-header > "${MSCB_E2E_LOG:-/dev/null}" 2>&1 &
 PID=$!
-trap 'kill $PID 2>/dev/null || true' EXIT
-for _ in $(seq 1 40); do curl -fsS "http://127.0.0.1:${PORT}/healthz" >/dev/null 2>&1 && break; sleep 0.5; done
+trap 'kill $PID 2>/dev/null || true; [ -n "${CLEAN_DIR:-}" ] && rm -rf "$CLEAN_DIR"' EXIT
+up=0
+for _ in $(seq 1 40); do curl -fsS "http://127.0.0.1:${PORT}/healthz" >/dev/null 2>&1 && { up=1; break; }; sleep 0.5; done
+[ "$up" = 1 ] || { echo "api が起動しませんでした" >&2; exit 1; }
 export MSCB_E2E_BASE="http://127.0.0.1:${PORT}" MSCB_E2E_ROOT="$ROOT"
 (cd web && npx --no-install playwright test "$@")

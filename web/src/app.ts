@@ -2,7 +2,7 @@
  * 技晶盤の画面（WebUI機能詳細設計書 MSCB-UI-001、設計案 2026-11-14 承認）。
  * 役割で使える視点・機能だけを出す（DF-01、UR-08）。灯をともすのは担当の人の「妥当と認める」だけ。
  */
-import { ApiError, del, get, post, put } from './api';
+import { ApiError, del, get, newKey, post, put } from './api';
 import type { BattleItem, Board, CertReq, Crystal, Me, WishResult } from './api';
 import { openBattle } from './battle';
 import { BoardView } from './board/view';
@@ -19,6 +19,8 @@ const VIEWS: Record<View, { label: string; short: string; roles: string[]; dock:
     dock: [['rite', '認定の儀'], ['changes', '案の確認']] },
   exec: { label: '経営・WG', short: '経営・WG', roles: ['exec'], home: 'map',
     dock: [['map', '技術の見取り図'], ['versions', '盤の版'], ['changes', '案の確認']] },
+  adm: { label: '管理', short: '管理', roles: ['admin'], home: 'admin',
+    dock: [['admin', '管理'], ['versions', '盤の版'], ['changes', '案の確認']] },
 };
 
 interface State {
@@ -128,7 +130,7 @@ async function enter(): Promise<void> {
   await loadBoard();
   await refreshCounts();
   drawDock();
-  await go(S.mode);
+  await go(S.mode, false);
   view.fit();
   addEventListener('resize', () => view.fit());
 }
@@ -195,8 +197,8 @@ function drawHud(): void {
       type: 'button', 'aria-pressed': String(S.view === v), onclick: () => setView(v) }, narrow ? VIEWS[v].short : VIEWS[v].label))),
     h('span', { class: 'sp' }),
     S.version ? h('span', { class: 'tag g' }, `版 ${S.version} を表示中`) : null,
-    h('button', { type: 'button', class: 'ib lamp', onclick: () => has('learner') && go('book') },
-      ...(has('learner') ? ['灯った結晶 ', h('b', {}, lit), ` / ${visible().length}`] : [`盤の結晶 ${visible().length}`])),
+    has('learner') ? h('button', { type: 'button', class: 'ib lamp', onclick: () => go('book') }, '灯った結晶 ', h('b', {}, lit), ` / ${visible().length}`)
+      : h('span', { class: 'ib lamp' }, `盤の結晶 ${visible().length}`),
     h('button', { type: 'button', class: 'ib', 'aria-pressed': String(S.me.settings.sound), onclick: () => saveSettings({ sound: !S.me.settings.sound }) },
       S.me.settings.sound ? '音 入' : '音 切'),
     has('admin') ? h('button', { type: 'button', class: 'ib', onclick: () => go('admin') }, '管理') : null,
@@ -205,7 +207,7 @@ function drawHud(): void {
 
 function drawDock(): void {
   const dock = $('#dock');
-  const items = VIEWS[S.view].dock.filter(([m]) => m !== 'changes' || has('expert') || has('exec'));
+  const items = VIEWS[S.view].dock.filter(([m]) => m !== 'changes' || has('expert') || has('exec') || has('admin'));
   clear(dock, ...items.map(([m, label]) => h('button', { type: 'button', 'aria-current': String(S.mode === m), onclick: () => go(m) },
     label, m === 'rite' && S.todo ? h('span', { class: 'badge', 'aria-label': `確認待ち ${S.todo} 件` }, S.todo) : null)));
 }
@@ -230,27 +232,48 @@ async function setView(v: View): Promise<void> {
   view.fit();
 }
 
-async function saveSettings(patch: Partial<Me['settings']>): Promise<void> {
+async function saveSettings(patch: Partial<Me['settings']>): Promise<boolean> {
   const next = { ...S.me.settings, ...patch };
   try {
     S.me.settings = await put<Me['settings']>('/me/settings', next);
     applySettings();
     drawHud();
+    return true;
   } catch (e) {
     fail(e);
+    return false;
   }
+}
+
+/** 送信中はボタンを押せなくする（連打の防止）。終わったら戻す */
+function busyClick(fn: () => Promise<unknown>): (e: Event) => Promise<void> {
+  return async (e: Event) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    if (btn.getAttribute('aria-busy') === 'true') return;
+    btn.setAttribute('aria-busy', 'true');
+    btn.disabled = true;
+    try {
+      await fn();
+    } finally {
+      btn.removeAttribute('aria-busy');
+      if (btn.isConnected) btn.disabled = false;
+    }
+  };
 }
 
 // ===== 書（パネル） =====
 function head(title: string, crumb?: string): HTMLElement {
   return h('div', { class: 'ph' },
-    h('h2', { id: 'panel-title' }, crumb ? h('span', { class: 'crumb' }, crumb) : null, title),
+    h('h2', { id: 'panel-title', tabindex: -1 }, crumb ? h('span', { class: 'crumb' }, crumb) : null, title),
     h('button', { type: 'button', class: 'x', 'aria-label': '書を閉じる', onclick: closePanel }, '✕'));
 }
+
+let opener: HTMLElement | null = null;
 
 function closePanel(): void {
   document.body.classList.remove('panel-open');
   view.fit();
+  if (opener?.isConnected) opener.focus();
 }
 
 function reportLink(kind: string, ref: string): HTMLElement {
@@ -283,7 +306,9 @@ function loading(pb: HTMLElement): void {
   clear(pb, h('div', { class: 'sk' }), h('div', { class: 'sk' }), h('div', { class: 'sk' }), h('p', { class: 'sr' }, '読み込み中'));
 }
 
-export async function go(mode: Mode): Promise<void> {
+export async function go(mode: Mode, focus = true): Promise<void> {
+  const from = document.activeElement as HTMLElement | null;
+  if (from && !from.closest('#panel')) opener = from;
   S.mode = mode;
   drawDock();
   const render: Record<Mode, () => Promise<void>> = {
@@ -296,6 +321,7 @@ export async function go(mode: Mode): Promise<void> {
     fail(e);
   }
   view.fit();
+  if (focus && S.mode === mode) document.getElementById('panel-title')?.focus({ preventScroll: true });
 }
 
 const lv4 = (n: number, pending = false, c?: string): HTMLElement =>
@@ -330,7 +356,7 @@ async function pBook(): Promise<void> {
       : h('p', { class: 'lead' }, '確認を待っている申請はありません。'),
     h('h3', {}, '次の戦い'),
     next ? h('div', { class: 'card' }, h('h4', {}, next.foe_name), h('div', { class: 'meta' }, `${next.crystal_name} — ${LIGHTS[next.light - 1]}の灯`),
-      h('button', { type: 'button', class: 'btn pri', onclick: () => fight(next.id) }, '挑む'))
+      h('button', { type: 'button', class: 'btn pri', onclick: (e: Event) => fight(next.id, e.currentTarget as HTMLElement) }, '挑む'))
       : h('p', { class: 'lead' }, 'いま挑める戦いはありません。'),
     h('h3', {}, '歩んできた分野'),
     ...act.map((x) => h('div', { class: 'bar' }, h('span', {}, x.f.name),
@@ -347,6 +373,7 @@ async function pCrystal(): Promise<void> {
   loading(pb);
   const c = await get<{ id: string; name: string; learn: string; field_name: string; state: string; light?: number;
     battles?: BattleItem[] }>(`/crystals/${encodeURIComponent(id)}`);
+  if (S.mode !== 'crystal' || S.selected !== id) return;
   const header = head(c.name, c.field_name);
   const body = panelBody(header);
   if (c.state === 'dormant') {
@@ -376,6 +403,7 @@ function practiceForm(crystalId: string, light: number): HTMLElement {
   const people = h('input', { class: 't', id: 'pf-people', type: 'number', min: 1, max: 1000 }) as HTMLInputElement;
   const did = h('textarea', { class: 't', id: 'pf-did', rows: 3, maxlength: 400 }) as HTMLTextAreaElement;
   const verifier = h('input', { class: 't', id: 'pf-ver', maxlength: 50 }) as HTMLInputElement;
+  const key = newKey();
   return h('div', { class: 'card hl' },
     h('h4', {}, teach ? '指導の実績を申請する' : '実務の実績を申請する'),
     h('p', { class: 'lead' }, teach ? '指導能力の灯は、指導の実績を専門者が確かめてともします。' : '実践経験の灯は、実務の実績を上司が確かめてともします。'),
@@ -383,16 +411,16 @@ function practiceForm(crystalId: string, light: number): HTMLElement {
     teach ? f('pf-people', '教えた相手の人数', people) : f('pf-site', '現場の名前', site),
     f('pf-did', teach ? '教えた内容' : '担当した内容', did),
     teach ? null : f('pf-ver', '確かめられる人', verifier),
-    h('div', { class: 'rowb' }, h('button', { type: 'button', class: 'btn pri', onclick: async () => {
+    h('div', { class: 'rowb' }, h('button', { type: 'button', class: 'btn pri', onclick: busyClick(async () => {
       const body = teach ? { crystal_id: crystalId, light, period: period.value, people: Number(people.value), did: did.value }
         : { crystal_id: crystalId, light, period: period.value, site: site.value, did: did.value, verifier: verifier.value };
       try {
-        await post('/cert-requests', body, true);
+        await post('/cert-requests', body, key);
         toast(teach ? '認定を申請しました。専門者の確認を待ちます。' : '認定を申請しました。上司の確認を待ちます。');
         await loadBoard();
         await go('book');
       } catch (e) { fail(e); }
-    } }, '申請する')));
+    }) }, '申請する')));
 }
 
 function battleCard(b: BattleItem): HTMLElement {
@@ -404,26 +432,29 @@ function battleCard(b: BattleItem): HTMLElement {
     h('div', { class: 'meta' }, h('span', { class: `tag ${cls}` }, label), `${LIGHTS[b.light - 1]}の灯`),
     h('h4', {}, b.foe_name), h('p', { class: 'lead' }, `${b.crystal_name} ／ ${b.intro}`),
     b.status === 'open' || b.status === 'won' || b.status === 'done'
-      ? h('div', { class: 'rowb' }, h('button', { type: 'button', class: b.status === 'done' ? 'btn' : 'btn pri', onclick: () => fight(b.id) },
+      ? h('div', { class: 'rowb' }, h('button', { type: 'button', class: b.status === 'done' ? 'btn' : 'btn pri', onclick: (e: Event) => fight(b.id, e.currentTarget as HTMLElement) },
           b.status === 'done' ? 'もう一度挑む' : '挑む'),
         b.status === 'won' && (b as BattleItem & { won_run_id?: string }).won_run_id
-          ? h('button', { type: 'button', class: 'btn', onclick: () => requestCert(b, (b as BattleItem & { won_run_id: string }).won_run_id) }, '認定を申請する') : null)
+          ? h('button', { type: 'button', class: 'btn', onclick: busyClick(() => requestCert(b, (b as BattleItem & { won_run_id: string }).won_run_id)) }, '認定を申請する') : null)
       : null);
 }
 
-export async function requestCert(b: { crystal_id: string; light: number }, runId: string): Promise<void> {
+export async function requestCert(b: { crystal_id: string; light: number }, runId: string): Promise<boolean> {
   try {
-    await post('/cert-requests', { crystal_id: b.crystal_id, light: b.light, run_ids: [runId] }, true);
+    // 同じ戦いの記録の申請は、同じ鍵で送る（押し直しても二重にならない）
+    await post('/cert-requests', { crystal_id: b.crystal_id, light: b.light, run_ids: [runId] }, `req-${runId}`);
     toast('認定を申請しました。専門者の確認を待ちます。');
     await loadBoard();
-    if (S.mode === 'battles' || S.mode === 'book') await go(S.mode);
+    if (S.mode === 'battles' || S.mode === 'book') await go(S.mode, false);
+    return true;
   } catch (e) {
     fail(e);
+    return false;
   }
 }
 
-async function fight(id: string): Promise<void> {
-  await openBattle(id, { useFocus: S.me.settings.use_focus, onClose: async () => { await loadBoard(); await go(S.mode); }, onRequest: requestCert, toast });
+async function fight(id: string, from?: HTMLElement): Promise<void> {
+  await openBattle(id, { useFocus: S.me.settings.use_focus, onClose: async () => { await loadBoard(); await go(S.mode, false); }, onRequest: requestCert, toast }, from);
 }
 
 async function pBattles(): Promise<void> {
@@ -524,6 +555,8 @@ function riteCard(r: CertReq): HTMLElement {
   const sheet = r.sheet;
   const ev = r.evidence as Record<string, unknown>;
   const detail = h('div');
+  const rid = encodeURIComponent(r.id);
+  const certKey = `cert-${r.id}`;
   return h('div', { class: `card${r.stale ? ' warn' : ' hl'}` },
     h('div', { class: 'meta' }, h('span', { class: 'tag g' }, kind[r.kind] ?? r.kind), r.status === 'waiting' ? '確認待ち' : '認定票を準備中',
       r.stale ? h('span', { class: 'tag c' }, '! 14日を超えて確認待ち') : null),
@@ -538,29 +571,29 @@ function riteCard(r: CertReq): HTMLElement {
     detail,
     r.status === 'waiting' ? h('div', {},
       h('div', { class: 'rowb' },
-        h('button', { type: 'button', class: 'btn pri', onclick: async () => {
+        h('button', { type: 'button', class: 'btn pri', onclick: busyClick(async () => {
           try {
-            await post(`/cert-requests/${r.id}/certify`, {}, true);
+            await post(`/cert-requests/${rid}/certify`, {}, certKey);
             sfx('chime');
             toast(`「${r.crystal_name}」に、${r.light_name}の灯がともった。`);
             await go('rite');
           } catch (e) { fail(e); }
-        } }, '妥当と認め、灯をともす'),
-        h('button', { type: 'button', class: 'btn', onclick: async () => {
+        }) }, '妥当と認め、灯をともす'),
+        h('button', { type: 'button', class: 'btn', onclick: busyClick(async () => {
           if (!reason.value.trim()) { toast('差し戻しの理由を書いてください。'); reason.focus(); return; }
           try {
-            await post(`/cert-requests/${r.id}/return`, { reason: reason.value });
+            await post(`/cert-requests/${rid}/return`, { reason: reason.value });
             toast('差し戻しました。若手技師は、もう一度挑めます。');
             await go('rite');
           } catch (e) { fail(e); }
-        } }, '差し戻す')),
+        }) }, '差し戻す')),
       h('label', { class: 'f', for: `rr-${r.id}` }, '差し戻しの理由（差し戻すときは必須・400文字まで）', reason)) : null);
 }
 
 async function runDetail(box: HTMLElement, ids: string[]): Promise<void> {
   loading(box);
   try {
-    const runs = await Promise.all(ids.map((id) => get<{ id: string; status: string; turns: { turn_no: number; action: string; tech_id: string | null; matched: boolean; dealt: number; taken: number }[] }>(`/battle-runs/${id}`)));
+    const runs = await Promise.all(ids.map((id) => get<{ id: string; status: string; turns: { turn_no: number; action: string; tech_id: string | null; matched: boolean; dealt: number; taken: number }[] }>(`/battle-runs/${encodeURIComponent(id)}`)));
     clear(box, ...runs.map((run) => h('table', { class: 'tb' },
       h('tr', {}, h('th', {}, '手'), h('th', {}, '行動'), h('th', {}, '合う'), h('th', {}, '手ごたえ'), h('th', {}, '受けた')),
       ...run.turns.map((t) => h('tr', {}, h('td', {}, t.turn_no + 1), h('td', {}, t.tech_id ?? t.action), h('td', {}, t.matched ? '◎' : '—'),
@@ -608,9 +641,9 @@ async function pVersions(): Promise<void> {
     h('div', { class: 'rowb' },
       h('button', { type: 'button', class: 'btn sm', onclick: async () => { S.version = v.no === latest ? null : v.no; await loadBoard(); await go('versions'); view.fit(); } },
         v.status === 'published' ? 'この版を盤で見る' : '案の版を盤で見る'),
-      has('admin') && v.status === 'published' && v.no !== latest ? h('button', { type: 'button', class: 'btn sm', onclick: async () => {
+      has('admin') && v.status === 'published' && v.no !== latest ? h('button', { type: 'button', class: 'btn sm', onclick: busyClick(async () => {
         try { await post(`/board/versions/${v.no}/rollback`); toast(`版 ${v.no} の中身で、新しい版を公開しました。`); S.version = null; await loadBoard(); await go('versions'); } catch (e) { fail(e); }
-      } }, `版 ${v.no} に戻す`) : null))));
+      }) }, `版 ${v.no} に戻す`) : null))));
 }
 
 // 案の確認（S-22）
@@ -619,9 +652,9 @@ async function pChanges(): Promise<void> {
   loading(pb);
   const cs = await get<{ no: number; status: string; note: string; items: { seq: number; kind: string; target: string; reason: string; created_kind: string }[] }[]>('/board/changes');
   const kind: Record<string, string> = { add: '加える', fade: '風化を始める', gone: '消す', edit: '説明を直す', area: '領域を現す' };
-  const act = (label: string, path: string, done: string, pri = false): HTMLElement => h('button', { type: 'button', class: pri ? 'btn pri sm' : 'btn sm', onclick: async () => {
+  const act = (label: string, path: string, done: string, pri = false): HTMLElement => h('button', { type: 'button', class: pri ? 'btn pri sm' : 'btn sm', onclick: busyClick(async () => {
     try { await post(path); toast(done); await loadBoard(); await go('changes'); } catch (e) { fail(e); }
-  } }, label);
+  }) }, label);
   clear(pb, ...(cs.length ? cs.map((c) => h('div', { class: 'card hl' },
     h('div', { class: 'meta' }, h('span', { class: 'tag g' }, c.status), `版 ${c.no}`), h('h4', {}, c.note),
     h('table', { class: 'tb' }, ...c.items.map((i) => h('tr', {}, h('td', {}, h('span', { class: 'tag' }, kind[i.kind] ?? i.kind)), h('td', {}, i.target),
@@ -648,6 +681,8 @@ async function pAdmin(): Promise<void> {
   const roleName: Record<string, string> = { learner: '本人', supervisor: '上司', expert: '専門者', exec: '経営・WG', admin: '管理者' };
   const featName: Record<string, string> = { all: 'AI全体', wish: '導きの線', advice: '助言と解説', cert_sheet: '認定票', battle_draft: '戦いの下書き', criteria_draft: '判定基準の下書き' };
   clear(pb,
+    h('div', { class: 'rowb' }, h('button', { type: 'button', class: 'btn sm', onclick: () => go('changes') }, '案の確認（公開する）'),
+      h('button', { type: 'button', class: 'btn sm', onclick: () => go('versions') }, '盤の版（前の版に戻す）')),
     h('h3', {}, 'AIの停止'),
     ...switches.map((s) => {
       const cb = h('input', { type: 'checkbox', id: `sw-${s.feature}`, checked: s.enabled }) as HTMLInputElement;
@@ -678,7 +713,7 @@ async function pAbout(): Promise<void> {
   const pb = panelBody(head('この盤について', '技晶盤'));
   const tog = (key: keyof Me['settings'], label: string): HTMLElement => {
     const cb = h('input', { type: 'checkbox', id: `st-${key}`, checked: S.me.settings[key] }) as HTMLInputElement;
-    cb.addEventListener('change', () => saveSettings({ [key]: cb.checked }));
+    cb.addEventListener('change', async () => { if (!(await saveSettings({ [key]: cb.checked }))) cb.checked = !cb.checked; });
     return h('label', { for: `st-${key}`, style: 'display:flex;gap:8px;align-items:center' }, cb, label);
   };
   pb.append(

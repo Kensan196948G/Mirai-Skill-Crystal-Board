@@ -83,6 +83,15 @@ def create(conn: Connection, learner_id: str, body: dict[str, Any]) -> dict[str,
             for r in runs
         ):
             raise invalid("この結晶と灯に勝った、自分の戦いの記録だけを添えられます。")
+        # 認定・差し戻し・取り下げの済んだ申請に使った記録は、もう一度は使えない（差し戻しのあとは挑み直す）
+        if scalar(
+            conn,
+            "SELECT 1 FROM cert_request WHERE learner_id = :l AND status IN ('certified','returned','withdrawn') "
+            "AND evidence->'run_ids' ?| CAST(:ids AS text[])",
+            l=learner_id,
+            ids=[str(r["id"]) for r in runs],
+        ):
+            raise invalid("この戦いの記録は、前の申請で使いました。もう一度挑んでから申請してください。")
         evidence = {"run_ids": sorted(str(r["id"]) for r in runs)}
     elif kind == "practice":
         evidence = {
