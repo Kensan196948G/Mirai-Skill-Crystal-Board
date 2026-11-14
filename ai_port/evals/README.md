@@ -5,7 +5,7 @@ AI機能詳細設計書 MSCB-AI-001 の 4章（入力の検査 ②・出力の�
 
 | ファイル | 対象 | 判定 | 合格ライン（設計書 11章） | 試験 |
 |---|---|---|---|---|
-| `input_check_v1.jsonl` | 入力の検査（`ai_port.checks.find_pii`） | 決定論（規則）。検出した種類の集合が `expected` と一致 | 検出漏れ 0、誤検出 0（このセットで） | `ai_port/tests/test_evals.py` |
+| `input_check_v1.jsonl` | 入力の検査（`ai_port.checks.find_pii`） | 決定論（規則）。検出した種類の集合が `expected` と一致 | 検出漏れ 0（11章）。誤検出は、`kind: known_over_detection` の行を除いて 0（このセットでの目標。11章の合格ラインではない） | `ai_port/tests/test_evals.py` |
 | `wish_output_check_v1.jsonl` | AI-01 の出力の検査（`mscb.wish.valid_output`） | 決定論（規則）。採否が `expected` と一致 | 全件一致 | `ai_port/tests/test_evals.py` |
 
 各行の項目: `id`、入力（`input` / `user_text` と `output`）、`expected`、`basis`（根拠の章）。
@@ -19,5 +19,6 @@ AI機能詳細設計書 MSCB-AI-001 の 4章（入力の検査 ②・出力の�
 ## 既知の限界
 
 - 氏名は辞書を使わず「漢字の語＋敬称・役職」で見つける。片仮名だけの名前、敬称のない名前は見つけられない（設計書 4章 ② の PoC の範囲）。
+- 「仕様」「多様」「同様」「様子」「皆さん」などは、名前ではない語として氏名の検査の前に除く（`ai_port/checks.py` の `NOT_NAMES`）。除いた語の隣の名前は見逃さない（IC-011、IC-012）。
 - 過検出: 「（漢字）の所長」「（漢字）の課長」のような語を、敬称つきの名前とみなす（IC-201、WO-015。`kind: known_over_detection`）。入力はマスクされ、出力は表示されず規則に切り替わる。見逃しより安全側を選んだ結果で、直すときは検出漏れが増えないことを評価セットで確かめる。
 - 数値の断定は「元の文にない数字」で判定する。漢数字（「三年」）は見ない。

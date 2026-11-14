@@ -85,3 +85,37 @@ def test_unavailable_provider_falls_back() -> None:
     r = _run(c)
     assert r.method == "rule" and r.notice == ai_port.NOTICE_RULE and r.reason == "unavailable"
     assert "所長" not in c.logged[0]["s"]  # 記録には入力の文そのものを残さない
+
+
+def test_validator_exception_falls_back_and_log_is_masked() -> None:
+    # 型の外れた出力で検査が例外を出しても 500 にせず規則に切り替え、記録の出力は伏せる（10章）
+    class Leaky:
+        name = "test"
+
+        def complete(self, feature: str, prompt: str, payload: dict[str, Any], timeout_s: int) -> dict[str, Any]:
+            return {"title": "山田さんへ", "steps": [{"reason": "連絡は boss@example.invalid"}]}
+
+    def boom(out: dict[str, Any]) -> bool:
+        raise TypeError("unhashable")
+
+    conn = FakeConn({})
+    orig = ai_port.provider
+    ai_port.provider = lambda: Leaky()  # type: ignore[assignment,return-value]
+    try:
+        res = ai_port.run(
+            conn,  # type: ignore[arg-type]
+            feature="wish",
+            requester=("person", "p1"),
+            user_text="所長になりたい",
+            payload={},
+            prompt="",
+            validate=boom,
+            fallback=lambda: {"title": "規則", "steps": []},
+            ai_enabled=True,
+            timeout_s=10,
+        )
+    finally:
+        ai_port.provider = orig  # type: ignore[assignment]
+    assert res.method == "rule" and res.reason == "output_check_failed"
+    logged = str(conn.logged[-1]["o"])
+    assert "山田" not in logged and "boss@" not in logged and "［email］" in logged

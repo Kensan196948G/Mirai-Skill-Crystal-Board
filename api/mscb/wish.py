@@ -34,12 +34,14 @@ REACHED = "この分野は、必要な灯がすでに灯っています。"
 NUM = re.compile(r"\d+(?:\.\d+)?")
 
 
-def valid_output(out: dict[str, Any], field_ids: set[str], user_text: str) -> bool:
+def valid_output(out: Any, field_ids: set[str], user_text: str) -> bool:
     """生成AIの出力の検査（AI機能詳細設計書 4章 ⑤・6.1）。規則だけで判定し、同じ入力には同じ結果を返す。
 
     型に合う／盤にある分野の番号／目標の灯は 1〜4 の整数（true は数にしない）／理由は 80 文字まで／
     題と理由に氏名・連絡先がない／題と理由の数値は、元の文にあるものだけ（数値の断定をしない）。
     """
+    if not isinstance(out, dict):
+        return False
     steps = out.get("steps")
     title = out.get("title")
     if not isinstance(title, str) or not isinstance(steps, list) or len(steps) > 6:
@@ -47,7 +49,7 @@ def valid_output(out: dict[str, Any], field_ids: set[str], user_text: str) -> bo
     given = set(NUM.findall(unicodedata.normalize("NFKC", user_text)))
     texts = [title]
     for x in steps:
-        if not isinstance(x, dict) or x.get("field_id") not in field_ids:
+        if not isinstance(x, dict) or not isinstance(x.get("field_id"), str) or x["field_id"] not in field_ids:
             return False
         lv, reason = x.get("target_light"), x.get("reason", "")
         if type(lv) is not int or not 1 <= lv <= 4 or not isinstance(reason, str) or len(reason) > 80:

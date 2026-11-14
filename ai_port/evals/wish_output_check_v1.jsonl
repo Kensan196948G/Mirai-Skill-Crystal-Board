@@ -13,3 +13,6 @@
 {"id": "WO-013", "user_text": "所長になりたい", "output": {"title": "所長へ", "steps": "kotei"}, "expected": false, "basis": "型: steps は配列"}
 {"id": "WO-014", "user_text": "所長になりたい", "output": {"title": "連絡は boss@example.invalid", "steps": []}, "expected": false, "basis": "4章⑤ 題にも連絡先を出さない"}
 {"id": "WO-015", "user_text": "5年後に所長になりたい", "output": {"title": "5年後の所長へ", "steps": []}, "expected": false, "basis": "既知の過検出（安全側）: 「年後の所長」を敬称つきの名前とみなし、出力を出さず規則に切り替える。input_check の IC-201 と同じ限界", "kind": "known_over_detection"}
+{"id": "WO-016", "user_text": "所長になりたい", "output": [], "expected": false, "basis": "4章⑤ 型: 出力が JSON のオブジェクトでない（例外にしない）"}
+{"id": "WO-017", "user_text": "所長になりたい", "output": {"title": "所長へ", "steps": [{"field_id": ["kotei"], "target_light": 2, "reason": ""}]}, "expected": false, "basis": "4章⑤ 型: 分野の番号が文字でない（例外にしない）"}
+{"id": "WO-018", "user_text": "仕様書を読みたい", "output": {"title": "仕様を読み解く技師へ", "steps": [{"field_id": "kozo", "target_light": 2, "reason": "多様な構造の仕様を読む"}]}, "expected": true, "basis": "誤検出なし: 仕様・多様は名前ではない"}
