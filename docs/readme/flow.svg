@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="灯がともるまで: 戦う、申請する、専門者が認める、灯がともる。勝っても、AIが推奨しても、灯は自動ではともらない">
+  <title>灯がともるまで</title>
+  <defs>
+    <filter id="g" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="bg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#17123c"/><stop offset="1" stop-color="#070618"/></radialGradient>
+  </defs>
+  <style>
+    .st { animation: st 8s ease-in-out infinite; }
+    @keyframes st { 0%,8% { stroke: #3a3470; filter: none } 14%,30% { stroke: #f5e2a8 } 40%,100% { stroke: #3a3470 } }
+    .s1 { animation-delay: 0s } .s2 { animation-delay: 2s } .s3 { animation-delay: 4s } .s4 { animation-delay: 6s }
+    .ic { animation: ic 8s ease-in-out infinite; }
+    @keyframes ic { 0%,8% { opacity: .55 } 14%,30% { opacity: 1 } 40%,100% { opacity: .55 } }
+    .fin { animation: fin 8s ease-in-out infinite; }
+    @keyframes fin { 0%,74% { fill-opacity: .12 } 80%,96% { fill-opacity: 1 } 100% { fill-opacity: .12 } }
+    .burst { animation: burst 8s ease-out infinite; transform-origin: 1050px 120px; }
+    @keyframes burst { 0%,74% { opacity: 0; transform: scale(.4) } 80% { opacity: 1; transform: scale(1) } 92%,100% { opacity: 0; transform: scale(1.8) } }
+    .lab { font-family: 'Hiragino Mincho ProN','Yu Mincho','BIZ UDPMincho',serif; font-size: 22px; letter-spacing: 4px; fill: #f5e2a8; text-anchor: middle; }
+    .sub { font-family: 'BIZ UDPGothic','Hiragino Sans','Meiryo',sans-serif; font-size: 14px; fill: #aba6cc; text-anchor: middle; }
+    .note { font-family: 'BIZ UDPGothic','Hiragino Sans','Meiryo',sans-serif; font-size: 15px; fill: #f2eddf; text-anchor: middle; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important } .fin { fill-opacity: 1 } }
+  </style>
+  <rect width="1200" height="300" rx="18" fill="url(#bg)"/>
+  <path id="road" d="M150 120 L450 120 L750 120 L1050 120" fill="none" stroke="#211a52" stroke-width="3" stroke-dasharray="6 8"/>
+  <circle r="7" fill="#f5e2a8" filter="url(#g)">
+    <animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.05;0.78;1" calcMode="linear"><mpath href="#road"/></animateMotion>
+  </circle>
+
+  <!-- 1 戦う -->
+  <circle class="st s1" cx="150" cy="120" r="54" fill="#0e0b2a" stroke="#3a3470" stroke-width="2.5"/>
+  <g class="ic s1" stroke="#f5e2a8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M130 140 L168 102 M160 100 L172 98 L170 110 M136 126 L144 134 M126 146 L134 138"/>
+  </g>
+  <text class="lab" x="150" y="210">戦う</text><text class="sub" x="150" y="234">構えに合った技を選ぶ</text>
+
+  <!-- 2 申請する -->
+  <circle class="st s2" cx="450" cy="120" r="54" fill="#0e0b2a" stroke="#3a3470" stroke-width="2.5"/>
+  <g class="ic s2" stroke="#f5e2a8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M428 96 h34 a6 6 0 0 1 6 6 v38 a6 6 0 0 1 -6 6 h-34 z M436 110 h24 M436 122 h24 M436 134 h14"/>
+  </g>
+  <text class="lab" x="450" y="210">申請する</text><text class="sub" x="450" y="234">勝った記録を添える</text>
+
+  <!-- 3 認める -->
+  <circle class="st s3" cx="750" cy="120" r="54" fill="#0e0b2a" stroke="#3a3470" stroke-width="2.5"/>
+  <g class="ic s3" stroke="#f5e2a8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="750" cy="116" r="22"/><path d="M738 116 l8 9 l16 -18 M738 140 l-6 16 l18 -6 l18 6 l-6 -16"/>
+  </g>
+  <text class="lab" x="750" y="210">専門者が認める</text><text class="sub" x="750" y="234">担当の人だけ・二要素認証</text>
+
+  <!-- 4 灯がともる -->
+  <circle class="burst" cx="1050" cy="120" r="70" fill="none" stroke="#f5e2a8" stroke-width="2"/>
+  <circle class="st s4" cx="1050" cy="120" r="54" fill="#0e0b2a" stroke="#3a3470" stroke-width="2.5"/>
+  <polygon class="fin" points="1050,92 1069,103 1069,137 1050,148 1031,137 1031,103" fill="#f3b450" stroke="#f5e2a8" stroke-width="2.5" filter="url(#g)"/>
+  <text class="lab" x="1050" y="210">灯がともる</text><text class="sub" x="1050" y="234">結晶が光り、音が鳴る</text>
+
+  <text class="note" x="600" y="280">勝っても、AIが推奨しても、灯は自動ではともりません。</text>
+</svg>
