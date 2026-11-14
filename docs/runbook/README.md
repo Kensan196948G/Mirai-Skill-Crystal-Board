@@ -15,6 +15,7 @@ journalctl --user -u mscb-api.service -n 100
 deploy/native/deploy.sh <commit-sha>   # commit を固定して反映する。alembic upgrade head を含む
 deploy/native/deploy.sh --rollback     # アプリだけ直前の commit に戻す
 ```
+- はじめて反映した preview の DB は空。盤とエージェントは人が登録する（`mscb_ops.py bootstrap-admin` → `load-rules` → `load-board` → `add-agent --client-id …`）。エージェントが未登録のあいだ、worker は失敗せずに見送る（`{"skipped": "agent_account_missing"}`）。
 - 0001 の migration は追加だけ。preview・本番では downgrade しない（downgrade はスキーマを消す。開発・試験専用）。
 - 将来の migration は、追加と後方互換だけにする。破壊的な変更は Approval の対象。
 

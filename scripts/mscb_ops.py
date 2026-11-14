@@ -4,6 +4,7 @@ uv run python scripts/mscb_ops.py bootstrap-admin --email a@example.com --name "
 uv run python scripts/mscb_ops.py load-rules
 uv run python scripts/mscb_ops.py load-board --approver a@example.com
 uv run python scripts/mscb_ops.py load-battles            # 下書きとして登録。確認は専門者が画面/API で行う
+uv run python scripts/mscb_ops.py add-agent --client-id <Access の Client ID>   # worker の業務エージェントを登録
 uv run python scripts/mscb_ops.py seed-demo               # dev/test/preview だけ。架空の試験用データ
 uv run python scripts/mscb_ops.py verify-audit            # 操作ログの hash のつながりを確かめる
 """
@@ -229,6 +230,9 @@ def main() -> None:
     lb = sub.add_parser("load-board")
     lb.add_argument("--approver", required=True)
     sub.add_parser("load-battles")
+    ag = sub.add_parser("add-agent")
+    ag.add_argument("--name", default="mscb-worker")
+    ag.add_argument("--client-id", required=True)
     sub.add_parser("seed-demo")
     sub.add_parser("verify-audit")
     a = ap.parse_args()
@@ -247,6 +251,20 @@ def main() -> None:
                 if not scalar(conn, "SELECT 1 FROM battle_def WHERE id = :i", i=bd["id"]):
                     loader.insert_battle_def(conn, bd, status="draft", created_kind="system")
             print("battles loaded as draft")
+        elif a.cmd == "add-agent":
+            demo = data("demo/demo.json")
+            assert isinstance(demo, dict)
+            # 実行してよい操作は、業務エージェントの範囲（人に残す操作は、足しても policy.HUMAN_ONLY が止める）
+            execute(
+                conn,
+                "INSERT INTO agent_account (name, access_client_id, operations) VALUES (:n, :c, :o) "
+                "ON CONFLICT (name) DO UPDATE SET access_client_id = EXCLUDED.access_client_id, operations = EXCLUDED.operations",
+                n=a.name,
+                c=a.client_id,
+                o=demo["agent"]["operations"],
+            )
+            audit.write(conn, "system", "mscb_ops", "agent.register", {"name": a.name})
+            print(f"agent ready: {a.name}")
         elif a.cmd == "seed-demo":
             seed_demo(conn)
         elif a.cmd == "verify-audit":

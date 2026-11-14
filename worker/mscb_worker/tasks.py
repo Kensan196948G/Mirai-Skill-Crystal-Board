@@ -19,11 +19,15 @@ log = logging.getLogger("mscb.worker")
 AGENT_NAME = "mscb-worker"
 
 
+class NotConfigured(RuntimeError):
+    pass
+
+
 def agent_id() -> str:
     with tx("agent") as conn:
         aid = scalar(conn, "SELECT id FROM agent_account WHERE name = :n AND enabled", n=AGENT_NAME)
     if aid is None:
-        raise RuntimeError(f"エージェントのアカウント {AGENT_NAME} が無効か、ありません")
+        raise NotConfigured(f"エージェントのアカウント {AGENT_NAME} が無効か、ありません")
     return str(aid)
 
 
@@ -81,7 +85,13 @@ def audit_chain_ok() -> bool:
 
 
 def run_once() -> dict[str, Any]:
-    aid = agent_id()
+    try:
+        aid = agent_id()
+    except NotConfigured:
+        # 登録前の環境（空の preview など）では、毎分の失敗を繰り返さずに見送る。登録は scripts/mscb_ops.py add-agent
+        log.warning("agent account %s is not configured; skipped", AGENT_NAME)
+        return {"skipped": "agent_account_missing", "audit_chain_ok": audit_chain_ok()}
+
     out = {
         "sheets": make_sheets(aid),
         "sheet_timeouts": timeout_unsheeted(aid),
