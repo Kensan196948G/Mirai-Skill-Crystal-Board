@@ -44,6 +44,8 @@ main への push の CI:
 | `02360b5`（#14） | 43612775322 | success |
 | `2320af4`（#15） | 43613496936 | success |
 | `baff168`（#16） | 43615954600 | success |
+| `2a83410`（#17、CI 定義。ユーザーの Y で手動マージ） | — | PR の CI 43617116765 success |
+| `004c3ba`（#19） | 43651834464 | success |
 
 PR ごとの CI と独立レビュー（pr-verifier）の判定は、各 PR の本文と `~/.claude/automerge/state/reviews/`（ローカル）にある。マージは `claude-automerge`（20項目のゲート、`--match-head-commit`）で行った。
 
@@ -96,3 +98,19 @@ PR ごとの CI と独立レビュー（pr-verifier）の判定は、各 PR の�
 - 本番の状態: **Healthy（確認した範囲）**。ただし、ログインしたあとの主な流れ（戦い→申請→認定→点灯）は、試用環境では Agent が確かめていない（Access のワンタイム PIN は持ち主のメールに届き、Agent は人のアカウントを借りない）。同じ commit の流れは Preview の e2e と CI で確かめた。持ち主の画面での確認は人の受入 HA-02。
 - 観測した時間は配備後の約3分で、継続的な健全性を保証するものではない。
 - 戻し方: `deploy/native/deploy.sh --rollback`（`551dfb6` へ。DB の 0002 の列は残してよい）。
+
+## 8. バックアップの定期実行の配備（2026-11-15）
+
+対象: main `004c3ba6ee83a278b2c37e2387e97af50aced831`（#17〜#19 を含む）。置き場所・世代数・確認用 DB の削除・PR #17 のマージは、ユーザーが選択式の質問で承認（2026-11-15）。
+
+| ID | 確認 | 結果 | 時点（JST） |
+|---|---|---|---|
+| EV-PRE-BACKUP-2 | 配備の直前に `scripts/backup_db.sh` | `mscb_preview_daily_20261115T081118.dump`、34 表のデータ | 08:11 |
+| EV-DEPLOY-2 | `deploy/native/deploy.sh 004c3ba…` | 終了コード 0。`current` は `004c3ba`、`previous` は `baff168` | 08:11 |
+| EV-TIMER | `systemctl --user list-timers mscb-backup.timer`、`is-enabled` | enabled。次回 2026-11-16 03:04（03:00 から最大5分ずらす） | 08:11 |
+| EV-UNIT | `systemctl --user start mscb-backup.service`（ユニットとして1回） | Result=success、終了コード 0、`mscb_preview_daily_20261115T081140.dump`（34 表）。daily は4世代（上限7） | 08:11 |
+| EV-VERIFY-2 | `deploy/cloudflare/verify.sh` | 終了コード 0、9項目 OK。`HEAD /`・`HEAD /healthz` は 200 | 08:11 |
+| EV-RUNTIME-2 | 配備後の api と worker のログ | api 6要求、5xx 0、エラー 0。worker `audit_chain_ok: true` | 08:12 |
+
+- 定刻（03:00）の実行は、まだ観測していない（次回 2026-11-16 03:04）。失敗は `systemctl --user --failed` と `journalctl --user -u mscb-backup.service` で分かる。通知の仕組みはない。
+- 復元を確かめた DB 2つは削除済み（EV-CLEANUP）。
