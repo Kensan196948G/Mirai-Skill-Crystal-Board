@@ -36,6 +36,14 @@ function runWorker(): void {
 
 test.describe.configure({ mode: 'serial' });
 
+test('画面と死活の入口は HEAD にも答える（監視の問い合わせ）', async ({ request }) => {
+  // 本番ログで HEAD / が 405 だった（2026-11-14）。GET と同じ道で、本文なしの 200 を返す
+  for (const path of ['/', '/healthz']) {
+    const r = await request.head(path);
+    expect(r.status(), path).toBe(200);
+  }
+});
+
 test('登録のない人には、盤を出さない', async ({ browser }) => {
   const { ctx, page } = await as(browser, 'nobody');
   await page.goto('/');

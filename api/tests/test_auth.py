@@ -14,6 +14,12 @@ def test_healthz(tc: Any) -> None:
     assert r.status_code == 200 and r.json()["status"] == "ok"
 
 
+def test_healthz_accepts_head(tc: Any) -> None:
+    # 死活監視の HEAD に 405 を返していた（2026-11-14 本番ログ）。本文なしで 200 を返す
+    r = tc.head("/healthz")
+    assert r.status_code == 200 and r.content == b""
+
+
 @pytest.mark.parametrize(
     "token",
     [
