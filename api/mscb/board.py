@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -16,6 +17,10 @@ from sqlalchemy import Connection
 from . import audit
 from .db import execute, row, rows, scalar
 from .errors import AppError, conflict, invalid, not_found
+from .inputs import as_dict, as_int
+
+# 結晶の番号の形（DB の CHECK と同じ）
+CRYSTAL_ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
 def lock_versions(conn: Connection) -> None:
@@ -223,27 +228,41 @@ def add_item(conn: Connection, no: int, actor_kind: str, actor_id: str, item: di
         raise not_found()
     if v["status"] != "draft":
         raise conflict(message="下書きの案にだけ、項目を足せます。")
+    item = as_dict(item, "項目の形を確かめてください。")
     kind, target = item.get("kind"), str(item.get("target") or "")
     reason = str(item.get("reason") or "").strip()
-    p = item.get("payload") or {}
+    p = as_dict(item.get("payload") or {}, "項目の中身（payload）の形を確かめてください。")
     if kind not in ("add", "fade", "gone", "edit", "area") or not target or not reason or len(reason) > 400:
         raise invalid("項目の種類、対象、理由（400文字まで）を確かめてください。")
     base = apply_items(_stored(conn, latest_published(conn)), change_items(conn, no))
     if kind == "add":
-        f = row(conn, "SELECT id FROM field WHERE id = :f", f=p.get("field_id"))
+        f = row(conn, "SELECT id FROM field WHERE id = :f", f=p.get("field_id")) if isinstance(p.get("field_id"), str) else None
         name = str(p.get("name") or "").strip()
-        if f is None or not name or not isinstance(p.get("sort"), int):
+        if f is None or not name:
             raise invalid("加える結晶の分野、名前、並び順を確かめてください。")
+        # 公開のときに初めて DB の制約で失敗すると、承認済みの版が動かせなくなる。足す時点で同じ条件を確かめる
+        if len(target) > 40 or not CRYSTAL_ID.fullmatch(target):
+            raise invalid("結晶の番号は、40文字までの英小文字・数字・ハイフンにしてください。")
+        sort = as_int(p.get("sort"), 0, 100_000, "並び順は 0〜100000 の整数にしてください。")
+        deep = bool(p.get("deep"))
         if scalar(conn, "SELECT 1 FROM crystal WHERE id = :c", c=target) or target in base.new_crystals:
             raise invalid("その番号の結晶は、すでにあります。")
+        taken = scalar(
+            conn, "SELECT 1 FROM crystal WHERE field_id = :f AND deep = :d AND sort = :s", f=p["field_id"], d=deep, s=sort
+        ) or any(
+            (q.get("field_id"), bool(q.get("deep")), q.get("sort")) == (p["field_id"], deep, sort)
+            for q in base.new_crystals.values()
+        )
+        if taken:
+            raise invalid("同じ分野で、その並び順はすでに使われています。")
         if scalar(conn, "SELECT 1 FROM crystal WHERE field_id = :f AND name = :n", f=p["field_id"], n=name):
             raise invalid("同じ分野に、同じ名前の結晶があります。")
         p = {
             "field_id": p["field_id"],
             "name": name,
             "learn": str(p.get("learn") or ""),
-            "sort": p["sort"],
-            "deep": bool(p.get("deep")),
+            "sort": sort,
+            "deep": deep,
             "origin": p.get("origin") if p.get("origin") in ("era", "tacit") else "era",
         }
     elif kind == "fade":
@@ -258,6 +277,8 @@ def add_item(conn: Connection, no: int, actor_kind: str, actor_id: str, item: di
     elif kind == "edit":
         if target not in base.items:
             raise invalid("盤にある結晶だけを直せます。")
+        if any(k in p and not isinstance(p[k], str) for k in ("name", "learn")):
+            raise invalid("直す名前と説明は、文字で入れてください。")
         p = {k: str(p[k]) for k in ("name", "learn") if k in p} | ({"bear": True} if p.get("bear") else {})
     seq = int(scalar(conn, "SELECT coalesce(max(seq), 0) + 1 FROM board_change_item WHERE version_no = :n", n=no))
     execute(
@@ -318,6 +339,16 @@ def publish(conn: Connection, no: int, actor_id: str) -> None:
     if no <= latest_published(conn):
         raise conflict(message="より新しい版が公開されています。案をつくり直してください。")
     snap = apply_items(_stored(conn, latest_published(conn)), change_items(conn, no))
+    # 別の案が先に公開され、足す結晶の番号や並び順が重なったとき。DB の制約に当てず、つくり直しを求める（F-3）
+    for cid, p in snap.new_crystals.items():
+        if scalar(conn, "SELECT 1 FROM crystal WHERE id = :c", c=cid) or scalar(
+            conn,
+            "SELECT 1 FROM crystal WHERE field_id = :f AND deep = :d AND sort = :s",
+            f=p["field_id"],
+            d=bool(p.get("deep")),
+            s=p["sort"],
+        ):
+            raise conflict(message=f"この案で足す結晶（{cid}）が、先に公開された盤と重なっています。案をつくり直してください。")
     for cid, p in snap.new_crystals.items():
         execute(
             conn,
