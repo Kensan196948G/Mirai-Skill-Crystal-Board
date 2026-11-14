@@ -22,6 +22,7 @@ from .auth.context import Ctx, agent_ctx, consented, person_ctx
 from .config import get_settings
 from .db import execute, person_engine, row, rows, scalar, tx
 from .errors import AppError, forbidden, invalid, not_found
+from .inputs import as_dict, as_int, as_list, as_str_list
 from .policy import scopes_for
 
 log = logging.getLogger("mscb")
@@ -129,10 +130,7 @@ def get_consent_text(ctx: Ctx = Depends(person_ctx)) -> dict[str, Any]:
 @api.post("/me/consent")
 def post_consent(body: dict[str, Any] = Body(...), ctx: Ctx = Depends(person_ctx)) -> dict[str, Any]:
     ctx.require("consent.agree")
-    try:
-        version = int(body.get("version"))  # type: ignore[arg-type]
-    except (TypeError, ValueError) as e:
-        raise invalid() from e
+    version = as_int(body.get("version"), 1, 1_000_000)
     with tx() as conn:
         people.agree(conn, ctx.person_id or "", version)
     return {"ok": True}
@@ -446,7 +444,7 @@ def post_change(body: dict[str, Any] = Body(...), ctx: Ctx = Depends(consented))
     ctx.require("board_change.draft")
     with tx() as conn:
         no = board.create_draft(conn, "person", ctx.actor_id, str(body.get("note") or ""))
-        for it in body.get("items") or []:
+        for it in as_list(body.get("items") or []):
             board.add_item(conn, no, "person", ctx.actor_id, it)
         return {"version": no}
 
@@ -513,7 +511,11 @@ def put_roles(body: dict[str, Any] = Body(...), ctx: Ctx = Depends(consented)) -
     with tx() as conn:
         return {
             "roles": people.set_roles(
-                conn, ctx.actor_id, str(body.get("person_id") or ""), list(body.get("add") or []), list(body.get("remove") or [])
+                conn,
+                ctx.actor_id,
+                str(body.get("person_id") or ""),
+                as_str_list(body.get("add") or []),
+                as_str_list(body.get("remove") or []),
             )
         }
 
@@ -593,7 +595,10 @@ def agent_cert_list(ctx: Ctx = Depends(agent_ctx)) -> list[dict[str, Any]]:
 def agent_sheet(rid: str, body: dict[str, Any] | None = Body(None), ctx: Ctx = Depends(agent_ctx)) -> dict[str, Any]:
     ctx.require("cert.sheet.write", {"request": rid})
     with tx("agent") as conn:
-        return cert.write_sheet(conn, ctx.actor_id, rid, (body or {}).get("sheet"))
+        sheet = (body or {}).get("sheet")
+        return cert.write_sheet(
+            conn, ctx.actor_id, rid, None if sheet is None else as_dict(sheet, "認定票の型を確かめてください。")
+        )
 
 
 @agent.post("/battle-defs")
@@ -612,7 +617,7 @@ def agent_board_change(body: dict[str, Any] = Body(...), ctx: Ctx = Depends(agen
     ctx.require("board_change.draft")
     with tx("agent") as conn:
         no = board.create_draft(conn, "agent", ctx.actor_id, str(body.get("note") or ""))
-        for it in body.get("items") or []:
+        for it in as_list(body.get("items") or []):
             board.add_item(conn, no, "agent", ctx.actor_id, it)
     return {"version": no, "status": "draft"}
 
