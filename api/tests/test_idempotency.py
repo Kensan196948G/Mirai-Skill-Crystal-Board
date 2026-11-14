@@ -31,11 +31,24 @@ def test_same_key_with_different_body_is_rejected(as_: Any, consented_all: None)
 
 
 def test_certify_key_is_bound_to_the_request(as_: Any, consented_all: None) -> None:
-    # 認定の鍵は申請ごとの操作名で分かれている（同じ鍵を別の申請に使うと 422）。本文の比較は空の本文どうし
-    rid = q("ops", "SELECT id FROM cert_request WHERE crystal_id = 'kui-2' AND light = 2")[0]["id"]
+    # 認定の鍵は申請ごとの操作名（cert.certify:<申請>）に結びつく。同じ鍵を別の申請に使うと 422。本文は空どうしで比べる
     from mscb_worker.tasks import run_once
 
-    run_once()
-    key = {"Idempotency-Key": "certify-kui2-001"}
-    assert as_("m1").post(f"/api/v1/cert-requests/{rid}/certify", headers=key).status_code == 200
-    assert as_("m1").post(f"/api/v1/cert-requests/{rid}/certify", headers=key).json()["status"] == "certified"
+    learner = q("ops", "SELECT id FROM person WHERE email = 'learner@mscb.example.invalid'")[0]["id"]
+    rids = [
+        q(
+            "ops",
+            "INSERT INTO cert_request (learner_id, crystal_id, light, kind, evidence, created_by) "
+            "VALUES (:l, :c, 1, 'battle', CAST(:e AS jsonb), :l) RETURNING id",
+            l=learner,
+            c=c,
+            e='{"run_ids": []}',
+        )[0]["id"]
+        for c in ("kozo-8", "kozo-9")
+    ]
+    run_once()  # 認定票をつくり、確認待ちに進める
+    key = {"Idempotency-Key": "certify-kui2-002"}
+    first = as_("m1").post(f"/api/v1/cert-requests/{rids[0]}/certify", headers=key)
+    assert first.status_code == 200, first.text
+    assert as_("m1").post(f"/api/v1/cert-requests/{rids[0]}/certify", headers=key).json()["status"] == "certified"
+    assert as_("m1").post(f"/api/v1/cert-requests/{rids[1]}/certify", headers=key).status_code == 422

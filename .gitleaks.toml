@@ -5,4 +5,10 @@ useDefault = true
 [allowlist]
 description = "確認済みの誤検知"
 # 企画構想案 V2.1 の HTML が、ブラウザの localStorage のキー名として持つ文字列（秘密ではない。2026-11-14 確認）
-regexes = ['''^mirai-skill-plan-quests-v2$''']
+regexes = [
+  '''^mirai-skill-plan-quests-v2$''',
+  # api/tests/test_idempotency.py の試験用の Idempotency-Key（画面が作る一度きりの鍵の代わり。秘密ではない。2026-11-15 確認）
+  '''^practice-kui2-0001$''',
+  '''^certify-kui2-001$''',
+  '''^certify-kui2-002$''',
+]

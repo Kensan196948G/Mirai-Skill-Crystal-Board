@@ -46,3 +46,8 @@ pg_restore -h 127.0.0.1 -U mscb_ops -d mscb_restore_check ~/backups/mscb/<file>.
 ## 鍵の入れ替え
 - DB の合言葉: `scripts/db_bootstrap.sh` は既存の値を使い回す。入れ替えるときは `~/.config/mscb/roles.env` の該当行を消してから再実行し、api と worker を再起動する。
 - Access のサービストークン: Cloudflare で新しいトークンを作り、エージェントのアカウント表（`agent_account.access_client_id`）を更新してから、古いものを消す。
+
+## migration を当てたあとの戻し方（2026-11-15）
+- アプリを戻すときは `deploy/native/deploy.sh --rollback` を使う（alembic を実行しない）。
+- migration（例: 0002）を当てた DB に、それより古い commit を `deploy.sh <古いSHA>` で配備すると、古いコードが新しい revision を知らず `alembic upgrade head` で止まる。古い commit を配るときは `--rollback` を使うか、DB を戻す必要があるかを人が判断する（DB の downgrade は本番ではしない）。
+- 追加だけの migration（0002: `idempotency.request_hash`）は、古いアプリのままでも動く。
