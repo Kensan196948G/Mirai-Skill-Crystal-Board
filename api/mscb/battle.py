@@ -259,7 +259,13 @@ def act(conn: Connection, learner_id: str, run_id: str, action: dict[str, Any]) 
             raise invalid("気力が足りません。守りを固めて、気力をためてください。")
         raw_stop = action.get("stop_pos")
         if not run["no_focus"]:
-            if raw_stop is None or not isinstance(raw_stop, int | float) or not 0 <= float(raw_stop) <= 1:
+            # 真偽値は数として扱わない（true が 1.0 として通り、手番が進んでいた。2026-11-15 境界の試験で発見）
+            if (
+                raw_stop is None
+                or isinstance(raw_stop, bool)
+                or not isinstance(raw_stop, int | float)
+                or not 0 <= float(raw_stop) <= 1
+            ):
                 raise invalid("集中の輪を止めた位置（0〜1）を送ってください。")
             stop = round(float(raw_stop), 3)
         focus = 1.0 if run["no_focus"] else focus_of(stop, r)

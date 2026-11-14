@@ -156,13 +156,15 @@ PYTHONPATH=api:worker:. uv run python -m mscb_worker run-once
 
 | 種類 | コマンド | 内容 |
 |---|---|---|
-| api・DB | `uv run pytest -q` | 94件。トークン（TC-02）、未登録（TC-03）、エージェントの禁止操作（TC-04）、DB の権限と引き金（TC-05〜08）、手ごたえの式（TC-09）、戦い→申請→認定→点灯（TC-10・11）、版を進めて戻す（TC-13）、見取り図（TC-14）、AIの停止（TC-15）、師匠の取り下げ（TC-16） |
+| api・DB・データ・AI の評価 | `uv run pytest -q` | 177件。トークン（TC-02）、未登録（TC-03）、エージェントの禁止操作（TC-04）、DB の権限と引き金（TC-05〜08）、手ごたえの式（TC-09）、戦い→申請→認定→点灯（TC-10・11）、版を進めて戻す（TC-13）、見取り図（TC-14）、AIの停止（TC-15）、師匠の取り下げ（TC-16）、入力の検査（形の正しくない本文は 422、拒否は必ず記録）、Idempotency-Key、種データの品質（`tests/data_quality`）、AI の評価セット（`ai_port/evals`、規則で判定） |
 | 画面の部品 | `cd web && npm test` | 85件。TC-12（66個の結晶の座標がサンプルと小数第1位まで一致）、称号、役割ごとの視点、api の呼び出し |
-| 画面の通し | `scripts/e2e_web.sh` | Playwright 6件。試験用 DB を作り直して確かめる項目は次のとおり。3つの役割での 戦い→申請→認定→点灯、役割にない機能を出さないこと、キーボードだけでの戦い、登録なし、AIの停止、幅390 |
+| 画面の通し | `scripts/e2e_web.sh` | Playwright 8件。試験用 DB を作り直して確かめる項目は次のとおり。3つの役割での 戦い→申請→認定→点灯、役割にない機能を出さないこと、キーボードだけでの戦い、登録なし、AIの停止、幅390、HEAD の問い合わせ、別のタブで変えた集中の輪の設定 |
 | 書き方 | `uv run ruff check …`、`uv run ruff format --check …`、`uv run mypy …`、`npm run typecheck` | |
 | 依存と秘密 | CI の `deps-audit`（pip-audit）、`npm audit`、`secret-scan`（gitleaks） | |
 
 CI（`.github/workflows/ci.yml`）では、runner に同梱された PostgreSQL を使い、試験用の役と DB をその場で作ります。
+
+品質保証の考え方・要求と試験の対応・許容誤差・リリースの条件・証拠は [`docs/quality/`](docs/quality/TEST_STRATEGY.md) にあります。試験用 DB（`mscb_test`）は1つを共有するため、DB を使う試験（pytest・e2e）は同時に流さないでください。
 </details>
 
 <details>
