@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 from collections.abc import Awaitable, Callable
@@ -84,30 +85,41 @@ def healthz() -> dict[str, Any]:
 api = APIRouter(prefix="/api/v1")
 
 
-def _idem(conn: Connection, ctx: Ctx, key: str | None, endpoint: str) -> dict[str, Any] | None:
+def _body_hash(body: Any) -> str:
+    """要求の本文のハッシュ。キーの並びによらず、同じ内容なら同じ値になる。"""
+    return hashlib.sha256(json.dumps(body, ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def _idem(conn: Connection, ctx: Ctx, key: str | None, endpoint: str, body: Any = None) -> dict[str, Any] | None:
     if not key:
         return None
     if not 8 <= len(key) <= 100:
         raise invalid("Idempotency-Key は8〜100文字にしてください。")
     # 名前空間 7102 = Idempotency-Key（操作ログ・盤の版のロックと重ならないよう2引数で取る）
     conn.exec_driver_sql("SELECT pg_advisory_xact_lock(7102, hashtext(%s))", (f"{ctx.actor_id}:{key}",))
-    r = row(conn, "SELECT endpoint, response FROM idempotency WHERE actor = :a AND key = :k", a=ctx.actor_id, k=key)
+    r = row(conn, "SELECT endpoint, response, request_hash FROM idempotency WHERE actor = :a AND key = :k", a=ctx.actor_id, k=key)
     if r is None:
         return None
     if r["endpoint"] != endpoint:
         raise invalid("同じ Idempotency-Key を、別の操作に使えません。")
+    # 同じ鍵で内容が違うときは、前の応答で済ませない（直した内容が黙って捨てられていた。F-6）。
+    # 列を足す前の行（NULL）は比べない
+    if r["request_hash"] is not None and r["request_hash"] != _body_hash(body):
+        raise invalid("同じ Idempotency-Key で、内容の違う送信はできません。画面を開き直してから、もう一度送ってください。")
     return r["response"]
 
 
-def _idem_save(conn: Connection, ctx: Ctx, key: str | None, endpoint: str, resp: dict[str, Any]) -> None:
+def _idem_save(conn: Connection, ctx: Ctx, key: str | None, endpoint: str, resp: dict[str, Any], body: Any = None) -> None:
     if key:
         execute(
             conn,
-            "INSERT INTO idempotency (actor, key, endpoint, status, response) VALUES (:a, :k, :e, 200, CAST(:r AS jsonb))",
+            "INSERT INTO idempotency (actor, key, endpoint, status, response, request_hash) "
+            "VALUES (:a, :k, :e, 200, CAST(:r AS jsonb), :h)",
             a=ctx.actor_id,
             k=key,
             e=endpoint,
             r=json.dumps(resp, ensure_ascii=False, default=str),
+            h=_body_hash(body),
         )
 
 
@@ -285,11 +297,11 @@ def post_cert(
 ) -> dict[str, Any]:
     ctx.require("cert.request")
     with tx() as conn:
-        prev = _idem(conn, ctx, idem, "cert.request")
+        prev = _idem(conn, ctx, idem, "cert.request", body)
         if prev is not None:
             return prev
         out = cert.create(conn, ctx.person_id or "", body)
-        _idem_save(conn, ctx, idem, "cert.request", out)
+        _idem_save(conn, ctx, idem, "cert.request", out, body)
         return out
 
 
