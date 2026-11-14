@@ -60,8 +60,10 @@ test('① 戦い → 申請 → 認定 → 点灯 を3つの役割で通す', as
   await expect(battle).toBeVisible();
   if (shots) await L.page.screenshot({ path: `${shots}/battle.png` });
   for (const tech of ['運搬・打込み計画', '締固め', '養生計画', '運搬・打込み計画']) {
+    const logs = await battle.locator('.blog li').count();
     await battle.getByRole('button', { name: new RegExp(`^${tech}`) }).click();
-    await expect(battle.locator('.techs button:not([disabled])').first().or(battle.getByRole('heading', { name: '勝利' }))).toBeVisible();
+    // 手番の処理が終わる（記録が増える）のを待つ
+    await expect.poll(() => battle.locator('.blog li').count()).toBeGreaterThan(logs + 1);
   }
   await expect(battle.getByRole('heading', { name: '勝利' })).toBeVisible();
   await expect(battle.getByText('勝っただけでは、灯はともりません。')).toBeVisible();
