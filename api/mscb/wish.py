@@ -7,6 +7,7 @@ AIが使えない・止められているときは、言葉と道の対応表（
 from __future__ import annotations
 
 import json
+import re
 import unicodedata
 from pathlib import Path
 from typing import Any
@@ -14,6 +15,7 @@ from typing import Any
 from sqlalchemy import Connection
 
 import ai_port
+from ai_port.checks import find_pii
 
 from . import audit
 from .board import latest_published, rule, snapshot
@@ -27,6 +29,34 @@ NOT_READ = (
     "進みたい方向の言葉を入れてください。"
 )
 REACHED = "この分野は、必要な灯がすでに灯っています。"
+
+
+NUM = re.compile(r"\d+(?:\.\d+)?")
+
+
+def valid_output(out: dict[str, Any], field_ids: set[str], user_text: str) -> bool:
+    """生成AIの出力の検査（AI機能詳細設計書 4章 ⑤・6.1）。規則だけで判定し、同じ入力には同じ結果を返す。
+
+    型に合う／盤にある分野の番号／目標の灯は 1〜4 の整数（true は数にしない）／理由は 80 文字まで／
+    題と理由に氏名・連絡先がない／題と理由の数値は、元の文にあるものだけ（数値の断定をしない）。
+    """
+    steps = out.get("steps")
+    title = out.get("title")
+    if not isinstance(title, str) or not isinstance(steps, list) or len(steps) > 6:
+        return False
+    given = set(NUM.findall(unicodedata.normalize("NFKC", user_text)))
+    texts = [title]
+    for x in steps:
+        if not isinstance(x, dict) or x.get("field_id") not in field_ids:
+            return False
+        lv, reason = x.get("target_light"), x.get("reason", "")
+        if type(lv) is not int or not 1 <= lv <= 4 or not isinstance(reason, str) or len(reason) > 80:
+            return False
+        texts.append(reason)
+    for t in texts:
+        if find_pii(t) or not set(NUM.findall(unicodedata.normalize("NFKC", t))) <= given:
+            return False
+    return True
 
 
 def _norm(t: str) -> str:
@@ -93,19 +123,7 @@ def propose(conn: Connection, learner_id: str, text: str) -> dict[str, Any]:
     field_ids = {r["id"] for r in rows(conn, "SELECT id FROM field")}
 
     def valid(out: dict[str, Any]) -> bool:
-        steps = out.get("steps")
-        return (
-            isinstance(out.get("title"), str)
-            and isinstance(steps, list)
-            and len(steps) <= 6
-            and all(
-                isinstance(x, dict)
-                and x.get("field_id") in field_ids
-                and x.get("target_light") in (1, 2, 3, 4)
-                and len(str(x.get("reason", ""))) <= 80
-                for x in steps
-            )
-        )
+        return valid_output(out, field_ids, text)
 
     def fallback() -> dict[str, Any]:
         return rule_steps(conn, text) or {"title": "", "steps": []}
