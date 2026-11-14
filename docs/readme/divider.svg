@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 28" width="1200" height="28" role="img" aria-label="区切り">
+  <title>区切り</title>
+  <defs><linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="#d8b96a" stop-opacity="0"/><stop offset=".5" stop-color="#f5e2a8"/><stop offset="1" stop-color="#d8b96a" stop-opacity="0"/></linearGradient></defs>
+  <style>
+    .run { animation: run 4s linear infinite; }
+    @keyframes run { from { transform: translateX(-300px) } to { transform: translateX(1200px) } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important } }
+  </style>
+  <line x1="40" y1="14" x2="1160" y2="14" stroke="#3a3470" stroke-width="1"/>
+  <rect class="run" x="0" y="13" width="300" height="2" fill="url(#l)"/>
+  <polygon points="600,6 607,10 607,18 600,22 593,18 593,10" fill="#f5e2a8"/>
+</svg>

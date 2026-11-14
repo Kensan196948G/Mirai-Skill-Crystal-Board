@@ -1,11 +1,77 @@
-# Mirai-Skill-Crystal-Board（MSCB）
+<p align="center">
+  <img src="docs/readme/hero.svg" width="100%" alt="技晶盤 — みらい建設スキルツリー。星空の盤に結晶が並び、灯がともっていく">
+</p>
 
-みらい建設スキルツリー「技晶盤」の api・worker・ai-port です。技を結晶に見立てた盤に、学んだ技を「灯」としてともしていきます。
+<p align="center">
+  <b>技を結晶に見立てた盤に、学んだ技を「灯」としてともしていく。</b><br>
+  若手は何を学べばよいかが分かり、ベテランの経験は会社に残り、会社は技の偏りを見渡せる。
+</p>
 
-> **状態（2026-11-14）: PoC の api・DB・worker と WebUI を実装し、ローカルで確かめました。** 画面は、承認した設計案（[Claude Design](https://claude.ai/artifact/Gm1Lr9q8YQtUn1bsqCnpph)）に沿っています。
-> 本番環境と Cloudflare Access の設定は、まだ作っていません。承認の記録は [docs/approvals/](docs/approvals/) にあります。
+<p align="center">
+  <a href="https://skill-crystal.mirai-dx-platform.com">🔮 試用環境をひらく（Cloudflare Access）</a> ·
+  <a href="docs/sample/">🕯️ オフラインサンプル V2.0</a> ·
+  <a href="docs/design/">📜 設計書</a> ·
+  <a href="docs/guide/">📖 利用手順書・アルティマニア</a>
+</p>
 
-## 設計書（正）
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
+
+## 🕯️ 灯がともるまで
+
+<p align="center"><img src="docs/readme/flow.svg" width="100%" alt="戦う、申請する、専門者が認める、灯がともる"></p>
+
+1. 若手技師が、盤の **現場の戦い** で魔物（現場の不具合）に挑みます。構えに合った技を選び、集中の輪で力を乗せます。
+2. 勝った記録を添えて **認定を申請** します。勝っただけでは、灯はともりません。
+3. worker が規則で **認定票** をまとめます（推奨は判断の材料です）。担当の **専門者・上司が認めた** ときだけ、灯の履歴に追記されます。
+4. 本人の盤で **結晶が光り、音が鳴ります**。
+
+<p align="center"><img src="docs/readme/lights.svg" width="100%" alt="4つの灯: 知識、実践経験、技能、指導能力"></p>
+
+## ✨ 盤のなかの機能
+
+| | 機能 | できること |
+|:-:|---|---|
+| <img src="docs/readme/icons/board.svg" width="44" alt=""> | **盤** | 領域を角度、層を半径とした星空の盤。灯の明るさ、認定待ちの印、風化中、眠っている種。移動・拡大縮小・ピンチ |
+| <img src="docs/readme/icons/book.svg" width="44" alt=""> | **技師の書** | 灯った結晶、灯の合計、称号、歩んできた分野、次の戦い（自分だけに見える） |
+| <img src="docs/readme/icons/wish.svg" width="44" alt=""> | **こうなりたい** | なりたい姿から、取る技と順番を、盤の上の金色の線で示す（AIが使えないときは、決められた規則で提案） |
+| <img src="docs/readme/icons/battle.svg" width="44" alt=""> | **現場の戦い** | 魔物は構えを変えて攻めてくる。基準書・助太刀・集中の輪。計算はすべてサーバーで行う |
+| <img src="docs/readme/icons/mentor.svg" width="44" alt=""> | **師匠を探す** | 技の言葉から、公開を承諾した相談先を最大3名 |
+| <img src="docs/readme/icons/rite.svg" width="44" alt=""> | **認定の儀** | 自分が確かめる申請と認定票。妥当と認める／理由を添えて差し戻す |
+| <img src="docs/readme/icons/map.svg" width="44" alt=""> | **技術の見取り図** | 技ごとの人数。不足・特定の1名に依存・継承が進行中・保有（個人は出さない） |
+| <img src="docs/readme/icons/version.svg" width="44" alt=""> | **盤の版** | 更新案 → 承認 → 公開。前の版に戻しても、灯の履歴は消えない |
+| <img src="docs/readme/icons/admin.svg" width="44" alt=""> | **管理** | 役割と認定者、AIの停止スイッチ、操作ログ（hash の連鎖）、兼務の確認 |
+
+<details>
+<summary>🖼️ 実際の画面（試験用の架空データ）</summary>
+
+| 灯がともった盤と技師の書 | 現場の戦い |
+|---|---|
+| <img src="docs/readme/screens/lit.png" alt="灯がともった盤と技師の書"> | <img src="docs/readme/screens/battle.png" alt="現場の戦い"> |
+| **認定の儀と認定票** | **技術の見取り図** |
+| <img src="docs/readme/screens/rite.png" alt="認定の儀"> | <img src="docs/readme/screens/map.png" alt="技術の見取り図"> |
+
+<p align="center"><img src="docs/readme/screens/mobile.png" width="300" alt="iPhone（幅390）。書は画面の下半分に重なる"></p>
+</details>
+
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
+
+## 🛡️ 盤の約束
+
+| | 約束 | どう守っているか |
+|:-:|---|---|
+| <img src="docs/readme/icons/human.svg" width="44" alt=""> | **灯をともせるのは人だけ** | 戦いに勝っても、AIが推奨しても、灯は自動ではともらない。認めるのは担当の専門者・上司だけ。自分の申請は自分で認められない（API と DB の制約の両方） |
+| <img src="docs/readme/icons/norank.svg" width="44" alt=""> | **順位づけや人事評価に使わない** | 他人の盤・比較・順位は表示しない。経営・WG には人数の集計だけ。少人数の実データは出さない |
+| <img src="docs/readme/icons/guard.svg" width="44" alt=""> | **AIエージェントは、人に残す操作をできない** | 灯の確定、役割・同意・公開設定の変更、削除を、API の権限表と DB の権限の両方で止める |
+| <img src="docs/readme/icons/chain.svg" width="44" alt=""> | **記録は書き換えられない** | 灯の履歴と操作ログは追記だけ。持ち主でも UPDATE・DELETE・TRUNCATE を引き金が拒否する。操作ログは hash の連鎖で改ざんを検出する |
+
+> [!NOTE]
+> **状態（2026-11-14）** PoC の api・DB・worker・WebUI を実装しました。
+> 試用環境 `skill-crystal.mirai-dx-platform.com` に公開済みです（Access で許可するのはメール1件、ログインは One-time PIN）。データは架空です。
+> 承認の記録は [docs/approvals/](docs/approvals/)、要件ごとの状況は [docs/poc-status.md](docs/poc-status.md) にあります。
+
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
+
+## 📜 設計書（正）
 
 設計書は [docs/design/](docs/design/) にあります。相互リンクがあるため、同じフォルダーに置いたまま開いてください。
 
@@ -18,20 +84,13 @@
 | WebUI機能詳細設計書 V1.0 | MSCB-UI-001 |
 | 企画構想案 V2.1 | — |
 
-- 画面の正: [docs/sample/](docs/sample/)（オフラインサンプル V2.0）
+- 画面の正: [docs/sample/](docs/sample/)（オフラインサンプル V2.0）。WebUI の設計案は [Claude Design](https://claude.ai/artifact/Gm1Lr9q8YQtUn1bsqCnpph)（2026-11-14 承認）
 - 利用手順書とアルティマニア: [docs/guide/](docs/guide/)
 - 決めたことの記録: [docs/adr/](docs/adr/)
-- 運用の手順: [docs/runbook/](docs/runbook/)
-- 要件ごとの実装状況と、PoC で扱わないもの: [docs/poc-status.md](docs/poc-status.md)
+- 運用の手順: [docs/runbook/](docs/runbook/)、公開の手順: [deploy/cloudflare/](deploy/cloudflare/)
 
-## 守ること（要件定義書の要点）
-
-- **灯をともせるのは人だけです。** 戦いに勝っても、AIが推奨しても、灯は自動ではともりません。灯をともすには、担当の専門者または上司が認める必要があります。
-- AIエージェントに禁じた操作は、API と DB の権限の両方で止めます。禁じた操作は、灯の確定、役割・同意・公開設定の変更、削除です。
-- 灯の履歴（`light_record`）と操作ログ（`audit_log`）は追記だけです。書き換え・削除・TRUNCATE は、DB の引き金が拒否します。テーブルの持ち主でも拒否されます。
-- 操作ログは、前の行の hash から自分の hash を計算します。つなぐ順番（`chain_seq`）はロックを取ったあとに振るので、同時に書き込んでも連鎖は切れません。途中を書き換えると検出されます（`audit_chain_broken()`）。
-
-## 構成
+<details>
+<summary>🏗️ 構成</summary>
 
 ```
 api/mscb/        FastAPI。トークン検証（auth/）、権限の表（policy.py）、盤と版、戦い、認定、導きの線、師匠、見取り図、管理
@@ -41,13 +100,17 @@ ai_port/         生成AIへの唯一の接続口。入力の検査とマスキ�
 web/             画面（TypeScript・Vite・素の SVG/DOM）。盤、書、戦い、認定の儀、見取り図、版、管理、同意。e2e/ は Playwright
 data/            盤・戦い・規則・同意文面・試験用データ（JSON）。サンプル V2.0 から scripts/ で生成
 deploy/native/   systemd ユーザーユニットと preview への反映スクリプト（Docker は使わない）
+deploy/cloudflare/ Access・Tunnel・DNS の公開キット（publish.sh / verify.sh）
+docs/readme/     この README の絵（動く SVG。「視差効果を減らす」設定では止まる）
 ```
 
 - 認証: すべての要求に Cloudflare Access の署名つきトークン（`Cf-Access-Jwt-Assertion`）が必要です。api は署名・`aud`・`iss`・`exp` を確かめ、1つでも合わなければ 401 を返します。
-- 認可: 人は役割表で照合します。エージェントはアカウント表に加え、`/api/v1/agent/` 以下だけを使えます。
-- DB: ローカルの PostgreSQL を使います（開発では PG16、`127.0.0.1:5432`）。DB 名は `mscb_dev` と `mscb_test` です。
+- 認可: 人は役割表で照合します。エージェントは、アカウント表での照合に加え、`/api/v1/agent/` 以下しか使えません。
+- DB: ローカルの PostgreSQL を使います（開発では PG16、`127.0.0.1:5432`）。DB 名は `mscb_dev`・`mscb_test`・`mscb_preview` です。
+</details>
 
-## 手元で動かす
+<details>
+<summary>🧪 手元で動かす</summary>
 
 前提: Python 3.13（uv）、Node 22、ローカル PostgreSQL（`sudo -u postgres` で操作できること）。
 
@@ -86,24 +149,33 @@ PYTHONPATH=api:worker:. uv run python -m mscb_worker run-once
 ```
 
 `file://` の公開鍵が使えるのは `MSCB_ENV` が dev・test・preview のときだけです。本番では起動時に拒否されます。
+</details>
 
-## 試験
+<details>
+<summary>✅ 試験</summary>
 
 | 種類 | コマンド | 内容 |
 |---|---|---|
 | api・DB | `uv run pytest -q` | 94件。トークン（TC-02）、未登録（TC-03）、エージェントの禁止操作（TC-04）、DB の権限と引き金（TC-05〜08）、手ごたえの式（TC-09）、戦い→申請→認定→点灯（TC-10・11）、版を進めて戻す（TC-13）、見取り図（TC-14）、AIの停止（TC-15）、師匠の取り下げ（TC-16） |
-| 画面の部品 | `cd web && npm test` | 84件。TC-12（66個の結晶の座標がサンプルと小数第1位まで一致）、称号、役割ごとの視点、api の呼び出し |
-| 画面の通し | `scripts/e2e_web.sh` | Playwright。試験用 DB を作り直し、3つの役割で 戦い→申請→認定→点灯、登録なし、キーボード操作、AIの停止、幅390 を確かめる |
+| 画面の部品 | `cd web && npm test` | 85件。TC-12（66個の結晶の座標がサンプルと小数第1位まで一致）、称号、役割ごとの視点、api の呼び出し |
+| 画面の通し | `scripts/e2e_web.sh` | Playwright 6件。試験用 DB を作り直して確かめる項目は次のとおり。3つの役割での 戦い→申請→認定→点灯、役割にない機能を出さないこと、キーボードだけでの戦い、登録なし、AIの停止、幅390 |
 | 書き方 | `uv run ruff check …`、`uv run ruff format --check …`、`uv run mypy …`、`npm run typecheck` | |
 | 依存と秘密 | CI の `deps-audit`（pip-audit）、`npm audit`、`secret-scan`（gitleaks） | |
 
 CI（`.github/workflows/ci.yml`）では、runner に同梱された PostgreSQL を使い、試験用の役と DB をその場で作ります。
+</details>
 
-## 配置
+<details>
+<summary>🌐 配置と公開</summary>
 
-- 検証の環境（preview）: `deploy/native/deploy.sh <commit>` で反映します。このスクリプトは、commit を固定して取り出し、`alembic upgrade` を実行し、systemd ユーザーユニットを入れ替えます。ユニットは `mscb-api`（127.0.0.1:8770）と `mscb-worker.timer` です。手順は [docs/runbook/](docs/runbook/) にあります。2026-11-14 に、反映（b7e83dc）、healthz、worker、`--rollback` を一度ずつ確認しました。確認のあとユニットは止めて無効にしてあり、常駐させていません。
-- 公開（試用環境）: `skill-crystal.mirai-dx-platform.com` に、Cloudflare Access（許可メール1件・One-time PIN）と Tunnel を通して公開する手順を、[deploy/cloudflare/](deploy/cloudflare/) にまとめています。適用は、Approval PR のマージと公開の判定 Y の後に行います。
+- **preview**: `deploy/native/deploy.sh <commit>` で反映します。このスクリプトは、commit を固定して取り出し、`alembic upgrade` を実行し、画面をビルドし、systemd ユーザーユニットを入れ替えます。ユニットは `mscb-api`（127.0.0.1:8770）と `mscb-worker.timer` です。`--rollback` で直前の commit に戻せます。手順は [docs/runbook/](docs/runbook/) にあります。
+- **公開（試用環境）**: `deploy/cloudflare/publish.sh` が、Access → Tunnel → DNS の順に作ります。順番を固定しているので、途中で止まっても公開の穴ができません。2026-11-14 に main の 4b5281f で公開し、`verify.sh` の全項目が OK でした。確かめたのは次の点です。
+  - api は 127.0.0.1 だけで待ち受ける
+  - トークンのない要求は 401
+  - 公開 URL はどのパスも Access のログインへ 302 で送られる
+- **秘密の値**: DB の合言葉、Access の Client Secret、生成AIの鍵は、レポジトリに入れません。手元の値は `~/.config/mscb/` に置きます。変数の名前は [.env.example](.env.example) にあります。
+</details>
 
-## 秘密の値
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
-DB の合言葉、Access の Client Secret、生成AIの鍵は、レポジトリに入れません。手元の値は `~/.config/mscb/` に置きます。変数の名前は [.env.example](.env.example) にあります。
+<p align="center"><sub>サンプルに含まれるデータ、人物、資料名はすべて架空です。世界観と絵は、この構想のために作ったオリジナルです。</sub></p>

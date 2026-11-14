@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 200" width="1200" height="200" role="img" aria-label="4つの灯: 知識、実践経験、技能、指導能力。1つめから順にともる">
+  <title>4つの灯</title>
+  <defs>
+    <filter id="g" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <style>
+    .l { animation: on 10s ease-in-out infinite; fill-opacity: .1; }
+    @keyframes on { 0% { fill-opacity: .1 } 6%,88% { fill-opacity: 1 } 100% { fill-opacity: .1 } }
+    .l1 { animation-delay: .5s } .l2 { animation-delay: 1.7s } .l3 { animation-delay: 2.9s } .l4 { animation-delay: 4.1s }
+    .bar { animation: fill 10s ease-in-out infinite; transform-origin: 0 0; transform: scaleX(0); }
+    @keyframes fill { 0% { transform: scaleX(0) } 6%,88% { transform: scaleX(1) } 100% { transform: scaleX(0) } }
+    .name { font-family: 'Hiragino Mincho ProN','Yu Mincho','BIZ UDPMincho',serif; font-size: 22px; letter-spacing: 5px; fill: #f5e2a8; text-anchor: middle; }
+    .what { font-family: 'BIZ UDPGothic','Hiragino Sans','Meiryo',sans-serif; font-size: 14px; fill: #aba6cc; text-anchor: middle; }
+    .num { font-family: 'Hiragino Mincho ProN','Yu Mincho',serif; font-size: 13px; fill: #6f6a94; text-anchor: middle; letter-spacing: 3px; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important } .l { fill-opacity: 1 } .bar { transform: none } }
+  </style>
+  <rect width="1200" height="200" rx="18" fill="#0e0b2a"/>
+  <g transform="translate(150 70)">
+    <polygon class="l l1" points="0,-30 26,-12 26,12 0,30 -26,12 -26,-12" fill="#f3b450" stroke="#f5e2a8" stroke-width="2" filter="url(#g)"/>
+    <text class="num" y="56">一つめ</text><text class="name" y="86">知識</text><text class="what" y="110">技術や基準を理解している</text>
+  </g>
+  <g transform="translate(450 70)">
+    <polygon class="l l2" points="0,-30 26,-12 26,12 0,30 -26,12 -26,-12" fill="#7cc0ff" stroke="#f5e2a8" stroke-width="2" filter="url(#g)"/>
+    <text class="num" y="56">二つめ</text><text class="name" y="86">実践経験</text><text class="what" y="110">実際に業務で使った（上司が確かめる）</text>
+  </g>
+  <g transform="translate(750 70)">
+    <polygon class="l l3" points="0,-30 26,-12 26,12 0,30 -26,12 -26,-12" fill="#6fe6b6" stroke="#f5e2a8" stroke-width="2" filter="url(#g)"/>
+    <text class="num" y="56">三つめ</text><text class="name" y="86">技能</text><text class="what" y="110">自力で適切に実行できる</text>
+  </g>
+  <g transform="translate(1050 70)">
+    <polygon class="l l4" points="0,-30 26,-12 26,12 0,30 -26,12 -26,-12" fill="#d99bff" stroke="#f5e2a8" stroke-width="2" filter="url(#g)"/>
+    <text class="num" y="56">四つめ</text><text class="name" y="86">指導能力</text><text class="what" y="110">他者に教え、技を継承できる</text>
+  </g>
+  <g transform="translate(150 192)">
+    <rect width="900" height="4" fill="#1d1848"/>
+    <rect class="bar" width="900" height="4" fill="#f5e2a8" style="animation-delay:.5s"/>
+  </g>
+</svg>
