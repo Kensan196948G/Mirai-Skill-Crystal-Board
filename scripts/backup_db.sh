@@ -14,9 +14,17 @@ ENV_FILE="${MSCB_ENV_FILE:-$HOME/.config/mscb/preview.env}"
 rotate() {
   local dir="$1" keep="$2"
   [[ "$keep" =~ ^[1-9][0-9]*$ ]] || { echo "keep は1以上の整数" >&2; return 2; }
-  # 名前に日時を入れているので、名前の新しい順に並べ、keep を超えた古いものだけ消す
-  find "$dir" -maxdepth 1 -type f -name 'mscb_preview_daily_*.dump' -printf '%f\n' | sort -r | tail -n +"$((keep + 1))" |
-    while IFS= read -r f; do rm -f -- "${dir:?}/${f:?}"; echo "removed $f"; done
+  # 名前に日時を入れているので、名前の新しい順に並べ、keep を超えた古いものだけ消す。
+  # 名前は NUL で区切り（改行を含む名前で別のファイルを消さない）、消す前に名前の型をもう一度確かめる。
+  # -H: 置き場所が symlink でも、その先のディレクトリを見る
+  local n=0 f
+  while IFS= read -r -d '' f; do
+    n=$((n + 1))
+    [ "$n" -le "$keep" ] && continue
+    [[ "$f" =~ ^mscb_preview_daily_[0-9]{8}T[0-9]{6}\.dump$ ]] || continue
+    rm -f -- "${dir:?}/${f:?}"
+    echo "removed $f"
+  done < <(find -H "$dir" -maxdepth 1 -type f -name 'mscb_preview_daily_*.dump' -printf '%f\0' | sort -rz)
 }
 
 if [ "${1:-}" = "rotate" ]; then
@@ -31,15 +39,25 @@ set -a
 # shellcheck disable=SC1090
 . "$ENV_FILE"
 set +a
-eval "$(python3 -c "
-import os, shlex, urllib.parse as u
-p = u.urlparse(os.environ['MSCB_DB_DSN_OPS'].replace('+psycopg', ''))
+# 代入してから eval する（python の失敗に set -e を効かせる。eval "$(…)" では失敗しても進んでしまう）
+vars="$(python3 -c "
+import os, shlex, sys, urllib.parse as u
+try:
+    p = u.urlparse(os.environ['MSCB_DB_DSN_OPS'].replace('+psycopg', ''))
+    host, port, user, db = p.hostname, p.port or 5432, p.username, p.path[1:]
+    pw = u.unquote(p.password or '')
+except Exception:
+    sys.exit('MSCB_DB_DSN_OPS を読めません')  # 値の断片をログに出さない
+if not (host and user and db and pw):
+    sys.exit('MSCB_DB_DSN_OPS に接続先が足りません')
 print('export PGHOST=%s PGPORT=%s PGUSER=%s PGDATABASE=%s PGPASSWORD=%s' % (
-    shlex.quote(p.hostname or ''), p.port or 5432, shlex.quote(p.username or ''), shlex.quote(p.path[1:]),
-    shlex.quote(u.unquote(p.password or ''))))
+    shlex.quote(host), port, shlex.quote(user), shlex.quote(db), shlex.quote(pw)))
 ")"
+eval "$vars"
+unset vars
 out="$DIR/mscb_preview_daily_$(date +%Y%m%dT%H%M%S).dump"
 tmp="$out.partial"
+trap 'rm -f -- "$tmp"' EXIT  # 失敗したときに途中のファイルを残さない（確定したあとは mv 済みで消える対象がない）
 "$PGBIN/pg_dump" -Fc -f "$tmp"
 # 同じ版の pg_restore で読めることを確かめてから、名前を確定する（読めないものを世代に数えない）
 tables="$("$PGBIN/pg_restore" --list "$tmp" | grep -c 'TABLE DATA' || true)"

@@ -90,7 +90,6 @@ PR ごとの CI と独立レビュー（pr-verifier）の判定は、各 PR の�
 | EV-HEALTH | 内側で `HEAD /`・`HEAD /healthz` | どちらも 200（修正前は 405）。`/healthz` は `{"status":"ok","board_version":2}` | 01:33 |
 | EV-POST-BACKUP | 配備のあとの状態を、サーバーと同じ版の `/usr/lib/postgresql/16/bin/pg_dump` で取り直す（`mscb_preview_20261115T013906_postdeploy_pg16.dump`、形式 1.15、0600）。別の DB（`mscb_restore_check_20261115b`）へ `pg_restore` 16 で復元 | 終了コード 0、1.05 秒。件数（133・17・133・10・Idempotency 1）、revision `0002`、操作ログの連鎖が元と一致 | 01:39 |
 | EV-RUNTIME | 配備後の api と worker のログ（01:33〜01:35） | api 8要求（200 が 6、401 が 2＝トークンなしの確認）、エラー 0。worker 3回とも `audit_chain_ok: true` | 01:35 |
-
 | EV-BACKUP-TIMER | `scripts/backup_db.sh` を手で1回実行（ユーザーが置き場所・世代数を承認したあと） | 終了コード 0。`mscb_preview_daily_20261115T075416.dump`（115,250 バイト、34 表のデータ、PostgreSQL 16 の `pg_restore --list` で読める）。世代の整理は `tests/test_backup_rotate.py` | 07:54 |
 | EV-CLEANUP | 復元を確かめた DB 2つ（`mscb_restore_check_20261115`、`…b`） | ユーザーの承認（2026-11-15）で削除。`mscb_preview` は変えていない | 07:50 頃 |
 

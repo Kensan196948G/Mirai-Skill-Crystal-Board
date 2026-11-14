@@ -17,6 +17,11 @@ if [ "${1:-}" = "--rollback" ]; then
   prev="$(cat "$BASE/previous" 2>/dev/null || true)"
   [ -n "$prev" ] && [ -d "$BASE/releases/$prev" ] || { echo "戻す先がありません" >&2; exit 1; }
   ln -sfn "$BASE/releases/$prev" "$BASE/current"
+  # 戻す先がバックアップの仕組みを持たない版なら、timer を止める（毎晩失敗し続けないように。runbook）
+  if [ ! -x "$BASE/releases/$prev/scripts/backup_db.sh" ]; then
+    systemctl --user disable --now mscb-backup.timer 2>/dev/null || true
+    echo "mscb-backup.timer を止めました（戻した版にバックアップの仕組みがないため）。手で pg_dump を取ってください" >&2
+  fi
   systemctl --user reset-failed mscb-api.service 2>/dev/null || true
   systemctl --user restart mscb-api.service
   echo "rolled back to $prev"; exit 0
