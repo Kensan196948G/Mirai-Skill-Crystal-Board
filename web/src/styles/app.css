@@ -72,10 +72,11 @@ button { cursor: pointer; }
 @keyframes pending { 0%, 100% { stroke-opacity: .35 } 50% { stroke-opacity: 1 } }
 .core { filter: drop-shadow(0 0 8px rgba(245, 226, 168, .9)); }
 .core-halo { animation-duration: 4.2s; }
-.core-label { font-family: var(--serif); font-weight: 600; font-size: calc(18px / var(--k, 1)); letter-spacing: .18em;
-  transform: translateY(calc(22px / var(--k, 1)));
+/* 名前は 0.42 より縮めると盤と一緒に縮む（狭い画面の全体表示で1周目の結晶と重ならないように） */
+.core-label { font-family: var(--serif); font-weight: 600; font-size: calc(18px / max(var(--k, 1), .42)); letter-spacing: .18em;
+  transform: translateY(calc(22px / max(var(--k, 1), .42)));
   fill: var(--gold2); text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: #070618;
-  stroke-width: calc(4px / var(--k, 1)); filter: drop-shadow(0 0 4px rgba(245, 226, 168, .7)); }
+  stroke-width: calc(4px / max(var(--k, 1), .42)); filter: drop-shadow(0 0 4px rgba(245, 226, 168, .7)); }
 .cr:hover .halo, .cr.sel .halo { animation-duration: 1.4s; }
 /* かなり縮小したときは、どの画面でも分野名を隠す（重なりを避ける） */
 #board.tiny .field-label { display: none; }
