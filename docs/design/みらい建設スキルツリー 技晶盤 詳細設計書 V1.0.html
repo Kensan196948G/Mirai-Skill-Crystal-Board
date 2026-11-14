@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>みらい建設スキルツリー 技晶盤 詳細設計書 V1.0</title>
+<style>
+:root{--indigo:#17123c;--plum:#2b2360;--ink:#1b1838;--mist:#5d5880;--line:#d5d1e6;--paper:#f3f2f8;--card:#fff;--gold:#a8822e;--gold2:#d8b96a;--gold3:#f5e2a8;--ai:#0f7f8c;--ok:#1d7a52;--ng:#b3362b;--vio:#6a55c8;
+--serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","BIZ UDPMincho","Noto Serif CJK JP",serif;--sans:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Noto Sans CJK JP",system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--paper);font-size:14px;line-height:1.75;-webkit-text-size-adjust:100%}
+a{color:var(--vio)}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.cover{background:radial-gradient(70% 120% at 15% 0%,#3a2a7a 0%,transparent 60%),radial-gradient(60% 120% at 95% 100%,#0f3a52 0%,transparent 60%),#070618;color:#f2eddf;border-bottom:3px solid var(--gold2)}
+.cover .in{max-width:1320px;margin:0 auto;padding:30px 28px 24px}
+.cover .pj{font-size:13px;letter-spacing:.14em;color:var(--gold3);margin:0}
+.cover h1{font-family:var(--serif);font-weight:600;font-size:34px;letter-spacing:.06em;line-height:1.35;margin:6px 0 4px}
+.cover h1 small{font-size:17px;color:var(--gold2);margin-left:12px;letter-spacing:.08em}
+.cover .sub{margin:0;color:#cfc8ee;max-width:60em}
+.cover dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 22px;margin:16px 0 0;font-size:12.5px}
+.cover dl div{display:flex;gap:10px;border-top:1px solid rgba(216,185,106,.32);padding-top:6px}
+.cover dt{color:var(--gold2);white-space:nowrap}.cover dd{margin:0;color:#f2eddf}
+.set{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.set a,.set span{font-size:12px;padding:3px 11px;border:1px solid rgba(216,185,106,.45);color:#e9e4f8;text-decoration:none;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%)}
+.set span{background:var(--gold2);color:#17123c;font-weight:700}
+.wrap{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:232px minmax(0,1fr);gap:30px;padding:24px 28px 70px}
+nav.toc{position:sticky;top:14px;align-self:start;max-height:calc(100vh - 28px);overflow:auto;font-size:12.5px;border-left:2px solid var(--gold2);padding-left:14px}
+nav.toc b{font-family:var(--serif);font-size:14px;color:var(--indigo);display:block;margin-bottom:6px}
+nav.toc ol{list-style:none;margin:0;padding:0}nav.toc li{margin:1px 0}
+nav.toc a{display:flex;gap:8px;color:var(--mist);text-decoration:none;padding:3px 4px;line-height:1.45}
+nav.toc a i{font-style:normal;color:var(--gold);min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums}
+nav.toc a.cur{color:var(--indigo);font-weight:700;background:#e9e6f6}
+main{min-width:0}
+section{margin:0 0 46px;scroll-margin-top:12px}
+h2{font-family:var(--serif);font-weight:600;font-size:23px;letter-spacing:.04em;color:var(--indigo);margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:baseline}
+h2 .no{font-family:var(--sans);font-size:13px;font-weight:700;color:#fff;background:var(--indigo);min-width:30px;text-align:center;padding:2px 0;clip-path:polygon(50% 0,100% 28%,100% 72%,50% 100%,0 72%,0 28%);line-height:26px;height:30px}
+h3{font-size:16px;color:var(--indigo);margin:26px 0 8px;display:flex;gap:9px;align-items:baseline}
+h3 .no{color:var(--gold);font-variant-numeric:tabular-nums;font-size:14px}
+h4{font-size:14px;margin:18px 0 6px;color:var(--plum)}
+p{margin:7px 0;max-width:62em}ul,ol{margin:6px 0;padding-left:22px;max-width:62em}li{margin:2px 0}
+.tw{overflow-x:auto;margin:8px 0 12px}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:12.8px;line-height:1.6}
+th,td{border:1px solid var(--line);padding:6px 9px;vertical-align:top;text-align:left}
+th{background:var(--indigo);color:#f2eddf;font-weight:700;white-space:nowrap}
+tbody tr:nth-child(even) td{background:#faf9fd}
+td.id{font-weight:700;color:var(--indigo);white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.grp td{background:#e9e6f6!important;font-weight:700;color:var(--indigo)}
+code{font-family:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:12px;background:#e9e6f6;padding:0 4px;border-radius:3px;overflow-wrap:anywhere}
+pre{background:#0e0b2a;color:#e9e4f8;padding:13px 15px;border-radius:6px;overflow-x:auto;font-size:12px;line-height:1.55;border-left:3px solid var(--gold2);margin:8px 0 12px}
+pre code{background:none;padding:0;color:inherit;overflow-wrap:normal}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:0 8px;border-radius:999px;border:1px solid var(--mist);color:var(--mist);white-space:nowrap;line-height:1.7}
+.pill.must{background:var(--indigo);border-color:var(--indigo);color:#fff}.pill.should{border-color:var(--indigo);color:var(--indigo)}
+.pill.poc{background:var(--ok);border-color:var(--ok);color:#fff}.pill.mvp{background:var(--vio);border-color:var(--vio);color:#fff}.pill.later{border-color:var(--mist)}
+.pill.ok{border-color:var(--ok);color:var(--ok)}.pill.tmp{border-color:var(--gold);color:#7a5b12;background:#fbf3df}.pill.open{border-color:var(--ng);color:var(--ng)}
+.pill.ai{background:var(--ai);border-color:var(--ai);color:#fff}.pill.ap{background:#fbf3df;border-color:var(--gold);color:#7a5b12}.pill.hu{background:var(--gold);border-color:var(--gold);color:#fff}
+.call{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--mist);padding:9px 14px;margin:10px 0;max-width:66em}
+.call b{font-size:12px;white-space:nowrap;padding-top:2px}.call p{margin:0}
+.call.ok{border-left-color:var(--ok)}.call.ok b{color:var(--ok)}.call.tmp{border-left-color:var(--gold);background:#fdf9ee}.call.tmp b{color:#7a5b12}
+.call.open{border-left-color:var(--ng)}.call.open b{color:var(--ng)}.call.ng{border-left-color:var(--ng);background:#fdf3f2}.call.ng b{color:var(--ng)}
+.fig{margin:12px 0 16px;background:var(--card);border:1px solid var(--line);padding:12px}
+.svgwrap{overflow-x:auto}.svgwrap svg{display:block;width:100%;min-width:860px;height:auto}
+figcaption{font-size:12.5px;color:var(--mist);margin-top:6px}
+.lead{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold2);padding:14px 18px;margin:0 0 30px}
+.lead h2{border:0;margin:0 0 6px;padding:0;font-size:18px}.lead ul{margin:4px 0}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:12px;font-size:12px;color:var(--mist)}footer p{margin:3px 0;max-width:none}
+.tocbtn{display:none}
+@media (max-width:980px){.wrap{grid-template-columns:1fr;gap:10px;padding:16px 16px 50px}nav.toc{position:static;max-height:none;border:1px solid var(--line);border-left:3px solid var(--gold2);background:var(--card);padding:8px 12px}
+ nav.toc ol{display:none;columns:2;column-gap:16px}nav.toc.open ol{display:block}.tocbtn{display:inline-block;float:right;font:inherit;font-size:12px;background:none;border:1px solid var(--line);padding:1px 10px;cursor:pointer;color:var(--indigo)}
+ .cover .in{padding:22px 16px 18px}.cover h1{font-size:25px}.cover h1 small{display:block;margin:2px 0 0}h2{font-size:20px}}
+@media print{.cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{display:block}nav.toc{display:none}table,.fig,.call,pre{break-inside:avoid}body{background:#fff;font-size:11.5px}}
+</style></head><body>
+<header class="cover"><div class="in"><p class="pj">みらい建設スキルツリー「技晶盤」　Mirai-Skill-Crystal-Board</p>
+<h1>詳細設計書<small>V1.0</small></h1><p class="sub">要件と仕様を、つくれる形に落とす。構成、レポジトリ、認証と認可、データベース、API、主な処理、設定、運用、配置、試験。</p>
+<dl><div><dt>プロジェクト</dt><dd>みらい建設スキルツリー「技晶盤」</dd></div><div><dt>レポジトリ</dt><dd>Mirai-Skill-Crystal-Board（MSCB）</dd></div><div><dt>文書番号</dt><dd>MSCB-DD-001</dd></div><div><dt>版・日付</dt><dd>V1.0　2026年11月12日</dd></div><div><dt>読み手</dt><dd>AX WG（技術者、経営企画、システム開発）</dd></div><div><dt>前の工程</dt><dd>詳細仕様書 MSCB-SPC-001</dd></div><div><dt>次の工程</dt><dd>AI機能詳細設計書 MSCB-AI-001、WebUI機能詳細設計書 MSCB-UI-001</dd></div></dl>
+<div class="set" aria-label="文書の一覧"><a href="みらい建設スキルツリー 技晶盤 要件定義書 V1.0.html">要件定義書</a><a href="みらい建設スキルツリー 技晶盤 詳細仕様書 V1.0.html">詳細仕様書</a><span>詳細設計書</span><a href="みらい建設スキルツリー 技晶盤 AI機能詳細設計書 V1.0.html">AI機能詳細設計書</a><a href="みらい建設スキルツリー 技晶盤 WebUI機能詳細設計書 V1.0.html">WebUI機能詳細設計書</a></div></div></header>
+<div class="wrap"><nav class="toc" aria-label="目次"><button class="tocbtn" aria-expanded="false">開く</button><b>目次</b><ol><li><a href="#c1"><i>1</i><span>設計の方針</span></a></li><li><a href="#c2"><i>2</i><span>構成</span></a></li><li><a href="#c3"><i>3</i><span>レポジトリの構成</span></a></li><li><a href="#c4"><i>4</i><span>技術の選定</span></a></li><li><a href="#c5"><i>5</i><span>認証と認可</span></a></li><li><a href="#c6"><i>6</i><span>データベース</span></a></li><li><a href="#c7"><i>7</i><span>API</span></a></li><li><a href="#c8"><i>8</i><span>主な処理</span></a></li><li><a href="#c9"><i>9</i><span>設定値</span></a></li><li><a href="#c10"><i>10</i><span>運用</span></a></li><li><a href="#c11"><i>11</i><span>配置と確かめの流れ</span></a></li><li><a href="#c12"><i>12</i><span>試験</span></a></li><li><a href="#c13"><i>13</i><span>未決事項</span></a></li></ol></nav>
+<main><div class="lead"><h2>この文書の要点</h2><ul><li>構成は <b>web・api・worker・ai-port・PostgreSQL</b> の5つ。人もAIエージェントも、Cloudflareの入口を通ってからapiに届く。</li><li>apiは要求ごとに、Cloudflareの署名つきトークンを検証する。人は役割表、エージェントはアカウント表と照合し、<b>データベースへの接続も人用とエージェント用に分ける</b>。</li><li><b>灯の履歴と操作ログは追記のみ</b>。エージェント用の接続には、灯の履歴・役割・同意・公開設定に書き込む権限を与えない。</li><li>技術は、統合基盤の標準（Python、FastAPI、PostgreSQL）に合わせる。画面は、サンプル V2.0 の描画をそのまま部品に分け、枠組みを足さない。</li><li>置き場所は仮に社内サーバーとした（A-05）。変わっても、apiより内側の設計は変わらない。データベースの定義は、構文の検査を通してある。</li></ul></div>
+<section id="c1"><h2><span class="no">1</span>設計の方針</h2>
+<div class="tw"><table><thead><tr><th>番号</th><th>方針</th><th>理由</th></tr></thead><tbody><tr><td class="id">P-01</td><td class="">入口は1つ。Cloudflareを通らない経路をつくらない</td><td class="">二要素認証を必ず通すため</td></tr><tr><td class="id">P-02</td><td class="">「誰か」はCloudflare、「何ができるか」はアプリが決める</td><td class="">Cloudflareは役割を知らない</td></tr><tr><td class="id">P-03</td><td class="">人に残す操作は、エージェントの権限では書けない場所に置く</td><td class="">運用の決まりだけに頼らない</td></tr><tr><td class="id">P-04</td><td class="">根拠になる記録（灯の履歴、操作ログ）は、追記だけにする</td><td class="">あとから説明できるようにする</td></tr><tr><td class="id">P-05</td><td class="">盤の中身、戦い、判定基準は、すべてデータとして持つ</td><td class="">技の追加にプログラムの変更を要しないようにする</td></tr><tr><td class="id">P-06</td><td class="">生成AIにつなぐ場所は1か所（ai-port）だけにする</td><td class="">入力の検査と記録を漏れなく行う。将来、統合基盤に移せるようにする</td></tr><tr><td class="id">P-07</td><td class="">画面は、サンプル V2.0 の描画をそのまま移す</td><td class="">画面を100％適用するため</td></tr><tr><td class="id">P-08</td><td class="">AIが止まっても、盤・戦い・認定は動く</td><td class="">学びを止めない</td></tr></tbody></table></div>
+</section><section id="c2"><h2><span class="no">2</span>構成</h2>
+<figure class="fig"><div class="svgwrap"><svg viewBox="0 0 1190 370" role="img" aria-label="システム構成図" font-family="'Hiragino Sans','Yu Gothic UI','Meiryo','Noto Sans JP',sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs><rect x="20" y="40" width="150" height="74" rx="8" fill="#fbf3df" stroke="#a8822e" stroke-width="1.6"/><text x="95.0" y="61" text-anchor="middle" font-size="13" font-weight="700" fill="#5c430c">人（5つの役割）</text><text x="95.0" y="80" text-anchor="middle" font-size="11" fill="#4f4a72">iPhone・PCのブラウザ</text><rect x="20" y="150" width="150" height="74" rx="8" fill="#e4f5f6" stroke="#0f7f8c" stroke-width="1.6"/><text x="95.0" y="171" text-anchor="middle" font-size="13" font-weight="700" fill="#0a4f58">AIエージェント</text><text x="95.0" y="190" text-anchor="middle" font-size="11" fill="#4f4a72">専用アカウント</text><text x="95.0" y="206" text-anchor="middle" font-size="11" fill="#4f4a72">サービストークン</text><rect x="220" y="40" width="170" height="184" rx="8" fill="#fff7e6" stroke="#b8892b" stroke-width="1.6"/><text x="305.0" y="61" text-anchor="middle" font-size="13" font-weight="700" fill="#5c430c">入口 Cloudflare Access</text><text x="305.0" y="80" text-anchor="middle" font-size="11" fill="#4f4a72">二要素認証</text><text x="305.0" y="96" text-anchor="middle" font-size="11" fill="#4f4a72">利用者：本人確認の元＋二要素</text><text x="305.0" y="112" text-anchor="middle" font-size="11" fill="#4f4a72">エージェント：Service Auth</text><text x="305.0" y="128" text-anchor="middle" font-size="11" fill="#4f4a72">署名つきトークンを付ける</text><text x="305.0" y="144" text-anchor="middle" font-size="11" fill="#4f4a72"></text><text x="305.0" y="160" text-anchor="middle" font-size="11" fill="#4f4a72">トンネルで社内へ</text><rect x="430" y="20" width="522" height="330" rx="12" fill="#f7f6fc" stroke="#17123c" stroke-width="2"/><text x="691" y="42" font-size="13" fill="#17123c" text-anchor="middle" font-weight="700">MSCB（Mirai-Skill-Crystal-Board）</text><rect x="448" y="56" width="150" height="74" rx="8" fill="#17123c" stroke="#d8b96a" stroke-width="1.6"/><text x="523.0" y="77" text-anchor="middle" font-size="13" font-weight="700" fill="#f5e2a8">web</text><text x="523.0" y="96" text-anchor="middle" font-size="11" fill="#cfc8ee">画面（技晶盤）</text><text x="523.0" y="112" text-anchor="middle" font-size="11" fill="#cfc8ee">サンプルV2.0の描画を移植</text><rect x="448" y="150" width="150" height="90" rx="8" fill="#ffffff" stroke="#8d86b8" stroke-width="1.6"/><text x="523.0" y="171" text-anchor="middle" font-size="13" font-weight="700" fill="#1b1838">api</text><text x="523.0" y="190" text-anchor="middle" font-size="11" fill="#4f4a72">トークン検証</text><text x="523.0" y="206" text-anchor="middle" font-size="11" fill="#4f4a72">役割表との照合</text><text x="523.0" y="222" text-anchor="middle" font-size="11" fill="#4f4a72">禁止操作の判定</text><text x="523.0" y="238" text-anchor="middle" font-size="11" fill="#4f4a72">認定の流れ・操作ログ</text><rect x="616" y="56" width="150" height="184" rx="8" fill="#efeaff" stroke="#6a55c8" stroke-width="1.6"/><text x="691.0" y="77" text-anchor="middle" font-size="13" font-weight="700" fill="#2b2360">PostgreSQL</text><text x="691.0" y="96" text-anchor="middle" font-size="11" fill="#4f4a72">盤・結晶・版</text><text x="691.0" y="112" text-anchor="middle" font-size="11" fill="#4f4a72">灯の履歴（追記のみ）</text><text x="691.0" y="128" text-anchor="middle" font-size="11" fill="#4f4a72">戦いの記録</text><text x="691.0" y="144" text-anchor="middle" font-size="11" fill="#4f4a72">種・公開設定</text><text x="691.0" y="160" text-anchor="middle" font-size="11" fill="#4f4a72">仕事の待ち行列</text><text x="691.0" y="176" text-anchor="middle" font-size="11" fill="#4f4a72">AIの仕事と出力</text><text x="691.0" y="192" text-anchor="middle" font-size="11" fill="#4f4a72">操作ログ（追記のみ）</text><rect x="784" y="56" width="150" height="74" rx="8" fill="#ffffff" stroke="#8d86b8" stroke-width="1.6"/><text x="859.0" y="77" text-anchor="middle" font-size="13" font-weight="700" fill="#1b1838">worker</text><text x="859.0" y="96" text-anchor="middle" font-size="11" fill="#4f4a72">AIの仕事を順に実行</text><text x="859.0" y="112" text-anchor="middle" font-size="11" fill="#4f4a72">取り込み・集計・見回り</text><rect x="784" y="150" width="150" height="90" rx="8" fill="#e4f5f6" stroke="#0f7f8c" stroke-width="1.6"/><text x="859.0" y="171" text-anchor="middle" font-size="13" font-weight="700" fill="#0a4f58">ai-port</text><text x="859.0" y="190" text-anchor="middle" font-size="11" fill="#4f4a72">入力の検査とマスキング</text><text x="859.0" y="206" text-anchor="middle" font-size="11" fill="#4f4a72">出力の検査</text><text x="859.0" y="222" text-anchor="middle" font-size="11" fill="#4f4a72">利用量の上限・停止</text><rect x="448" y="262" width="486" height="70" rx="8" fill="#f3f2f8" stroke="#8d86b8" stroke-width="1.6"/><text x="691.0" y="283" text-anchor="middle" font-size="13" font-weight="700" fill="#3a3660">監視・バックアップ</text><text x="691.0" y="302" text-anchor="middle" font-size="11" fill="#4f4a72">稼働の確認、毎日のバックアップ、復元の手順（復元と削除は人が実行）</text><rect x="1000" y="56" width="170" height="74" rx="8" fill="#f3f2f8" stroke="#8d86b8" stroke-width="1.6"/><text x="1085.0" y="77" text-anchor="middle" font-size="13" font-weight="700" fill="#3a3660">既存の教育</text><text x="1085.0" y="96" text-anchor="middle" font-size="11" fill="#4f4a72">修了記録（CSV）</text><text x="1085.0" y="112" text-anchor="middle" font-size="11" fill="#4f4a72">教材（戦いの元）</text><rect x="1000" y="150" width="170" height="90" rx="8" fill="#f3f2f8" stroke="#8d86b8" stroke-width="1.6"/><text x="1085.0" y="171" text-anchor="middle" font-size="13" font-weight="700" fill="#3a3660">生成AI</text><text x="1085.0" y="190" text-anchor="middle" font-size="11" fill="#4f4a72">会社が認めたサービスのみ</text><text x="1085.0" y="206" text-anchor="middle" font-size="11" fill="#4f4a72">選定は未決</text><rect x="1000" y="262" width="170" height="70" rx="8" fill="#f3f2f8" stroke="#8d86b8" stroke-width="1.6"/><text x="1085.0" y="283" text-anchor="middle" font-size="13" font-weight="700" fill="#3a3660">将来：MCAH</text><text x="1085.0" y="302" text-anchor="middle" font-size="11" fill="#4f4a72">AIの実行を移す先（未決）</text><line x1="170" y1="77" x2="218" y2="77" stroke="#3a3470" stroke-width="1.8"  marker-end="url(#ah)"/><line x1="170" y1="187" x2="218" y2="187" stroke="#3a3470" stroke-width="1.8"  marker-end="url(#ah)"/><line x1="390" y1="93" x2="446" y2="93" stroke="#3a3470" stroke-width="1.8"  marker-end="url(#ah)"/><text x="418" y="86" text-anchor="middle" font-size="10.5" font-weight="700" fill="#3a3470">画面</text><line x1="390" y1="195" x2="446" y2="195" stroke="#3a3470" stroke-width="1.8"  marker-end="url(#ah)"/><text x="418" y="188" text-anchor="middle" font-size="10.5" font-weight="700" fill="#3a3470">API</text><line x1="598" y1="195" x2="614" y2="195" stroke="#3a3470" stroke-width="1.8"  marker-end="url(#ah)"/><line x1="784" y1="93" x2="768" y2="93" stroke="#3a3470" stroke-width="1.8"  marker-end="url(#ah)"/><line x1="859" y1="130" x2="859" y2="148" stroke="#3a3470" stroke-width="1.8"  marker-end="url(#ah)"/><line x1="934" y1="195" x2="998" y2="195" stroke="#0f7f8c" stroke-width="1.8"  marker-end="url(#ah)"/><text x="976" y="188" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f7f8c">推論</text><line x1="998" y1="93" x2="936" y2="93" stroke="#3a3470" stroke-width="1.8" stroke-dasharray='6 4' marker-end="url(#ah)"/><text x="976" y="86" text-anchor="middle" font-size="10.5" font-weight="700" fill="#3a3470">取り込み</text><line x1="1085" y1="240" x2="1085" y2="260" stroke="#3a3470" stroke-width="1.8" stroke-dasharray='6 4' marker-end="url(#ah)"/></svg></div><figcaption>図　システムの構成。人もAIエージェントも同じ入口を通り、アプリが役割と禁止操作を判定する</figcaption></figure>
+<div class="tw"><table><thead><tr><th>要素</th><th>役割</th><th>外への通信</th></tr></thead><tbody><tr><td class="">web</td><td class="">画面の配信。サンプル V2.0 の描画と操作。音は端末でつくる</td><td class="">なし（同じ入口のapiだけを呼ぶ）</td></tr><tr><td class="">api</td><td class="">トークンの検証、役割との照合、禁止操作の判定、業務の規則、操作ログ</td><td class="">なし</td></tr><tr><td class="">worker</td><td class="">時間のかかる仕事（AIの仕事、取り込み、集計、期限の見回り）を順に実行する</td><td class="">なし（ai-portを通す）</td></tr><tr><td class="">ai-port</td><td class="">生成AIにつなぐただ1つの場所。入力の検査、出力の検査、利用量の上限、停止</td><td class="">生成AIの宛先だけ</td></tr><tr><td class="">PostgreSQL</td><td class="">すべての記録。仕事の待ち行列もここに持つ</td><td class="">なし</td></tr><tr><td class="">cloudflared</td><td class="">社内サーバーからCloudflareへ、外向きにトンネルを張る</td><td class="">Cloudflareだけ</td></tr></tbody></table></div>
+<div class="call tmp"><b>前提</b><p>置き場所は社内サーバー（A-05）。クラウドやCloudflareのサービス上に変える場合、変わるのは cloudflared と配置の定義だけで、apiより内側は変わらない。</p></div>
+</section><section id="c3"><h2><span class="no">3</span>レポジトリの構成</h2>
+<pre><code>Mirai-Skill-Crystal-Board/
+├── README.md  CODEOWNERS  SECURITY.md
+├── docs/
+│   ├── design/            # 要件定義書、詳細仕様書、本書、AI・WebUIの設計書（HTML）
+│   ├── adr/               # 決めたことの記録（置き場所、画面の枠組み、生成AI など）
+│   ├── runbook/           # 止める、戻す、復元する、鍵を替える
+│   └── sample/            # オフラインサンプル V2.0（画面の正）
+├── web/
+│   ├── index.html
+│   ├── src/
+│   │   ├── board/         # 盤の配置、描画、導きの線、点灯の演出
+│   │   ├── camera/        # 移動、拡大縮小、全体を見る
+│   │   ├── panels/        # 書（機能ごと）
+│   │   ├── battle/        # 戦いの画面
+│   │   ├── sound/         # 音の合成
+│   │   ├── api/           # apiの呼び出し、つながらないときの扱い
+│   │   └── styles/        # 色、書体、部品（サンプルの値を写す）
+│   └── tests/             # 部品の試験、見た目の比較
+├── api/
+│   ├── mscb/
+│   │   ├── auth/          # トークンの検証、役割、エージェント
+│   │   ├── board/  lights/  battle/  wish/  mentor/  spring/  map/  admin/
+│   │   ├── policy/        # 権限の表（詳細仕様書13章）をそのまま持つ
+│   │   ├── audit/         # 操作ログ
+│   │   └── db/            # 接続（人用、エージェント用）
+│   ├── migrations/        # データベースの版
+│   └── tests/
+├── worker/                # 仕事の実行、AIの仕事の定義
+├── ai_port/               # 生成AIへの接続、入力と出力の検査
+│   ├── prompts/           # 指示文（版つき）
+│   └── evals/             # 評価セット
+├── data/
+│   ├── board/             # 領域、分野、結晶のはじめの登録
+│   └── battles/           # 戦いの定義（確認済みのもの）
+├── deploy/
+│   ├── onprem/            # compose、トンネル、バックアップ
+│   └── cloudflare/        # 入口の設定（コードとして持つ）
+├── e2e/                   # 通しの試験、サンプルとの見た目の比較
+└── .github/workflows/</code></pre>
+</section><section id="c4"><h2><span class="no">4</span>技術の選定</h2>
+<div class="tw"><table><thead><tr><th>対象</th><th>選定</th><th>状態</th><th>補足</th></tr></thead><tbody><tr><td class="">api・worker</td><td class="">Python 3.13、FastAPI、SQLAlchemy 2、Alembic</td><td class=""><span class="pill tmp">仮</span></td><td class="">統合基盤の標準に合わせる</td></tr><tr><td class="">データベース</td><td class="">PostgreSQL 18</td><td class=""><span class="pill tmp">仮</span></td><td class="">同上</td></tr><tr><td class="">仕事の待ち行列</td><td class="">PostgreSQLの表（Procrastinate など）</td><td class=""><span class="pill tmp">仮</span></td><td class="">別の部品を増やさない</td></tr><tr><td class="">画面</td><td class="">TypeScript、Vite。描画は素のSVGとDOM。枠組みは足さない</td><td class=""><span class="pill tmp">仮</span></td><td class="">サンプルの描画を部品に分けるだけにする。ADRで確定する</td></tr><tr><td class="">音</td><td class="">Web Audio API でその場で合成</td><td class=""><span class="pill ok">決定</span></td><td class="">音声ファイルを持たない</td></tr><tr><td class="">入口</td><td class="">Cloudflare Access、cloudflared</td><td class=""><span class="pill ok">決定</span></td><td class="">本人確認の元と二要素の手段は判断シート</td></tr><tr><td class="">生成AI</td><td class="">会社が認めたサービス</td><td class=""><span class="pill open">未決</span></td><td class="">ai-portの中だけが知る</td></tr><tr><td class="">配置</td><td class="">Docker Compose（社内サーバー）</td><td class=""><span class="pill tmp">仮</span></td><td class="">A-05</td></tr><tr><td class="">試験</td><td class="">pytest、Playwright</td><td class=""><span class="pill tmp">仮</span></td><td class="">見た目の比較を含む</td></tr></tbody></table></div>
+</section><section id="c5"><h2><span class="no">5</span>認証と認可</h2>
+<h3><span class="no">5.1</span>人のログイン</h3>
+<ol>
+<li>利用者が画面を開くと、Cloudflareがログインを求める。本人確認の元（仮：Entra ID）と二要素を通る。</li>
+<li>Cloudflareは、通った要求に署名つきトークン（JWT）を付けて、トンネルの先のアプリに渡す。要求のヘッダー <code>Cf-Access-Jwt-Assertion</code> に入る。</li>
+<li>apiは、要求ごとに次を確かめる。1つでも合わなければ 401 を返す。</li>
+</ol>
+<div class="tw"><table><thead><tr><th>確かめること</th><th>方法</th></tr></thead><tbody><tr><td class="">署名</td><td class="">Cloudflareのチームの公開鍵で検証する。公開鍵は <code>https://&lt;チーム名&gt;.cloudflareaccess.com/cdn-cgi/access/certs</code> から取り、キーIDで選ぶ。鍵は入れ替わるため、取得した結果は短い時間だけ持つ</td></tr><tr><td class="">宛先</td><td class=""><code>aud</code> に、このアプリのAUDタグが含まれる</td></tr><tr><td class="">発行元</td><td class=""><code>iss</code> が、チームのドメインである</td></tr><tr><td class="">期限</td><td class=""><code>exp</code> を過ぎていない</td></tr></tbody></table></div>
+<ol>
+<li>トークンの <code>sub</code>（なければ <code>email</code>）で、人の表を引く。なければ「利用の登録がありません」。</li>
+<li>役割の割り当てを読み、要求ごとの文脈（誰が、どの役割で）をつくる。</li>
+</ol>
+<h3><span class="no">5.2</span>AIエージェントのログイン</h3>
+<ul>
+<li>エージェントは、Cloudflareのサービストークン（Client ID と Client Secret）で入口を通る。入口の設定では、動作を Service Auth にした決まりを別に置く。</li>
+<li>サービストークンで通った要求のトークンは、<code>sub</code> が空で、<code>common_name</code> に Client ID が入る。apiは、これをエージェントのアカウント表と照合する。</li>
+<li>エージェントの要求は、<code>/api/v1/agent/</code> で始まる宛先だけを受け付ける。人の宛先に来たら 403 を返す。逆も同じ。</li>
+<li>Client Secret は、鍵の置き場に入れる。入れ替えの手順を runbook に書く。</li>
+</ul>
+<div class="call note"><b>注</b><p>ヘッダーの名前、公開鍵の場所、サービストークンの動きは、Cloudflareの公式資料（Validate JWTs、Application token、Service tokens）を2026年11月12日に確認した内容にもとづく。設定の画面や既定の動きは変わることがあるため、構築のときにもう一度確かめる。</p></div>
+<h3><span class="no">5.3</span>認可</h3>
+<ul>
+<li>権限の表（詳細仕様書13章）を、apiの <code>policy/</code> に1つの表として持つ。宛先ごとに「操作の名前」を決め、表にない組み合わせは拒否する。</li>
+<li>「自」「担」は、データの持ち主・担当と、要求した人を比べて判定する。担当は、認定者の表と上司の表から引く。</li>
+<li>認める、承認する、同意する、権限を付ける操作は、人の文脈でなければ受け付けない。</li>
+<li>データベースへの接続を、人用（<code>mscb_person</code>）とエージェント用（<code>mscb_agent</code>）に分ける。エージェントの要求とworkerは、エージェント用の接続だけを使う。エージェント用の接続には、6章のとおり、書けない表がある。</li>
+</ul>
+<h3><span class="no">5.4</span>そのほかの守り</h3>
+<div class="tw"><table><thead><tr><th>項目</th><th>設計</th></tr></thead><tbody><tr><td class="">入口を通らないアクセス</td><td class="">apiとwebは、トンネルと同じ内側の網にだけ口を開く。社内の網からも直接は届かない</td></tr><tr><td class="">書き込みのなりすまし</td><td class="">書き込みの要求には、画面が付ける専用のヘッダーを求め、送り元（Origin）を確かめる</td></tr><tr><td class="">画面への埋め込み</td><td class="">ほかのサイトからの埋め込みを拒否する</td></tr><tr><td class="">外部の読み込み</td><td class="">画面は、自分の入口以外から何も読み込まない。内容の決まり（CSP）で止める</td></tr><tr><td class="">秘密の値</td><td class="">生成AIの鍵はai-portだけ、Client Secretはエージェントの実行環境だけが持つ。レポジトリに入れない</td></tr></tbody></table></div>
+</section><section id="c6"><h2><span class="no">6</span>データベース</h2>
+<h3><span class="no">6.1</span>決まり</h3>
+<div class="tw"><table><thead><tr><th>項目</th><th>決まり</th></tr></thead><tbody><tr><td class="">スキーマ</td><td class=""><code>mscb</code></td></tr><tr><td class="">接続の役</td><td class=""><code>mscb_person</code>（人の要求）、<code>mscb_agent</code>（エージェントの要求とworker）、<code>mscb_ops</code>（版の更新、バックアップ、復元）、<code>mscb_audit</code>（読むだけ）</td></tr><tr><td class="">追記のみ</td><td class=""><code>light_record</code>、<code>battle_turn</code>、<code>audit_log</code> は、更新と削除を引き金（トリガー）で拒否する</td></tr><tr><td class="">削除</td><td class="">アプリの役には、削除の権限を与えない。削除は <code>mscb_ops</code> で、人が行う</td></tr><tr><td class="">主キー</td><td class="">記録はUUID、盤の要素は読める文字の番号（<code>katawaku-6</code> など）</td></tr><tr><td class="">版の更新</td><td class="">Alembic だけで行う</td></tr></tbody></table></div>
+<h3><span class="no">6.2</span>表の定義（主なもの）</h3>
+<pre><code>CREATE SCHEMA IF NOT EXISTS mscb;
+SET search_path = mscb;
+
+-- ===== 人、エージェント、役割 =====
+CREATE TABLE person (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  access_sub    text UNIQUE,                       -- 入口のトークンの sub
+  email         text NOT NULL UNIQUE,
+  display_name  text NOT NULL,
+  dept          text,
+  status        text NOT NULL DEFAULT 'active' CHECK (status IN ('active','suspended','left')),
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE agent_account (
+  id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name              text NOT NULL UNIQUE,
+  access_client_id  text NOT NULL UNIQUE,          -- サービストークンの Client ID
+  operations        text[] NOT NULL,               -- 実行してよい操作の名前
+  enabled           boolean NOT NULL DEFAULT true
+);
+CREATE TABLE role_assignment (
+  person_id   uuid NOT NULL REFERENCES person(id),
+  role        text NOT NULL CHECK (role IN ('learner','supervisor','expert','exec','admin')),
+  granted_by  uuid NOT NULL REFERENCES person(id),
+  granted_at  timestamptz NOT NULL DEFAULT now(),
+  revoked_at  timestamptz,
+  PRIMARY KEY (person_id, role, granted_at)
+);
+CREATE TABLE consent (
+  person_id     uuid NOT NULL REFERENCES person(id),
+  text_version  int NOT NULL,
+  agreed_at     timestamptz NOT NULL DEFAULT now(),
+  withdrawn_at  timestamptz,
+  PRIMARY KEY (person_id, text_version)
+);
+
+-- ===== 盤 =====
+CREATE TABLE board_version (
+  no            int PRIMARY KEY,
+  status        text NOT NULL CHECK (status IN ('draft','pending','approved','published')),
+  note          text NOT NULL,
+  approved_by   uuid REFERENCES person(id),
+  approved_at   timestamptz,
+  published_by  uuid REFERENCES person(id),
+  published_at  timestamptz,
+  CHECK (status &lt;&gt; 'published' OR (approved_by IS NOT NULL AND published_by IS NOT NULL))
+);
+CREATE TABLE area (
+  id            text PRIMARY KEY,
+  name          text NOT NULL,
+  alias         text NOT NULL,
+  color         text NOT NULL,
+  center_deg    int NOT NULL,
+  born_version  int NOT NULL REFERENCES board_version(no)
+);
+CREATE TABLE field (
+  id       text PRIMARY KEY,
+  area_id  text NOT NULL REFERENCES area(id),
+  name     text NOT NULL,
+  sort     int NOT NULL
+);
+CREATE TABLE crystal (
+  id            text PRIMARY KEY,
+  field_id      text NOT NULL REFERENCES field(id),
+  sort          int NOT NULL,
+  name          text NOT NULL,
+  learn         text NOT NULL DEFAULT '',
+  origin        text NOT NULL DEFAULT 'normal' CHECK (origin IN ('normal','era','tacit')),
+  deep          boolean NOT NULL DEFAULT false,
+  born_version  int NOT NULL REFERENCES board_version(no),
+  fade_version  int REFERENCES board_version(no),
+  gone_version  int REFERENCES board_version(no),
+  CHECK (gone_version IS NULL OR (fade_version IS NOT NULL AND gone_version &gt; fade_version))
+);
+
+-- ===== 認定と灯 =====
+CREATE TABLE cert_request (
+  id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  learner_id     uuid NOT NULL REFERENCES person(id),
+  crystal_id     text NOT NULL REFERENCES crystal(id),
+  light          smallint NOT NULL CHECK (light BETWEEN 1 AND 4),
+  kind           text NOT NULL CHECK (kind IN ('battle','practice','teaching','initial')),
+  evidence       jsonb NOT NULL,
+  status         text NOT NULL DEFAULT 'submitted'
+                 CHECK (status IN ('submitted','waiting','certified','returned','withdrawn')),
+  sheet          jsonb,                             -- 認定票（エージェントが書く）
+  decided_by     uuid REFERENCES person(id),
+  decided_at     timestamptz,
+  return_reason  text,
+  created_at     timestamptz NOT NULL DEFAULT now(),
+  CHECK (decided_by IS NULL OR decided_by &lt;&gt; learner_id),
+  CHECK (status &lt;&gt; 'returned' OR return_reason IS NOT NULL)
+);
+CREATE UNIQUE INDEX cert_request_open_uq ON cert_request (learner_id, crystal_id, light)
+  WHERE status IN ('submitted','waiting');
+
+CREATE TABLE light_record (
+  id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  learner_id    uuid NOT NULL REFERENCES person(id),
+  crystal_id    text NOT NULL REFERENCES crystal(id),
+  light         smallint NOT NULL CHECK (light BETWEEN 1 AND 4),
+  request_id    uuid NOT NULL REFERENCES cert_request(id),
+  certified_by  uuid NOT NULL REFERENCES person(id),
+  certified_at  timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (learner_id, crystal_id, light),
+  CHECK (certified_by &lt;&gt; learner_id)
+);
+
+-- ===== 戦い =====
+CREATE TABLE battle_def (
+  id            text NOT NULL,
+  version       int NOT NULL,
+  crystal_id    text NOT NULL REFERENCES crystal(id),
+  light         smallint NOT NULL CHECK (light IN (1, 3)),
+  foe_name      text NOT NULL,
+  art           text NOT NULL,
+  intro         text NOT NULL,
+  hp            int NOT NULL CHECK (hp &gt; 0),
+  tech_ids      text[] NOT NULL CHECK (cardinality(tech_ids) = 6),
+  status        text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','confirmed','retired')),
+  confirmed_by  uuid REFERENCES person(id),
+  confirmed_at  timestamptz,
+  PRIMARY KEY (id, version),
+  CHECK (status = 'draft' OR confirmed_by IS NOT NULL)
+);
+CREATE TABLE battle_stance (
+  battle_id       text NOT NULL,
+  battle_version  int NOT NULL,
+  no              smallint NOT NULL CHECK (no BETWEEN 0 AND 2),
+  name            text NOT NULL,
+  omen            text NOT NULL,
+  weak_ids        text[] NOT NULL CHECK (cardinality(weak_ids) BETWEEN 1 AND 3),
+  damage          int NOT NULL CHECK (damage &gt; 0),
+  why             text NOT NULL,
+  PRIMARY KEY (battle_id, battle_version, no),
+  FOREIGN KEY (battle_id, battle_version) REFERENCES battle_def (id, version)
+);
+CREATE TABLE battle_run (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  learner_id      uuid NOT NULL REFERENCES person(id),
+  battle_id       text NOT NULL,
+  battle_version  int NOT NULL,
+  state           jsonb NOT NULL,                  -- 体力、品質、気力、残りの回数、手番
+  status          text NOT NULL DEFAULT 'playing' CHECK (status IN ('playing','won','lost','fled')),
+  started_at      timestamptz NOT NULL DEFAULT now(),
+  finished_at     timestamptz,
+  FOREIGN KEY (battle_id, battle_version) REFERENCES battle_def (id, version)
+);
+CREATE TABLE battle_turn (
+  run_id     uuid NOT NULL REFERENCES battle_run(id),
+  no         int NOT NULL,
+  stance_no  smallint NOT NULL,
+  action     text NOT NULL CHECK (action IN ('tech','guard','ally','book')),
+  tech_id    text,
+  stop_pos   numeric(4,3) CHECK (stop_pos BETWEEN 0 AND 1),
+  dealt      int NOT NULL DEFAULT 0,
+  taken      int NOT NULL DEFAULT 0,
+  PRIMARY KEY (run_id, no)
+);
+
+-- ===== 種 =====
+CREATE TABLE seed (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id      uuid NOT NULL REFERENCES person(id),
+  field_id      text NOT NULL REFERENCES field(id),
+  body          text NOT NULL CHECK (char_length(body) &lt;= 200),
+  source_label  text NOT NULL,
+  status        text NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting','bear','decline','crystal')),
+  decided_at    timestamptz
+);
+
+-- ===== 操作ログ =====
+CREATE TABLE audit_log (
+  id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  at          timestamptz NOT NULL DEFAULT now(),
+  actor_kind  text NOT NULL CHECK (actor_kind IN ('person','agent','system')),
+  actor_id    text NOT NULL,
+  action      text NOT NULL,
+  target      jsonb NOT NULL,
+  result      text NOT NULL CHECK (result IN ('ok','denied','error')),
+  prev_hash   char(64),
+  hash        char(64) NOT NULL UNIQUE
+);
+
+-- ===== 追記のみ =====
+CREATE FUNCTION forbid_change() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'append-only: % on %', TG_OP, TG_TABLE_NAME USING ERRCODE = 'insufficient_privilege';
+END $$;
+CREATE TRIGGER t_light_ro  BEFORE UPDATE OR DELETE ON light_record FOR EACH ROW EXECUTE FUNCTION forbid_change();
+CREATE TRIGGER t_turn_ro   BEFORE UPDATE OR DELETE ON battle_turn  FOR EACH ROW EXECUTE FUNCTION forbid_change();
+CREATE TRIGGER t_audit_ro  BEFORE UPDATE OR DELETE ON audit_log    FOR EACH ROW EXECUTE FUNCTION forbid_change();
+
+-- ===== 灯は1つめから順に =====
+CREATE FUNCTION light_in_order() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.light &gt; 1 AND NOT EXISTS (
+       SELECT 1 FROM light_record
+        WHERE learner_id = NEW.learner_id AND crystal_id = NEW.crystal_id AND light = NEW.light - 1) THEN
+    RAISE EXCEPTION 'light % needs light %', NEW.light, NEW.light - 1 USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER t_light_order BEFORE INSERT ON light_record FOR EACH ROW EXECUTE FUNCTION light_in_order();
+
+-- ===== 接続の役ごとの権限 =====
+GRANT USAGE ON SCHEMA mscb TO mscb_person, mscb_agent, mscb_audit;
+
+GRANT SELECT ON ALL TABLES IN SCHEMA mscb TO mscb_person;
+GRANT INSERT, UPDATE ON person, role_assignment, consent, cert_request, battle_run, seed, board_version TO mscb_person;
+GRANT INSERT ON light_record, battle_turn, audit_log TO mscb_person;
+
+GRANT SELECT ON area, field, crystal, board_version, battle_def, battle_stance,
+                cert_request, battle_run, battle_turn, light_record, seed TO mscb_agent;
+GRANT UPDATE (sheet, status) ON cert_request TO mscb_agent;      -- 認定票を書き、確認待ちに進めるだけ
+GRANT INSERT ON seed, battle_def, battle_stance, audit_log TO mscb_agent;
+-- mscb_agent には、light_record・role_assignment・consent・person への書き込みを与えない
+
+GRANT SELECT ON audit_log, light_record, cert_request, role_assignment TO mscb_audit;</code></pre>
+<h3><span class="no">6.3</span>補足</h3>
+<ul>
+<li>上の定義は主な表だけを示した。認定者の表、上司の表、自己申告、公開の設定、相談の申し込み、導きの線、更新の項目、誤りの報告、利用者の設定、AIの仕事と呼び出しは、同じ決まりでつくる。</li>
+<li><code>cert_request.status</code> をエージェントが変えられるのは、<code>submitted</code> から <code>waiting</code> だけ。それ以外の変化は、引き金で拒否する。この引き金は、上の抜粋には入れていない（<code>certified</code> への変化は、人用の接続でも、<code>light_record</code> への追記と同じ処理の中でしか行わない）。</li>
+<li>操作ログの <code>hash</code> は、前の行の <code>hash</code> と自分の内容から計算する。途中を書き換えると、後ろの行と合わなくなる。</li>
+<li>人数の集計（技術の見取り図）は、<code>light_record</code> から数える見え方（ビュー）でつくる。エージェントには、この見え方だけを読ませ、個人の行を読ませない設計に、MVPで切り替える。</li>
+</ul>
+<div class="call note"><b>注</b><p>定義は、PostgreSQLの構文解析（pglast）に通して、構文に誤りがないことを確かめた。実際のデータベースで動かす確認（引き金と権限の動き）は、構築のときに行う。</p></div>
+</section><section id="c7"><h2><span class="no">7</span>API</h2>
+<h3><span class="no">7.1</span>共通</h3>
+<div class="tw"><table><thead><tr><th>項目</th><th>設計</th></tr></thead><tbody><tr><td class="">宛先</td><td class=""><code>/api/v1/</code>。人は <code>/api/v1/…</code>、エージェントは <code>/api/v1/agent/…</code></td></tr><tr><td class="">形式</td><td class="">JSON。日時は ISO 8601（日本時間の差つき）</td></tr><tr><td class="">誤り</td><td class=""><code>{"code": "…", "message": "…"}</code>。画面は <code>code</code> で言葉を選ぶ</td></tr><tr><td class="">書き込み</td><td class="">専用のヘッダーを必須にする。二重の送信を防ぐため、申請と認定には一度きりの鍵（<code>Idempotency-Key</code>）を付ける</td></tr><tr><td class="">版</td><td class="">盤を返す応答には、版の番号を付ける。画面は、番号が変わったら盤を取り直す</td></tr></tbody></table></div>
+<h3><span class="no">7.2</span>宛先の一覧</h3>
+<div class="tw"><table><thead><tr><th>方法と宛先</th><th>内容</th><th>役割</th></tr></thead><tbody><tr class="grp"><td colspan="3">自分</td></tr><tr><td class="">GET /me</td><td class="">役割、同意が要るか、設定、表示名</td><td class="">すべて</td></tr><tr><td class="">POST /me/consent</td><td class="">同意する</td><td class="">すべて</td></tr><tr><td class="">PUT /me/profile</td><td class="">専攻学科、現場経験</td><td class="">本人</td></tr><tr><td class="">PUT /me/settings</td><td class="">音、動き、集中の輪</td><td class="">すべて</td></tr><tr class="grp"><td colspan="3">盤</td></tr><tr><td class="">GET /board</td><td class="">表示する版の領域・分野・結晶、自分の灯、確認待ち。<code>?version=</code> で版を選ぶ</td><td class="">すべて</td></tr><tr><td class="">GET /board/versions</td><td class="">版の一覧</td><td class="">経営・WG、管理者</td></tr><tr><td class="">GET /crystals/{id}</td><td class="">説明、4つの灯の状態、関わる戦い、師匠、既存の教育の修了</td><td class="">すべて</td></tr><tr class="grp"><td colspan="3">こうなりたい</td></tr><tr><td class="">POST /wish</td><td class="">なりたい姿を送り、提案を受け取る</td><td class="">本人</td></tr><tr><td class="">GET /wish/latest　DELETE /wish/latest</td><td class="">最後の提案を取る、消す</td><td class="">本人</td></tr><tr class="grp"><td colspan="3">戦い</td></tr><tr><td class="">GET /battles</td><td class="">戦いの一覧と、自分の状態</td><td class="">本人</td></tr><tr><td class="">POST /battles/{id}/runs</td><td class="">戦いを始める</td><td class="">本人</td></tr><tr><td class="">POST /battle-runs/{run}/actions</td><td class="">行動を送る（技、守る、基準書、助太刀、退く）。次の状態を返す</td><td class="">本人</td></tr><tr><td class="">GET /battle-runs/{run}</td><td class="">記録</td><td class="">本人、担当の専門者</td></tr><tr class="grp"><td colspan="3">認定</td></tr><tr><td class="">POST /cert-requests</td><td class="">申請する（戦いの記録、実績）</td><td class="">本人</td></tr><tr><td class="">GET /cert-requests</td><td class="">自分の申請、または自分が確かめる申請</td><td class="">本人、上司、専門者</td></tr><tr><td class="">POST /cert-requests/{id}/certify</td><td class="">妥当と認める。灯の履歴に追記する</td><td class="">上司、専門者</td></tr><tr><td class="">POST /cert-requests/{id}/return</td><td class="">差し戻す（理由）</td><td class="">上司、専門者</td></tr><tr><td class="">POST /cert-requests/{id}/withdraw</td><td class="">取り下げる</td><td class="">本人</td></tr><tr class="grp"><td colspan="3">師匠、種、見取り図</td></tr><tr><td class="">GET /mentors/search?q=</td><td class="">相談先を探す</td><td class="">本人、上司、専門者</td></tr><tr><td class="">PUT /me/mentor-profile</td><td class="">公開の設定</td><td class="">すべて</td></tr><tr><td class="">POST /consults</td><td class="">相談を申し込む</td><td class="">本人</td></tr><tr><td class="">GET /seeds　POST /seeds/{id}/decision</td><td class="">種の一覧、生み出す・生み出さない・戻す</td><td class="">専門者</td></tr><tr><td class="">GET /map</td><td class="">区分ごとの数と一覧</td><td class="">経営・WG、管理者</td></tr><tr class="grp"><td colspan="3">盤の更新</td></tr><tr><td class="">GET /board/changes　POST /board/changes</td><td class="">更新案</td><td class="">専門者、経営・WG</td></tr><tr><td class="">POST /board/versions/{no}/approve</td><td class="">承認する</td><td class="">経営・WG</td></tr><tr><td class="">POST /board/versions/{no}/publish　…/rollback</td><td class="">公開する、戻す</td><td class="">管理者</td></tr><tr class="grp"><td colspan="3">管理</td></tr><tr><td class="">GET /admin/people　PUT /admin/roles　PUT /admin/certifiers</td><td class="">役割、認定者、上司</td><td class="">管理者</td></tr><tr><td class="">GET /admin/audit</td><td class="">操作ログ</td><td class="">管理者</td></tr><tr><td class="">PUT /admin/ai-switches</td><td class="">AIを止める、動かす</td><td class="">管理者</td></tr><tr><td class="">POST /admin/imports/{id}/approve</td><td class="">取り込みを承認する</td><td class="">管理者</td></tr><tr><td class="">POST /reports</td><td class="">誤りを報告する</td><td class="">すべて</td></tr><tr class="grp"><td colspan="3">エージェント</td></tr><tr><td class="">POST /agent/cert-requests/{id}/sheet</td><td class="">認定票を書く</td><td class="">エージェント</td></tr><tr><td class="">POST /agent/seeds</td><td class="">種を登録する</td><td class="">エージェント</td></tr><tr><td class="">POST /agent/board/changes</td><td class="">盤の更新案を出す</td><td class="">エージェント</td></tr><tr><td class="">POST /agent/battle-defs</td><td class="">戦いの下書きを出す</td><td class="">エージェント</td></tr><tr><td class="">POST /agent/imports</td><td class="">修了記録の検査結果を出す</td><td class="">エージェント</td></tr><tr><td class="">GET /agent/map</td><td class="">集計を読む</td><td class="">エージェント</td></tr></tbody></table></div>
+<h3><span class="no">7.3</span>やりとりの例</h3>
+<pre><code>POST /api/v1/battle-runs/0194c2…/actions
+{ "action": "tech", "tech_id": "concrete-4", "stop_pos": 0.52 }
+
+→ 200
+{
+  "turn": 0,
+  "stance": { "no": 0, "name": "時を奪う" },
+  "dealt": 90, "match": true, "focus": 1.5,
+  "why": "打重ねの間隔と打込みの段取りを押さえれば、固まる前に次の層を打てる。",
+  "taken": 5,
+  "state": { "foe_hp": 150, "quality": 95, "spirit": 5, "book": 2, "ally": 1, "turn": 1 },
+  "next_stance": { "no": 1, "name": "層を裂く", "omen": "上下の層の境目に、すき間が走る。" },
+  "status": "playing"
+}</code></pre>
+<p>例は、灯が3つの結晶で、構えに合う技を、集中1.5で放った場合。手ごたえは (12＋6×3)×2×1.5＝90、受ける攻めは 20×0.25＝5。手ごたえの早見表を示す。</p>
+<div class="tw"><table><thead><tr><th>灯</th><th>合う技・集中1.5</th><th>合う技・集中1.0</th><th>合わない技・集中1.0</th></tr></thead><tbody><tr><td class="">1</td><td class="">54</td><td class="">36</td><td class="">18</td></tr><tr><td class="">2</td><td class="">72</td><td class="">48</td><td class="">24</td></tr><tr><td class="">3</td><td class="">90</td><td class="">60</td><td class="">30</td></tr><tr><td class="">4</td><td class="">108</td><td class="">72</td><td class="">36</td></tr></tbody></table></div>
+</section><section id="c8"><h2><span class="no">8</span>主な処理</h2>
+<h3><span class="no">8.1</span>戦いの1手（api）</h3>
+<pre><code>def act(run, action):
+    s = run.state                     # 行をロックして読む
+    assert run.status == "playing"
+    stance = run.battle.stances[s.turn % 3]
+    if action.kind == "book":         # 基準書：手番は進まない
+        require(s.book &gt; 0); s.book -= 1
+        return reveal(stance.weak_ids)
+    if action.kind == "tech":
+        lights = lights_of(run.learner, action.tech_id)      # 灯の履歴から数える
+        require(action.tech_id in run.battle.tech_ids and lights &gt; 0 and s.spirit &gt;= 3)
+        focus = 1.0 if run.no_focus else focus_of(action.stop_pos)   # 1.5 / 1.0 / 0.7
+        match = action.tech_id in stance.weak_ids
+        dealt = round((12 + 6 * lights) * (2 if match else 1) * focus)
+        s.spirit -= 3; s.foe_hp -= dealt; k = 0.25 if match else 1.0
+    elif action.kind == "guard":
+        s.spirit = min(10, s.spirit + 3); dealt = 0; k = 0.5
+    elif action.kind == "ally":
+        require(s.ally &gt; 0); s.ally -= 1; dealt = 60; s.foe_hp -= 60; k = 0.0
+    taken = 0
+    if s.foe_hp &gt; 0:
+        taken = round(stance.damage * k); s.quality -= taken
+    append_turn(run, s.turn, stance.no, action, dealt, taken)        # 追記のみ
+    if s.foe_hp &lt;= 0:   finish(run, "won")
+    elif s.quality &lt;= 0: finish(run, "lost")
+    else: s.turn += 1; s.spirit = min(10, s.spirit + 2)
+    return result(run, dealt, taken)</code></pre>
+<h3><span class="no">8.2</span>認める（api、1つのまとまりで行う）</h3>
+<ol>
+<li>申請を、行をロックして読む。状態が「確認待ち」であること。</li>
+<li>要求した人が、この申請の担当（分野の認定者、または本人の上司）であること。本人でないこと。</li>
+<li>対象の灯が、次にともす灯であること（1つ前の灯がある）。</li>
+<li>申請を「認定」にし、<code>light_record</code> に1行追記する。</li>
+<li>操作ログに追記する。</li>
+<li>ここまでを1つのまとまり（トランザクション）で行い、どれかが失敗したら、すべて取り消す。</li>
+</ol>
+<h3><span class="no">8.3</span>盤の配置</h3>
+<p>結晶の座標は保存しない。apiは、版に含まれる領域・分野・結晶を並び順つきで返し、webが詳細仕様書2章の規則で座標を計算する。計算の部品は、サンプル V2.0 の処理をそのまま移し、同じ入力で同じ座標になることを試験で確かめる。</p>
+<h3><span class="no">8.4</span>見回り（worker）</h3>
+<div class="tw"><table><thead><tr><th>仕事</th><th>間隔</th><th>内容</th></tr></thead><tbody><tr><td class="">認定票の作成</td><td class="">申請のたび</td><td class="">AIの仕事を投入する。10分でできなければ、認定票なしで確認待ちに進める</td></tr><tr><td class="">確認待ちの見回り</td><td class="">1日1回</td><td class="">14日を超えた申請に印を付ける</td></tr><tr><td class="">集計</td><td class="">灯の追記のたび</td><td class="">技術の見取り図を数え直す</td></tr><tr><td class="">保持の期限</td><td class="">1日1回</td><td class="">期限を過ぎた記録の一覧をつくり、管理者に出す。削除は人が行う</td></tr><tr><td class="">操作ログの確かめ</td><td class="">1日1回</td><td class=""><code>hash</code> のつながりを確かめる</td></tr></tbody></table></div>
+</section><section id="c9"><h2><span class="no">9</span>設定値</h2>
+<div class="tw"><table><thead><tr><th>名前</th><th>初期値</th><th>説明</th></tr></thead><tbody><tr><td class="">MSCB_ACCESS_TEAM_DOMAIN</td><td class="">—</td><td class="">Cloudflareのチームのドメイン</td></tr><tr><td class="">MSCB_ACCESS_AUD</td><td class="">—</td><td class="">このアプリのAUDタグ</td></tr><tr><td class="">MSCB_ACCESS_CERTS_TTL_S</td><td class="">600</td><td class="">公開鍵を持っておく秒数</td></tr><tr><td class="">MSCB_DB_DSN_PERSON　MSCB_DB_DSN_AGENT</td><td class="">—</td><td class="">接続先（役ごと）。鍵の置き場から読む</td></tr><tr><td class="">MSCB_AI_ENABLED</td><td class="">true</td><td class="">AI全体のスイッチ。画面の管理からも変えられる</td></tr><tr><td class="">MSCB_AI_TIMEOUT_S</td><td class="">10</td><td class="">AIの応答を待つ秒数。超えたら規則に切り替える</td></tr><tr><td class="">MSCB_CERT_SHEET_WAIT_MIN</td><td class="">10</td><td class="">認定票を待つ分数</td></tr><tr><td class="">MSCB_CERT_STALE_DAYS</td><td class="">14</td><td class="">確認待ちに印を付ける日数</td></tr><tr><td class="">MSCB_MAP_MIN_PEOPLE</td><td class="">5</td><td class="">実データの集計を出す最少の人数</td></tr><tr><td class="">MSCB_WISH_MAX_STEPS</td><td class="">14</td><td class="">導きの線の上限</td></tr><tr><td class="">MSCB_RETENTION_BATTLE_DAYS　…_AUDIT_MONTHS</td><td class="">365　13</td><td class="">保持の期間（初期値）</td></tr></tbody></table></div>
+<p>戦いの数値（気力、手ごたえの式の係数、集中の区切り）は、設定値ではなく、戦いの決まりの表としてデータベースに持つ。</p>
+</section><section id="c10"><h2><span class="no">10</span>運用</h2>
+<div class="tw"><table><thead><tr><th>項目</th><th>設計</th><th>行う者</th></tr></thead><tbody><tr><td class="">監視</td><td class="">apiとworkerの生死、応答の時間、誤りの割合、待ち行列の長さ、AIの失敗と切り替えの回数、バックアップの成否</td><td class="">エージェント（知らせる）、人（判断する）</td></tr><tr><td class="">バックアップ</td><td class="">毎日、データベースの全体を別の置き場へ。実証実験は7世代</td><td class="">エージェント</td></tr><tr><td class="">復元</td><td class="">runbookの手順で行う。年に1度、訓練する</td><td class="">人（管理者）</td></tr><tr><td class="">版の反映</td><td class="">検証の環境へはエージェントが反映する。本番へは、人が承認してから反映する</td><td class="">エージェント、人</td></tr><tr><td class="">止める</td><td class="">AIの停止は画面の管理から。全体の停止は、入口の設定で行う</td><td class="">人（管理者）</td></tr><tr><td class="">鍵の入れ替え</td><td class="">サービストークンと生成AIの鍵。期限の前に入れ替える</td><td class="">人（管理者）</td></tr></tbody></table></div>
+</section><section id="c11"><h2><span class="no">11</span>配置と確かめの流れ</h2>
+<h3><span class="no">11.1</span>配置（社内サーバー、仮）</h3>
+<pre><code># deploy/onprem/compose.yaml（要点）
+services:
+  cloudflared:            # 外向きのトンネルだけ。口は開けない
+    networks: [edge]
+  web:                    # 画面の配信
+    networks: [edge]
+    read_only: true
+  api:
+    networks: [edge, core]
+    read_only: true
+  worker:
+    networks: [core, ai]
+    read_only: true
+  ai-port:
+    networks: [ai, egress-ai]   # egress-ai：生成AIの宛先だけを通す
+    read_only: true
+  db:
+    networks: [core]
+    volumes: [dbdata:/var/lib/postgresql]
+networks:
+  edge: { internal: true }
+  core: { internal: true }
+  ai:   { internal: true }
+  egress-ai: {}</code></pre>
+<h3><span class="no">11.2</span>確かめの流れ（CI）</h3>
+<div class="tw"><table><thead><tr><th>段</th><th>内容</th></tr></thead><tbody><tr><td class="">書き方</td><td class="">Ruff、mypy、TypeScriptの型</td></tr><tr><td class="">部品</td><td class="">pytest（権限の表、戦いの式、状態の移り変わり、トークンの検証）、画面の部品（盤の配置がサンプルと同じ座標になる）</td></tr><tr><td class="">データベース</td><td class="">空から最新まで版を上げる。引き金と権限（エージェント用の接続で灯の履歴に書けない）を確かめる</td></tr><tr><td class="">通し</td><td class="">Playwright。3つの役割で、戦い→申請→認定→点灯。幅390pxと1320px</td></tr><tr><td class="">見た目</td><td class="">同じデータを入れた画面と、サンプル V2.0 の画面を重ねて比べる</td></tr><tr><td class="">AI</td><td class="">評価セットを流し、合格ラインを満たすこと（指示文、生成AI、検査を変えたとき）</td></tr><tr><td class="">守り</td><td class="">依存の検査、秘密の値の検査、画面が外部を読み込まないことの検査</td></tr></tbody></table></div>
+</section><section id="c12"><h2><span class="no">12</span>試験</h2>
+<div class="tw"><table><thead><tr><th>番号</th><th>要件</th><th>行うこと</th><th>期待する結果</th></tr></thead><tbody><tr><td class="id">TC-01</td><td class="">SEC-01</td><td class="">トンネルを通さず、内側の網の外からapiに要求する</td><td class="">届かない</td></tr><tr><td class="id">TC-02</td><td class="">SEC-02</td><td class="">トークンなし、期限切れ、別のアプリのAUD、署名を1文字変えたもので要求する</td><td class="">すべて 401</td></tr><tr><td class="id">TC-03</td><td class="">SEC-03</td><td class="">入口は通るが、役割のない人で開く</td><td class="">「利用の登録がありません」。盤のデータは返らない</td></tr><tr><td class="id">TC-04</td><td class="">AR-02</td><td class="">エージェントのアカウントで、認める・役割の付与・同意・公開設定・削除の宛先を呼ぶ</td><td class="">すべて 403。操作ログに「拒否」が残る</td></tr><tr><td class="id">TC-05</td><td class="">SEC-05</td><td class="">エージェント用の接続で、<code>light_record</code> に直接書き込む</td><td class="">データベースが拒否する</td></tr><tr><td class="id">TC-06</td><td class="">SEC-06</td><td class=""><code>light_record</code>、<code>audit_log</code> を更新・削除する</td><td class="">引き金が拒否する</td></tr><tr><td class="id">TC-07</td><td class="">FR-RT-05</td><td class="">自分の申請を、自分で認める</td><td class="">403。データベースの制約でも拒否する</td></tr><tr><td class="id">TC-08</td><td class="">SP-LT-01</td><td class="">1つめの灯がない結晶に、2つめの灯を追記する</td><td class="">引き金が拒否する</td></tr><tr><td class="id">TC-09</td><td class="">SP-BT-02</td><td class="">灯1〜4、合う・合わない、集中3段階の組み合わせで技を放つ</td><td class="">手ごたえが7章の早見表と一致する</td></tr><tr><td class="id">TC-10</td><td class="">FR-BT-06</td><td class="">戦いに勝つ</td><td class="">灯は増えない。申請ができる</td></tr><tr><td class="id">TC-11</td><td class="">FR-RT-03</td><td class="">専門者が認める</td><td class="">灯が1つ増え、本人の画面で結晶が光る。操作ログに残る</td></tr><tr><td class="id">TC-12</td><td class="">SP-BD-01</td><td class="">サンプルと同じ盤のデータを入れる</td><td class="">66個の結晶の座標が、サンプルと小数第1位まで一致する</td></tr><tr><td class="id">TC-13</td><td class="">FR-ER-03</td><td class="">版を進め、前の版に戻す</td><td class="">盤が戻る。灯の履歴は残る</td></tr><tr><td class="id">TC-14</td><td class="">SP-MP-06</td><td class="">数える対象が5名未満で、技術の見取り図を開く</td><td class="">実データの集計が出ない</td></tr><tr><td class="id">TC-15</td><td class="">AR-09</td><td class="">AIを止めて、なりたい姿を送る</td><td class="">規則による提案が返り、その旨が出る</td></tr><tr><td class="id">TC-16</td><td class="">FR-MT-02</td><td class="">師匠が公開を取り下げた直後に探す</td><td class="">出てこない</td></tr><tr><td class="id">TC-17</td><td class="">NFR-01</td><td class="">iPhoneで盤を開く</td><td class="">3秒以内に表示が終わる</td></tr><tr><td class="id">TC-18</td><td class="">UR-01</td><td class="">見た目の比較</td><td class="">差が、決めた範囲に収まる</td></tr></tbody></table></div>
+</section><section id="c13"><h2><span class="no">13</span>未決事項</h2>
+<div class="tw"><table><thead><tr><th>番号</th><th>項目</th><th>影響する箇所</th></tr></thead><tbody><tr><td class="id">O-11</td><td class="">置き場所（A-05）</td><td class="">11章。apiより内側は変わらない</td></tr><tr><td class="id">O-12</td><td class="">画面の枠組みを足さない方針でよいか</td><td class="">3章、4章。ADRで確定する</td></tr><tr><td class="id">O-13</td><td class="">仕事の待ち行列の部品</td><td class="">4章</td></tr><tr><td class="id">O-14</td><td class="">技術の見取り図を、エージェントに集計だけ読ませる切り替えの時期</td><td class="">6章</td></tr><tr><td class="id">O-15</td><td class="">バックアップの置き場と世代数</td><td class="">10章</td></tr><tr><td class="id">O-16</td><td class="">統合基盤に寄せる場合の、入口とAIの実行の移し方</td><td class="">2章</td></tr></tbody></table></div></section>
+<footer><p>みらい建設スキルツリー「技晶盤」 詳細設計書 V1.0（MSCB-DD-001）　AX WG 検討用　2026年11月12日</p>
+<p>本書は構想段階の設計案です。<b>仮</b>と記した箇所は、判断シート V1.1 の回答で差し替えます。数値の目標は、実証実験の結果で見直します。サンプルに含まれるデータ、人物、資料名はすべて架空のものです。</p>
+<p>ほかの4つの文書へのリンクは、5つのファイルを同じフォルダーに置いたときに開けます。本資料は生成AIを活用して作成した草案です。この資料は通信を行いません。</p></footer>
+</main></div><script>
+(function(){var t=document.querySelector('nav.toc'),b=document.querySelector('.tocbtn');if(b)b.addEventListener('click',function(){var o=t.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'閉じる':'開く';});
+var as=[].slice.call(document.querySelectorAll('nav.toc a')),ss=as.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function cur(){var y=(window.scrollY||document.documentElement.scrollTop)+120,k=0;ss.forEach(function(s,i){if(s&&s.offsetTop<=y)k=i;});as.forEach(function(a,i){a.classList.toggle('cur',i===k);});}
+var tk=false;window.addEventListener('scroll',function(){if(tk)return;tk=true;requestAnimationFrame(function(){tk=false;cur();});},{passive:true});cur();})();
+</script></body></html>

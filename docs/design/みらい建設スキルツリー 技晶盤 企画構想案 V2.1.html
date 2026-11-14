@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>みらい建設スキルツリー 技晶盤 企画構想案 V2.1</title>
+<style>
+:root{
+  --bg:#070618; --panel:#120e33; --panel2:#17123c; --line:#2f2a66; --line2:#231d55;
+  --tx:#f2eddf; --sub:#aba6cc; --dim:#6f6a94;
+  --blue:#d8b96a; --blue2:#f5e2a8; --cyan:#f5e2a8; --cyanBg:#0d2a22; --amber:#f0b84a; --amberBg:#1d1606; --coral:#ff7a66; --coralBg:#260d09;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","BIZ UDPMincho","Noto Serif CJK JP",serif;
+  --sans:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Noto Sans CJK JP",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);color:var(--tx);background:var(--bg);font-size:15.5px;line-height:1.85}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+.hud{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:8px 20px;background:rgba(7,6,24,.94);border-bottom:1px solid var(--line)}
+.hud b{font-size:13.5px;white-space:nowrap}
+.hud .pg{flex:1;display:flex;align-items:center;gap:10px;min-width:0;font-size:12.5px;color:var(--sub);white-space:nowrap}
+.hud .bar{flex:1;height:6px;border-radius:3px;background:#1d1848;overflow:hidden;max-width:420px}
+.hud .bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:3px;transition:width .4s}
+.hud button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 14px;font-size:12.5px;cursor:pointer;color:var(--sub)}
+.hud button:hover{color:var(--tx);border-color:var(--sub)}
+
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero #poly{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;max-width:1200px;margin:0 auto;padding:44px 24px 18px}
+.hero .doc{font-size:12px;color:#d8b96a;letter-spacing:.14em;margin:0 0 10px}
+.hero h1{font-family:var(--serif);letter-spacing:.08em;font-size:clamp(28px,4.6vw,46px);line-height:1.25;margin:0 0 6px;font-weight:700;letter-spacing:.02em}
+.hero .sub{margin:0;color:#cfc9ea;font-size:clamp(15px,1.9vw,18px)}
+.hero .take{margin:18px 0 0;font-size:clamp(15.5px,1.9vw,18px);max-width:40em;color:#f5e2a8}
+.hero .meta{margin:12px 0 0;font-size:13px;color:#aba6cc}
+.hero .treewrap{position:relative;max-width:1200px;margin:0 auto;padding:0 8px 22px}
+#tree{display:block;width:100%;height:auto}
+#tree text{font-family:var(--sans)}
+#tree a{cursor:pointer}
+#tree .lk{stroke:#35306a;stroke-width:2}
+#tree .lk.on{stroke:var(--cyan);opacity:.75}
+#tree .gem{fill:#1d1848;stroke:var(--blue);stroke-width:1.5}
+#tree .hx{fill:#130f38;stroke:#4c4788;stroke-width:2}
+#tree .ring{fill:none;stroke:#2c2760;stroke-width:1}
+#tree .no{font-size:21px;font-weight:700;fill:#8d88b4;text-anchor:middle;paint-order:stroke;stroke:#0e0b2a;stroke-width:5px}
+#tree .tt{font-size:13px;fill:#aba6cc;text-anchor:middle}
+#tree .nd.on .hx{fill:#2a2160;stroke:var(--cyan)}
+#tree .nd.on .ring{stroke:#8a7440}
+#tree .nd.on .no{fill:#fffaf0}
+#tree .nd.on .tt{fill:#f2eddf}
+#tree .nd.on .glow{opacity:.5}
+#tree .glow{fill:var(--cyan);opacity:0}
+#tree .nd.half .hx{stroke:#8a7440;stroke-dasharray:6 5}
+#tree .nd.half .no{fill:#d9d4f0}
+#tree .nd.half .tt{fill:#d9d4f0}
+#tree .nd.cur .hx{stroke:#fff;stroke-width:3}
+#tree a:hover .hx{stroke:#fff}
+#tree .core .hx{fill:#2f2568;stroke:var(--cyan);stroke-width:2.5}
+#tree .core .no{fill:#fff;font-size:16px}
+.tochips{display:none;flex-wrap:wrap;gap:6px;padding:0 16px 20px;position:relative}
+.tochips a{border:1px solid #3a3470;background:rgba(18,14,51,.8);border-radius:999px;padding:3px 12px;font-size:13px;text-decoration:none;color:#d9d4f0}
+.tochips a.on{border-color:var(--cyan);color:#fff}
+.tochips a.half{border-style:dashed;border-color:#8a7440}
+.treehint{position:relative;text-align:center;font-size:12.5px;color:#aba6cc;margin:-6px 0 0;padding-bottom:16px}
+
+.shell{max-width:980px;margin:0 auto;padding:34px 24px 70px}
+main{counter-reset:c}
+section{margin:0 0 54px;scroll-margin-top:56px;position:relative}
+.endm{position:absolute;left:0;bottom:70px;width:1px;height:1px;pointer-events:none}
+section>h2{font-family:var(--serif);letter-spacing:.06em;color:var(--blue2);counter-increment:c;font-size:24px;line-height:1.45;margin:0 0 6px;font-weight:700}
+section>h2::before{content:counter(c) ". "}
+section.sum>h2{counter-increment:none}
+section.sum>h2::before{content:none}
+.lead{color:var(--sub);margin:0 0 18px;max-width:44em}
+h3{font-family:var(--serif);letter-spacing:.06em;color:var(--blue);font-size:17px;margin:28px 0 8px}
+p{margin:0 0 12px;max-width:46em}
+ul,ol{margin:0 0 12px;padding-left:1.4em;max-width:46em}
+li{margin-bottom:4px}
+.note{font-size:13.5px;color:var(--sub);border-left:2px solid var(--line);padding:2px 0 2px 12px;margin:14px 0;max-width:48em}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sumgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.box b.h{display:block;font-size:16px;margin-bottom:2px}
+.box p{font-size:14.5px;color:var(--sub);margin:0;line-height:1.7}
+.box.k{border-color:#2c7a60} .box.k b.h{color:#6fe6b6}
+.box.i{border-color:#6f6a94}
+.box.l{border-color:#8a7440} .box.l b.h{color:var(--blue2)}
+
+.pass{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px 18px;margin:18px 0 6px}
+.pass .ph{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pass .ph small{display:block;font-size:11px;color:var(--sub);letter-spacing:.08em}
+.pass .ph b{font-size:17px}
+.pill{display:inline-block;font-size:11.5px;background:#211a52;color:#d9d4f0;border-radius:999px;padding:1px 10px;white-space:nowrap}
+.pass .xp{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--sub);margin-top:10px}
+.pass .xp b{font-size:16px;color:var(--tx)}
+.xpbar{height:6px;border-radius:3px;background:#1d1848;overflow:hidden;margin:4px 0 12px}
+.xpbar i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.prow{border:1px solid var(--line2);border-radius:10px;padding:9px 12px 11px;margin-top:8px}
+.prow .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.prow .t b{font-size:15px}
+.prow .t span{font-size:11.5px;color:var(--sub);white-space:nowrap}
+.prow small{display:block;font-size:12.5px;color:var(--sub);margin:1px 0 7px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;height:5px}
+.seg i{background:#1d1848;border-radius:3px}
+.seg i.on{background:var(--blue)}
+.prow.zero{border-color:#4a1d16}
+.prow.zero .t span{color:var(--coral)}
+.pass .lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--sub);margin:12px 0 0}
+.nextq{margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)}
+.nextq .t{display:flex;justify-content:space-between;align-items:center}
+.nextq p{margin:6px 0 10px;font-size:14px;color:var(--sub)}
+.nextq p b{display:block;color:var(--tx);font-size:15px}
+.whitebtn{display:block;text-align:center;background:#eef0f1;color:#0a0c0d;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;text-decoration:none}
+.whitebtn:hover{background:#fff}
+
+.tw{overflow-x:auto;margin:0 0 14px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.65}
+th,td{text-align:left;padding:9px 14px 9px 0;border-top:1px solid var(--line);vertical-align:top}
+tr:first-child th{border-top:0;font-size:13px;color:var(--tx);font-weight:700;white-space:nowrap}
+td{color:#ddd8ec}
+td:first-child{font-weight:700;color:var(--tx)}
+td.n{white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:0 11px;line-height:22px;white-space:nowrap}
+.tag.a{background:#0d2a22;color:#6fe6b6;box-shadow:inset 0 0 0 1px #2c7a60}
+.tag.b{background:var(--amberBg);color:var(--amber);box-shadow:inset 0 0 0 1px #6b5215}
+.tag.c{background:#eef0f1;color:#0a0c0d}
+.tag.u{background:var(--coralBg);color:var(--coral);box-shadow:inset 0 0 0 1px #6a2a20}
+.tag.d{background:#211a52;color:var(--blue2);box-shadow:inset 0 0 0 1px #8a7440}
+
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.kpi div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:13.5px;color:var(--sub);line-height:1.5}
+.kpi b{display:block;font-size:30px;color:var(--tx);font-variant-numeric:tabular-nums;line-height:1.3}
+.hexstrip{margin:4px 0 12px;overflow-x:auto}
+.hexstrip svg{display:block;width:100%;min-width:560px;height:auto}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px;overflow-x:auto}
+.fig svg{display:block;width:100%;min-width:680px;height:auto}
+.fig text{font-family:var(--sans)}
+.here{font-size:13.5px;color:var(--cyan);margin:0 0 8px}
+ol.flow{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:f;max-width:none}
+ol.flow li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;counter-increment:f;margin:0;position:relative}
+ol.flow li:first-child{border-color:var(--cyan);box-shadow:0 0 18px rgba(245,226,168,.2)}
+ol.flow li::before{content:counter(f);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1d1848;color:var(--tx);font-size:12.5px;font-weight:700;margin-right:8px}
+ol.flow li:first-child::before{background:var(--cyan);color:#221a04}
+ol.flow b{font-size:15px}
+ol.flow span{display:block;font-size:13px;color:var(--sub);margin-top:4px;line-height:1.6}
+ol.ask{list-style:none;padding:0;counter-reset:a;max-width:none}
+ol.ask li{counter-increment:a;display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+ol.ask li::before{content:counter(a);width:34px;height:34px;border-radius:50%;background:#1d1848;color:var(--tx);font-weight:700;display:grid;place-items:center}
+ol.ask li.done{border-color:#8a7440}
+ol.ask li.done::before{content:"✓";background:var(--cyan);color:#221a04}
+ol.ask b{display:block}
+ol.ask span{font-size:14px;color:var(--sub)}
+.qchk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub);cursor:pointer;white-space:nowrap}
+.qchk input{width:17px;height:17px;accent-color:var(--cyan)}
+.qprog{font-size:13.5px;color:var(--sub);margin:0 0 10px}
+dl.gls{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+dl.gls div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+dl.gls dt{font-weight:700}
+dl.gls dd{margin:0;font-size:14px;color:var(--sub);line-height:1.65}
+footer{border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--sub)}
+footer p{max-width:none;margin:0 0 4px}
+
+@media (max-width:760px){
+  .grid2,.grid3,.sumgrid,.kpi,dl.gls{grid-template-columns:1fr}
+  ol.flow{grid-template-columns:1fr}
+  ol.ask li{grid-template-columns:38px 1fr}
+  ol.ask .qchk{grid-column:2}
+  .treewrap,.treehint{display:none}
+  .tochips{display:flex}
+  .hud b{display:none}
+}
+@media (prefers-reduced-motion:reduce){.hud .bar i{transition:none}}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--panel2:#fff;--line:#bbb;--line2:#ddd;--tx:#000;--sub:#333;--blue:#1f6fa8;--blue2:#1f6fa8;--cyan:#0b6b62;--cyanBg:#fff;--amber:#7a5200;--amberBg:#fff;--coral:#a3301f;--coralBg:#fff}
+  body{font-size:10.5pt;line-height:1.7}
+  .hud,.treewrap,.treehint,.tochips,#poly,.qchk{display:none}
+  .hero{border-bottom:2px solid #000}
+  .hero .in{padding:0 0 10px}
+  .hero .doc,.hero .sub,.hero .take,.hero .meta{color:#000}
+  td{color:#000}
+  .seg i,.xpbar{background:#ddd}
+  .tag.c,.whitebtn{background:#fff;color:#000;box-shadow:inset 0 0 0 1px #000}
+  .shell{padding:14px 0}
+  section{margin-bottom:26px}
+  .box,.pass,.fig,ol.flow li,ol.ask li,tr,dl.gls div{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  .fig{display:none}
+}
+</style>
+</head>
+<body>
+<div class="hud"><b>みらい建設スキルツリー　企画・構想案</b><div class="pg"><span>読了 <span id="rd">0</span> / 13 章</span><div class="bar" title="章の見出しと終わりの両方が画面に出ると、読了になります"><i id="rdbar"></i></div></div><button id="rdreset" title="読了の記録を消して、数え直す">読了を消す</button><button onclick="window.print()">印刷する</button></div>
+<header class="hero">
+  <svg id="poly" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 760" aria-hidden="true"></svg>
+  <div class="in">
+    <p class="doc">企画・構想案　V2.1</p>
+    <h1>みらい建設スキルツリー</h1>
+    <p class="sub">技晶盤　結晶をともし、盤を育てる、次世代型の人財育成システム</p>
+    <p class="take">結晶に灯をともす楽しさで、技を伝える。盤は暗黙知から生まれ、時代とともに姿を変える。</p>
+    <p class="meta">AX WG 検討用（技術者、経営企画、システム開発）　2026年11月12日</p>
+  </div>
+  <div class="treewrap"><svg id="tree" viewBox="0 0 1200 540" role="navigation" aria-label="章の一覧。結晶を選ぶと、その章へ移動します"></svg></div>
+  <p class="treehint">結晶を選ぶと、その章へ移動します。章を終わりまで読むと灯がともり、読みかけの章は点線になります。</p>
+  <div class="tochips" id="tochips"></div>
+</header>
+<div class="shell">
+<main>
+
+<section class="sum" id="s0">
+  <h2>要約</h2>
+  <p class="lead">この資料は、オフラインサンプル「技晶盤」V2.0 をもとに、WebUIとしてシステム化するための構想をまとめたものです。</p>
+  <div class="sumgrid">
+    <div class="box l"><b class="h">何をつくるか</b><p>技を結晶に見立てた盤。灯をともす楽しさで学びが続き、ベテランの経験が新しい結晶になり、会社は技の偏りが見える。</p></div>
+    <div class="box k"><b class="h">誰が動かすか</b><p>24の業務のうち、10をAIエージェントに任せ、5は人が承認し、9は人が判断する。認定、同意、権限は人に残す。</p></div>
+    <div class="box i"><b class="h">どう始めるか</b><p>型枠・支保工、コンクリート施工、構造計算の3分野、30の結晶を、3名で試す。生成AIは実証実験から使う。</p></div>
+    <div class="box"><b class="h">いま決めたいこと</b><p>判断シートの33問、分担表の再確認、「本人」役と管理者の担当、使う生成AI、実証実験の期間と合格ライン、事業化を調べるか。</p></div>
+  </div>
+  <h3>追加された要望と、その形</h3>
+  <div class="tw"><table>
+    <tr><th>要望</th><th>サンプルでの形</th><th>システム化で要ること</th></tr>
+    <tr><td>結晶が光ると気分が上がる。全部ともしたい</td><td>認定されると結晶が光り、音が鳴る。灯った数をいつも表示する</td><td>音と動きの入切。他人との比較は見せない</td></tr>
+    <tr><td>「こうなりたい」と言うと、技の群れと順番が線で光る</td><td>なりたい姿を入れると、金色の線が順に走る</td><td>生成AIによる読み取りと、順番の根拠の表示</td></tr>
+    <tr><td>階層で深さ、エリアで広さ</td><td>中心から外へ4つの層、円周に領域</td><td>技ごとの層と領域の決め方</td></tr>
+    <tr><td>吸い上げたノウハウから盤が生まれる</td><td>記憶の泉で、語り手が確かめた種が結晶になる</td><td>聞き取りの方法、匿名化、本人の確認</td></tr>
+    <tr><td>盤が広がり、深くなり、不要な技は消える</td><td>時代を進めると、領域が開け、深層が増え、技が風化して消える</td><td>追加と風化の基準、決める人、版の保存</td></tr>
+    <tr><td>クイズではない戦い</td><td>不具合を魔物に見立て、構えに合う技と集中の輪で戦う</td><td>魔物と効く技の作成と確認。勝敗を認定に直結させない</td></tr>
+    <tr><td>特許を取り、事業化したい</td><td>サンプルには含めていない</td><td>似た仕組みの調査と、専門家への相談（11章）</td></tr>
+  </table></div>
+  <div class="pass">
+    <div class="ph"><div><small>構想スキルブック　2026年11月12日時点</small><b>決定の進み具合</b></div><span class="pill">仮の数え方</span></div>
+    <div class="xp"><span>総合ポイント（仮）</span><b>800 XP</b></div><div class="xpbar"><i style="width:20.0%"></i></div>
+    <div class="prow"><div class="t"><b>ログイン</b><span>Lv.1 / 4</span></div><small>Cloudflareの二要素認証</small><div class="seg" role="img" aria-label="Lv.1 / 4"><i class="on"></i><i></i><i></i><i></i></div></div><div class="prow"><div class="t"><b>役割</b><span>Lv.1 / 4</span></div><small>5つ。実証実験とMVPは3名</small><div class="seg" role="img" aria-label="Lv.1 / 4"><i class="on"></i><i></i><i></i><i></i></div></div><div class="prow"><div class="t"><b>主管部門</b><span>Lv.1 / 4</span></div><small>技術系</small><div class="seg" role="img" aria-label="Lv.1 / 4"><i class="on"></i><i></i><i></i><i></i></div></div><div class="prow zero"><div class="t"><b>誰がどこまで見られるか</b><span>Lv.0 / 4</span></div><small>未決</small><div class="seg" role="img" aria-label="Lv.0 / 4"><i></i><i></i><i></i><i></i></div></div><div class="prow"><div class="t"><b>生成AIの開始時期</b><span>Lv.1 / 4</span></div><small>実証実験から使う</small><div class="seg" role="img" aria-label="Lv.1 / 4"><i class="on"></i><i></i><i></i><i></i></div></div><div class="prow"><div class="t"><b>認定する専門者</b><span>Lv.1 / 4</span></div><small>現場所長、部門長。実証実験とMVPは建設土木技術者</small><div class="seg" role="img" aria-label="Lv.1 / 4"><i class="on"></i><i></i><i></i><i></i></div></div><div class="prow"><div class="t"><b>既存の教育との関係</b><span>Lv.1 / 4</span></div><small>併用する</small><div class="seg" role="img" aria-label="Lv.1 / 4"><i class="on"></i><i></i><i></i><i></i></div></div><div class="prow"><div class="t"><b>AIエージェントと人の分担</b><span>Lv.1 / 4</span></div><small>22の業務を区分済み。広げた13行は再確認待ち</small><div class="seg" role="img" aria-label="Lv.1 / 4"><i class="on"></i><i></i><i></i><i></i></div></div>
+    <div class="prow"><div class="t"><b>世界観と遊び</b><span>Lv.1 / 4</span></div><small>オリジナルのファンタジー。結晶、導きの線、戦い、生きている盤</small><div class="seg" role="img" aria-label="Lv.1 / 4"><i class="on"></i><i></i><i></i><i></i></div></div><div class="prow zero"><div class="t"><b>事業化と知的財産</b><span>Lv.0 / 4</span></div><small>未決</small><div class="seg" role="img" aria-label="Lv.0 / 4"><i></i><i></i><i></i><i></i></div></div>
+    <div class="lg"><span>Lv.1　方針を決めた</span><span>Lv.2　細部を選んだ</span><span>Lv.3　関係部門に確認した</span><span>Lv.4　確定した</span></div>
+    <div class="nextq"><div class="t"><b>次のクエスト</b><span class="pill">Lv.2</span></div>
+      <p><b>判断シートの33問に答える</b>細部を選ぶと、各項目が Lv.2 に進みます。</p>
+      <a class="whitebtn" href="#s12">決めていただきたいことへ進む</a></div>
+  </div>
+  <h3>読み手ごとの読みどころ</h3>
+  <div class="tw"><table>
+    <tr><th>読み手</th><th>特に見ていただきたい章</th><th>お願いしたい判断</th></tr>
+    <tr><td>技術者</td><td>3章、4章、10章</td><td>技の定義と判定基準、魔物と効く技の確認、認定の進め方</td></tr>
+    <tr><td>経営企画</td><td>1章、6章、7章、8章、11章</td><td>確かめ方と合格ライン、技術の見取り図の見せ方、社内での確認先、事業化の調査</td></tr>
+    <tr><td>システム開発</td><td>4章、5章、8章</td><td>置き場所、ログインの方式、エージェントの権限と操作ログ</td></tr>
+  </table></div>
+</section>
+
+<section id="s1">
+  <h2>背景と課題</h2>
+  <p class="lead">出発点は、社内ノウハウの形式知化を、社員の成長と会社の技術力の向上につなげたいというWGでの提案です。</p>
+  <p>単純なスキルの一覧表では、作ったあとに使われなくなりがちです。そこで、習得済み・未習得・次に学ぶ技術が一目で分かり、触って楽しめる形にすることを考えました。解きたい課題は、立場ごとに3つあります。</p>
+  <div class="grid3">
+    <div class="box"><b class="h">若手社員</b><p>何を、どの順番で学べばよいかが分かりにくい。誰に聞けばよいか、どの資料を読めばよいかも見つけにくい。</p></div>
+    <div class="box"><b class="h">ベテラン社員</b><p>マニュアルに載らない判断の勘所が、本人の中にとどまっている。残す場と、残してよいかを本人が決める手順がない。</p></div>
+    <div class="box"><b class="h">会社</b><p>どの技術が社内にあり、何が足りず、どれが特定の社員に依存しているかを、まとめて見る手段がない。</p></div>
+  </div>
+  <p class="note">3つの課題は提案の整理であり、社内の実態を調べた結果ではありません。実証実験で、当てはまるかどうかを確かめます。</p>
+</section>
+
+<section id="s2">
+  <h2>目的と対象</h2>
+  <h3>目的</h3>
+  <p>若手にとっては「何を学べばよいかが分かる」、ベテランにとっては「経験が会社に残る」、会社にとっては「技術力と不足分野が分かる」。この3つが同時に成り立つ仕組みをつくります。</p>
+  <h3>対象とするもの</h3>
+  <div class="tw"><table>
+    <tr><th>区分</th><th>内容</th></tr>
+    <tr><td>利用者</td><td>技術系社員。実証実験とMVPは3名で行う</td></tr>
+    <tr><td>分野</td><td>実証実験は、型枠・支保工、コンクリート施工、構造計算の3分野、合計30スキル</td></tr>
+    <tr><td>教材</td><td>既存の工事係員教育、設計係員通信教育の課題を使う。既存の教育は置き換えず、併用する</td></tr>
+    <tr><td>画面</td><td>WebUI。現場ではiPhoneから使う</td></tr>
+    <tr><td>世界観</td><td>オリジナルのファンタジー。技を結晶、習得を灯、現場の不具合を魔物に見立てる</td></tr>
+  </table></div>
+  <h3>対象としないもの</h3>
+  <ul>
+    <li>人事評価や査定への利用。社員どうしの順位づけもしません。</li>
+    <li>AIによるスキルの認定。AIは提案と下書きまでを担います。</li>
+    <li>全社員のスキルの一斉棚卸し。まず既存の教育課題から始めます。</li>
+    <li>社員どうしの対戦や順位表。戦う相手は、現場の不具合だけです。</li>
+    <li>既存のゲーム作品の画面、名称、絵、音の再現。</li>
+  </ul>
+</section>
+
+<section id="s3">
+  <h2>仕組みの全体像</h2>
+  <p class="lead">技を結晶に見立てます。習得が認められると結晶に灯がともり、光と音で知らせます。すべての結晶をともしたくなる気持ちを、学びの推進力にします。</p>
+  <h3>盤の読み方</h3>
+  <div class="grid3">
+    <div class="box"><b class="h">深さ（層）</b><p>中心から外へ、基本の層、専門の層、高度の層。暗黙知と時代から生まれた技は、いちばん外の深層に現れる。</p></div>
+    <div class="box"><b class="h">広さ（領域）</b><p>円周の向きに、施工管理、設計・解析、専門技術。新しい領域が開けると、盤が広がる。</p></div>
+    <div class="box"><b class="h">灯（習得）</b><p>結晶1つに4つ。知識、実践経験、技能、指導能力。明るいほど習得が深い。</p></div>
+  </div>
+  <h3>3つの視点と機能</h3>
+  <div class="tw"><table>
+    <tr><th>視点</th><th>機能</th><th>できること</th></tr>
+    <tr><td rowspan="4">若手技師</td><td class="n">技師の書</td><td>灯った結晶の数と、次に挑む戦いが分かる</td></tr>
+    <tr><td class="n" style="font-weight:400">こうなりたい</td><td>なりたい姿を伝えると、関わる技と取る順番が、金色の線で順に光る</td></tr>
+    <tr><td class="n" style="font-weight:400">現場の戦い</td><td>不具合を魔物に見立てて戦う。構えに合う技を選び、集中の輪で力を乗せる</td></tr>
+    <tr><td class="n" style="font-weight:400">師匠を探す</td><td>技の言葉から、公開を承諾した相談先が見つかる。戦いでは助太刀に呼べる</td></tr>
+    <tr><td rowspan="2">ベテラン・専門者</td><td class="n" style="font-weight:400">認定の儀</td><td>戦いの記録を確かめ、妥当なら灯をともす</td></tr>
+    <tr><td class="n" style="font-weight:400">記憶の泉</td><td>AIが汲み上げた勘所の種を、語り手が確かめて結晶に変える</td></tr>
+    <tr><td rowspan="2">経営・WG</td><td class="n" style="font-weight:400">技術の見取り図</td><td>特定の1名に依存している技、不足している技を、人数の集計で見る</td></tr>
+    <tr><td class="n" style="font-weight:400">時代を進める</td><td>新しい技を加え、使われなくなった技を外し、盤を時代に合わせる</td></tr>
+  </table></div>
+  <h3>現場の戦い</h3>
+  <p>問いに答える形式ではありません。魔物は3つの構えを順に取り、構えごとに効く技が変わります。若手は、灯った結晶の中から技を選び、気力の残りを見ながら、攻めるか守るかを決めます。</p>
+  <div class="tw"><table>
+    <tr><th>要素</th><th>内容</th><th>学びとのつながり</th></tr>
+    <tr><td>構え</td><td>魔物が次の攻めを予告する</td><td>現場で起きる兆しを読む</td></tr>
+    <tr><td>技</td><td>灯った結晶だけが使える。灯が多いほど強い</td><td>習得の広さと深さが、そのまま力になる</td></tr>
+    <tr><td>集中の輪</td><td>光の帯が中央に来た瞬間に止めると、会心になる</td><td>遊びとしての手ごたえ。使わない設定もある</td></tr>
+    <tr><td>基準書</td><td>ひらくと、その構えに効く技が光る</td><td>迷ったら基準に戻る</td></tr>
+    <tr><td>助太刀</td><td>師匠を一度だけ呼べる</td><td>困ったら人に頼る</td></tr>
+    <tr><td>勝利のあと</td><td>効いた理由がまとめて示される</td><td>なぜ効いたかを言葉で残す</td></tr>
+  </table></div>
+  <p>戦いに勝っても、灯は自動ではともりません。専門者が戦いの記録を確かめて、妥当なら灯をともします。</p>
+  <h3>生きている盤</h3>
+  <p>盤は固定されていません。次の3つのしくみで、姿を変えていきます。</p>
+  <div class="tw"><table>
+    <tr><th>しくみ</th><th>内容</th><th>決める人</th></tr>
+    <tr><td>生まれる</td><td>ベテランの暗黙知と、時代が求める新しい技から、結晶が生まれる</td><td>暗黙知は語り手本人。新しい技は主管部門</td></tr>
+    <tr><td>広がり、深まる</td><td>新しい領域が開けると広がり、深層に結晶が増えると深まる</td><td>主管部門</td></tr>
+    <tr><td>消える</td><td>使われなくなった技は風化し、やがて盤から消える</td><td>主管部門と専門者</td></tr>
+  </table></div>
+  <h3>レベルの4段階</h3>
+  <p>「知っていること」と「実務で使えること」は違います。そこで、灯を次の4段階で数え、段階ごとに確認する人を決めます。</p>
+  <div class="tw"><table>
+    <tr><th>灯</th><th>確認する内容</th><th>確認する人</th></tr>
+    <tr><td>1つめ　知識</td><td>技術や基準を理解している</td><td>専門者（戦いの記録を見る）</td></tr>
+    <tr><td>2つめ　実践経験</td><td>実際に業務で使用した</td><td>上司（実務の実績を見る）</td></tr>
+    <tr><td>3つめ　技能</td><td>自力で適切に実行できる</td><td>専門者（戦いの記録と実務の両方を見る）</td></tr>
+    <tr><td>4つめ　指導能力</td><td>他者に教え、技術を継承できる</td><td>専門者（指導の実績を見る）</td></tr>
+  </table></div>
+  <h3>オフラインサンプルで確かめたこと</h3>
+  <div class="kpi">
+    <div><b>66</b>結晶。うち30個を作り込んだ。時代を進めると71個になる</div>
+    <div><b>5</b>戦い。上手に戦えば勝て、同じ技だけでは負ける</div>
+    <div><b>3</b>時代。領域が開け、深層が増え、2つの技が消える</div>
+  </div>
+  <p class="note">サンプルのデータ、人物、魔物の強さ、時代の筋書きはすべて仮のものです。「AIの提案」は決められた規則で再現しており、実際のAIは動いていません。音はその場で合成しています。</p>
+</section>
+
+<section id="s4">
+  <h2>AIエージェントと人の分担</h2>
+  <p class="lead">社員に多くの作業を求めないために、作業の大半をAIエージェントに任せます。境界は、分担表 V1.1 で決めた22の業務に、盤の更新と戦いの作成の2つを加えた、24の業務で示します。</p>
+  <div class="grid2">
+    <div class="box k"><b class="h">AIエージェントの範囲</b><p>作る、調べる、下書きする、一次チェックする。結果は人が見られる形で残す。</p></div>
+    <div class="box i"><b class="h">人の範囲</b><p>決める、認める、同意する、責任を負う。二要素認証を通った本人の操作だけを受け付ける。</p></div>
+  </div>
+  <h3>24の業務の内訳</h3>
+  <div class="hexstrip" id="hexstrip"></div>
+  <div class="kpi">
+    <div><b>10</b><span class="tag a">任せる</span>　AIが実行し、人は結果を見る</div>
+    <div><b>5</b><span class="tag b">承認</span>　AIが下書きし、人が承認する</div>
+    <div><b>9</b><span class="tag c">人</span>　人が判断・認定する（固定）</div>
+  </div>
+  <div class="tw"><table>
+    <tr><th>区分</th><th>業務</th><th>人に残る部分</th></tr>
+    <tr><td><span class="tag a">任せる</span></td><td style="font-weight:400">実装とテスト、監視とバックアップ、クエストの作成、修了記録の取り込み、成長ルート、ヒントと解説、師匠検索、解答の一次チェック、隠しスキルの候補抽出、技術マップの集計</td><td>元に戻せない変更の承認、安全や実務判断に関わるクエストの確認、データの復元と削除、公開範囲の決定</td></tr>
+    <tr><td><span class="tag b">承認</span></td><td style="font-weight:400">Cloudflareの設定、スキル定義と判定基準、後継者育成の優先順位、盤の更新（結晶の追加と風化）、魔物と効く技の作成</td><td>ログインと権限の設定、判定基準の一括承認、優先順位の承認、追加と風化の決定、安全や実務判断に関わる技の確認</td></tr>
+    <tr><td><span class="tag c">人</span></td><td style="font-weight:400">スキルレベルの認定、実務実績の確認、隠しスキルの登録、閲覧範囲と個人情報の使い道、本人の同意、社外秘・個人情報のAIへの入力の承認、使う生成AIの選定、Go/No-Go、役割と権限の付与</td><td>すべて</td></tr>
+  </table></div>
+  <h3>エージェントに禁止する操作</h3>
+  <ul>
+    <li>スキル認定の確定と、個人のレベルの書き換え</li>
+    <li>役割、権限、閲覧範囲、公開設定の変更</li>
+    <li>同意の代行</li>
+    <li>承認されていない資料や個人情報の、AIへの入力</li>
+    <li>本番データの削除</li>
+  </ul>
+  <p>禁止する操作は、運用ルールで縛るだけでなく、エージェントのアカウントからは実行できないようにアプリ側で止めます。エージェントの操作はすべてログに残し、管理者がいつでも止められるようにします。</p>
+  <p class="note">人に残す根拠は、もとの提案の「AIが資料を読んだだけで技術力を判定するのは危険」という原則と、社内の生成AI利用ガイドライン（2026年5月1日施行）です。ガイドラインは、第7条で判断と行動の主体を人と定め、第6条で個人情報・社外秘情報の入力に上長の承認を求め、第4条で使える生成AIを会社が認めたものに限っています。</p>
+</section>
+
+<section id="s5">
+  <h2>システム構成</h2>
+  <p class="lead">入口はCloudflareの二要素認証です。人とAIエージェントは別のアカウントで入り、アプリが役割と禁止操作を判定します。</p>
+  <div class="fig">
+    <svg viewBox="0 0 960 520" role="img" aria-label="システム構成図。利用者はCloudflareの二要素認証を通ってWebUIとアプリを使う。AIエージェントは専用アカウントでアプリの制限つきの機能だけを使い、生成AIを呼び出す。既存教育の記録はアプリに取り込む。">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#aba6cc"/></marker></defs>
+      <g font-size="14" text-anchor="middle">
+        <g fill="#eef0f1"><rect x="210" y="16" width="108" height="46" rx="8"/><rect x="330" y="16" width="118" height="46" rx="8"/><rect x="460" y="16" width="108" height="46" rx="8"/><rect x="580" y="16" width="110" height="46" rx="8"/></g>
+        <g fill="#0a0c0d" font-weight="700"><text x="264" y="44">若手社員</text><text x="389" y="44">ベテラン・専門者</text><text x="514" y="44">経営・WG</text><text x="635" y="44">管理者</text></g>
+        <text x="110" y="44" fill="#aba6cc" font-size="13">iPhone・PCのブラウザ</text>
+        <line x1="450" y1="62" x2="450" y2="100" stroke="#8d88b4" stroke-width="1.6" marker-end="url(#ah)"/>
+        <rect x="210" y="102" width="480" height="56" rx="10" fill="#1d1606" stroke="#f0b84a"/>
+        <text x="450" y="126" font-weight="700" fill="#f2f4f5">Cloudflare（入口）</text><text x="450" y="146" font-size="12.5" fill="#aba6cc">二要素認証。通った人だけを中へ通す</text>
+        <line x1="450" y1="158" x2="450" y2="196" stroke="#8d88b4" stroke-width="1.6" marker-end="url(#ah)"/>
+        <rect x="210" y="198" width="480" height="56" rx="10" fill="#17123c" stroke="#3a3470"/>
+        <text x="450" y="222" font-weight="700" fill="#f2f4f5">WebUI「技晶盤」</text><text x="450" y="242" font-size="12.5" fill="#aba6cc">3つの視点の画面。データは持たない</text>
+        <line x1="450" y1="254" x2="450" y2="292" stroke="#8d88b4" stroke-width="1.6" marker-end="url(#ah)"/>
+        <rect x="210" y="294" width="480" height="96" rx="10" fill="#17123c" stroke="#d8b96a" stroke-width="1.8"/>
+        <text x="450" y="320" font-weight="700" fill="#f2f4f5">アプリ（API）</text>
+        <text x="450" y="344" font-size="12.5" fill="#aba6cc">入口のトークンを検証　役割表との照合　認定の流れ</text>
+        <text x="450" y="366" font-size="12.5" fill="#aba6cc">操作ログ　エージェントに禁止する操作の遮断</text>
+        <line x1="450" y1="390" x2="450" y2="428" stroke="#8d88b4" stroke-width="1.6" marker-end="url(#ah)" marker-start="url(#ah)"/>
+        <rect x="320" y="430" width="260" height="56" rx="10" fill="#17123c" stroke="#3a3470"/>
+        <text x="450" y="454" font-weight="700" fill="#f2f4f5">データベース</text><text x="450" y="474" font-size="12.5" fill="#aba6cc">結晶、灯の履歴、戦いの記録、盤の版</text>
+        <rect x="16" y="312" width="150" height="60" rx="10" fill="#17123c" stroke="#3a3470"/>
+        <text x="91" y="337" font-weight="700" fill="#f2f4f5">既存の教育</text><text x="91" y="357" font-size="12.5" fill="#aba6cc">修了記録、教材</text>
+        <line x1="166" y1="342" x2="208" y2="342" stroke="#8d88b4" stroke-width="1.6" marker-end="url(#ah)"/>
+        <rect x="794" y="294" width="150" height="96" rx="10" fill="#0d2a22" stroke="#6fe6b6"/>
+        <text x="869" y="326" font-weight="700" fill="#f2f4f5">AIエージェント</text><text x="869" y="348" font-size="12.5" fill="#6fe6b6">専用アカウント</text><text x="869" y="368" font-size="12.5" fill="#6fe6b6">必要最小限の権限</text>
+        <line x1="692" y1="342" x2="792" y2="342" stroke="#6fe6b6" stroke-width="1.6" marker-end="url(#ah)" marker-start="url(#ah)"/>
+        <text x="742" y="332" font-size="12" fill="#6fe6b6">制限つき</text>
+        <line x1="869" y1="390" x2="869" y2="428" stroke="#6fe6b6" stroke-width="1.6" marker-end="url(#ah)" marker-start="url(#ah)"/>
+        <rect x="794" y="430" width="150" height="56" rx="10" fill="#120e33" stroke="#6fe6b6"/>
+        <text x="869" y="454" font-weight="700" fill="#f2f4f5">生成AI</text><text x="869" y="474" font-size="12.5" fill="#aba6cc">会社が認めたもの</text>
+        <text x="869" y="508" font-size="12" fill="#aba6cc">入力前に検出とマスキング</text>
+      </g>
+    </svg>
+  </div>
+  <div class="tw"><table>
+    <tr><th>構成要素</th><th>役割</th><th>状態</th></tr>
+    <tr><td>画面（WebUI）</td><td>盤と3つの視点、戦いの画面。光と音は画面の側でつくる。サンプルの画面からデータを切り離し、アプリにつなぐ</td><td><span class="tag d">方針は決定</span></td></tr>
+    <tr><td>入口（Cloudflare）</td><td>二要素認証。本人確認の元と二要素の手段は判断シートで選ぶ</td><td><span class="tag b">細部が残る</span></td></tr>
+    <tr><td>アプリ（API）</td><td>入口のトークンを検証し、役割表と照合する。認定の流れと操作ログを持つ</td><td><span class="tag b">細部が残る</span></td></tr>
+    <tr><td>データベース</td><td>領域、層、結晶、灯の履歴、戦いの記録、暗黙知の種、盤の版（追加と風化の履歴）、公開設定、操作ログ</td><td><span class="tag u">置き場所が未決</span></td></tr>
+    <tr><td>AIエージェント</td><td>分担表で「任せる」「承認」とした業務を実行する。専用アカウントで動く</td><td><span class="tag u">選定が未決</span></td></tr>
+    <tr><td>生成AI</td><td>ヒントと解説、成長ルート、候補抽出などに使う。会社が認めたものに限る</td><td><span class="tag u">選定が未決</span></td></tr>
+    <tr><td>既存の教育</td><td>修了記録を取り込み、教材をクエストの元にする</td><td><span class="tag b">細部が残る</span></td></tr>
+  </table></div>
+  <h3>守りの要点</h3>
+  <ul>
+    <li>アプリは、Cloudflareが付ける署名つきのトークンを必ず検証します。省くと、入口を通っていないアクセスと区別できません。</li>
+    <li>Cloudflareが保証するのは「誰か」までです。5つの役割は、アプリの役割表で照合します。</li>
+    <li>クエストの正答と解説は、確認済みのものを固定で持ちます。計算問題は、別の計算手段で検算してから公開します。</li>
+    <li>師匠検索は、AIに氏名を渡さず、データベースの検索で行います。</li>
+    <li>盤の更新は、案、承認した人、日時を版として残し、前の版に戻せるようにします。</li>
+  </ul>
+  <p class="note">Cloudflareに関する記述は、Cloudflare公式ドキュメント（Validate JWTs、Independent MFA、One-time PIN login）を2026年11月12日に確認した内容にもとづきます。</p>
+</section>
+
+<section id="s6">
+  <h2>期待する効果と確かめ方</h2>
+  <p class="lead">効果はいずれも仮説です。数値の目標はまだ置かず、実証実験で次のものを測ってから決めます。</p>
+  <div class="tw"><table>
+    <tr><th>立場</th><th>期待する効果（仮説）</th><th>確かめ方の案</th></tr>
+    <tr><td>若手社員</td><td>学ぶ順番が分かり、学習が進む。続けて使いたくなる</td><td>勝った戦いの数、灯が増えた結晶の数、本人への聞き取り</td></tr>
+    <tr><td>ベテラン社員</td><td>経験が、本人の確認を経て会社に残る</td><td>生まれた結晶の数、聞き取りにかかった時間</td></tr>
+    <tr><td>専門者</td><td>AIの認定票により、確認の手間が小さくなる</td><td>認定1件あたりの確認時間、差し戻しの件数</td></tr>
+    <tr><td>会社</td><td>依存している技術と不足している技術が分かる</td><td>技術マップで把握できたスキルの数</td></tr>
+    <tr><td>楽しさ</td><td>灯をともしたくなり、学びが続く</td><td>灯った結晶の数の推移、戦いに挑んだ回数、本人への聞き取り</td></tr>
+    <tr><td>AIの品質</td><td>ヒントと解説が、専門者から見て適切である</td><td>専門者の採点結果、誤りの件数、利用者からの誤り報告</td></tr>
+  </table></div>
+  <p class="note">実証実験は3名で行うため、結果は1名の感想に寄ります。技術マップも、本人が1名のあいだは個人のデータそのものになります。効果の判断は、MVPで人数を増やしてから行うのが安全です。</p>
+</section>
+
+<section id="s7">
+  <h2>費用</h2>
+  <p class="lead">金額はまだ見積もっていません。費用がかかる項目だけを挙げます。</p>
+  <div class="tw"><table>
+    <tr><th>項目</th><th>内容</th><th>見積りに必要な判断</th></tr>
+    <tr><td>入口</td><td>Cloudflareの利用料</td><td>利用者の数、二要素の手段</td></tr>
+    <tr><td>生成AIとエージェント</td><td>利用料。実装と検証を繰り返すため、使用量に応じて増える</td><td>使う生成AI、最初に実装する機能</td></tr>
+    <tr><td>サーバーとデータベース</td><td>アプリとデータの置き場所</td><td>社内か、クラウドか、Cloudflare上か</td></tr>
+    <tr><td>世界観の制作</td><td>絵、音、演出の作り込み。サンプルは図形と合成音だけで作っている</td><td>どこまで作り込むか、社内で作るか、外に頼むか</td></tr>
+    <tr><td>人の時間</td><td>専門者の確認と認定、管理者の承認、参加する本人の学習時間</td><td>認定者の決め方、実証実験の期間</td></tr>
+  </table></div>
+  <p>実証実験は3名・30スキルの小さな規模です。まず、いまある契約の範囲で始められるかを確認し、足りない分だけを見積もります。</p>
+</section>
+
+<section id="s8">
+  <h2>リスクと対策</h2>
+  <div class="tw"><table>
+    <tr><th>リスク</th><th>対策</th></tr>
+    <tr><td>AIが誤った解説や正答を出す</td><td>正答を固定で持つ。計算問題は検算する。安全に関わる問題は専門者が確認する。利用者が誤りを報告できるようにする</td></tr>
+    <tr><td>スキルの情報が、順位づけや人事評価に流用される</td><td>利用目的を文書にする。閲覧範囲を役割で絞る。順位表をつくらない</td></tr>
+    <tr><td>個人情報（専攻学科、現場経験）の扱いがあいまいになる</td><td>使い道を限定し、本人の同意を得る。AIに渡すときは氏名と切り離す</td></tr>
+    <tr><td>社外秘の資料がAIに入力される</td><td>入力前に検出とマスキングを行い、上長が承認する。会社が認めた生成AIだけを使う</td></tr>
+    <tr><td>エージェントが権限を越えて動く</td><td>専用アカウントと最小限の権限。禁止する操作をアプリで止める。操作ログを残し、いつでも止められるようにする</td></tr>
+    <tr><td>認定者の負荷が高い。判定がばらつく</td><td>AIが認定票と推奨をつくる。判定基準と模範解答を用意する</td></tr>
+    <tr><td>兼務により、認定した人が設定も変えられる</td><td>実証実験では操作ログを残して許容する。分ける時期を決める</td></tr>
+    <tr><td>既存の教育と記録が二重になる</td><td>修了記録を取り込み、食い違ったときに正とする記録を決める</td></tr>
+    <tr><td>遊びの要素が、競争や序列を生む</td><td>他人の盤や順位は見せない。戦う相手は現場の不具合だけにする</td></tr>
+    <tr><td>戦いの勝敗が、認定と取り違えられる</td><td>勝っても灯は自動ではともらない。専門者が記録を確かめる</td></tr>
+    <tr><td>既存のゲーム作品に似てしまう</td><td>世界観、名称、絵、音をオリジナルで作る。社外に出す前に確認する</td></tr>
+    <tr><td>音や動きが、仕事の場に合わない</td><td>音の入切と、動きを抑える設定を用意する</td></tr>
+    <tr><td>盤の更新が、特定の人の判断に偏る</td><td>AIが案を出し、主管部門が承認し、版として残す</td></tr>
+    <tr><td>使われなくなる</td><td>実証実験で「続けて使いたいか」を確かめる。社員に求める作業を、選ぶことと確認することに絞る</td></tr>
+  </table></div>
+</section>
+
+<section id="s9">
+  <h2>体制</h2>
+  <p class="lead">主管は技術系の部門とします。実証実験とMVPは、少人数で役割を兼ねて進めます。</p>
+  <div class="tw"><table>
+    <tr><th>担当</th><th>実証実験・MVPでの役割</th><th>受け持つこと</th></tr>
+    <tr><td>技術者</td><td>上司、専門者、管理者を兼ねる</td><td>スキル定義と判定基準の承認、クエストの確認、スキルの認定</td></tr>
+    <tr><td>経営企画</td><td>経営・WG</td><td>技術マップの確認、後継者育成の優先順位の承認、合格ラインと社内での確認</td></tr>
+    <tr><td>システム開発</td><td>構築と、AIエージェントの運用</td><td>WebUIとアプリの構築、エージェントの権限と操作ログ、Cloudflareの設定案</td></tr>
+    <tr><td>本人（若手社員）</td><td><span class="tag u">未定</span></td><td>クエストに挑戦し、使い心地を伝える</td></tr>
+  </table></div>
+  <h3>その後の移行</h3>
+  <ul>
+    <li>役割は、本人、上司、専門者、経営・WG、管理者の5つに分けます。分ける時期は判断シートで選びます。</li>
+    <li>認定する専門者は、実証実験とMVPでは建設土木技術者、その後は現場所長と部門長を基本とします。</li>
+  </ul>
+  <p class="note">管理者の操作（ログインと権限の設定、本番反映の承認）は、これまでの整理では技術者が受け持つことになっています。実際の設定作業はシステム開発の担当が近いため、どちらが行うかを決める必要があります。</p>
+</section>
+
+<section id="s10">
+  <h2>進め方と実証実験</h2>
+  <p class="here">現在地　実証実験（PoC）の前。判断がそろうと、最初のステージが開きます。</p>
+  <ol class="flow">
+    <li><b>PoC</b><span>3分野、30の結晶、3名。生成AIを使い、戦いと盤の更新を試す</span></li>
+    <li><b>Go/No-Go</b><span>合格ラインに照らして、続けるかを主管部門の責任者が判断する</span></li>
+    <li><b>MVP</b><span>本人の人数を増やすかを決めて実施。認定者は建設土木技術者</span></li>
+    <li><b>Staging</b><span>役割を分け、本番に近い環境で確かめる</span></li>
+    <li><b>Release</b><span>既存の教育と併用して運用。認定者は現場所長・部門長</span></li>
+  </ol>
+  <h3>実証実験（PoC）の内容</h3>
+  <div class="tw"><table>
+    <tr><th>項目</th><th>内容</th></tr>
+    <tr><td>範囲</td><td>型枠・支保工、コンクリート施工、構造計算の3分野、30の結晶。既存の教育課題をもとに、戦いをつくる</td></tr>
+    <tr><td>人数</td><td>3名（本人、技術者、経営企画）</td></tr>
+    <tr><td>本物にするもの</td><td>ログイン、データベース、戦いの記録から認定までの流れ、盤の版、操作ログ</td></tr>
+    <tr><td>生成AI</td><td>実証実験から使う。ヒントと解説、成長ルートから始めるのが安全。どれから始めるかは判断シートで選ぶ</td></tr>
+    <tr><td>確かめること</td><td>学習が進むか、面白いか、灯をともしたくなるか、AIの解説は適切か</td></tr>
+    <tr><td>期間と合格ライン</td><td><span class="tag u">未決</span>　判断シートで選ぶ</td></tr>
+  </table></div>
+  <h3>AIの実装と検証の回し方</h3>
+  <ol>
+    <li>エージェントが機能を実装し、検証環境に反映する。</li>
+    <li>専門者が、AIの解説を決めた観点で採点する。</li>
+    <li>誤りを記録し、エージェントが修正する。</li>
+    <li>観点を満たした機能から、本人に使ってもらう。</li>
+  </ol>
+</section>
+
+<section id="s11">
+  <h2>事業化と知的財産</h2>
+  <p class="lead">「次世代型の人財管理システムとして、特許を取って事業化したい」という声を受けて、考え方を整理します。特許になるかどうかは、この資料では判断していません。</p>
+  <h3>特徴になりうる点</h3>
+  <div class="grid3">
+    <div class="box"><b class="h">生きている盤</b><p>育成の枠が固定されていない。ベテランの暗黙知から結晶が生まれ、時代に合わせて領域が開け、使われなくなった技は消える。</p></div>
+    <div class="box"><b class="h">導きの線</b><p>なりたい姿を伝えると、関わる技の群れと取る順番が、盤の上に線で示される。</p></div>
+    <div class="box"><b class="h">現場の戦い</b><p>現場で起きる不具合を相手に見立て、習得した技で立ち向かう。問いに答える形式を使わずに、判断を体験させる。</p></div>
+  </div>
+  <h3>進める前に確かめること</h3>
+  <ul>
+    <li>似た仕組みがすでにないかを調べる。育成のスキルツリーやゲームを使った学習は、世の中に例があります。</li>
+    <li>出願を考えるなら、社外に見せる前に専門家（弁理士）に相談する。</li>
+    <li>世界観、名称、絵、音は、この構想のために作ったオリジナルで通す。既存のゲーム作品に似せない。</li>
+    <li>社外に提供する場合は、他社のデータを預かる前提で、認証、分離、契約を設計し直す。</li>
+  </ul>
+  <p class="note">まず社内で使える形にし、実証実験の結果を見てから、事業化を検討する順が安全です。</p>
+</section>
+
+<section id="s12">
+  <h2>決めていただきたいこと</h2>
+  <p class="lead">実証実験を始めるために、次の順で決めていただきたいと考えています。</p>
+  <p class="qprog">達成したクエスト <span id="qn">0</span> / 6　チェックはこのブラウザの中に保存されます。</p>
+  <ol class="ask">
+    <li><div><b>判断シート V1.1 の33問に答える</b><span>ログイン5問、役割4問、主管部門4問、閲覧範囲4問、生成AI5問、認定者4問、既存の教育3問、そのほか4問。すべて選択式です。</span></div><label class="qchk"><input type="checkbox" data-q="1">達成した</label></li>
+    <li><div><b>分担表 V1.1 の13行を確認する</b><span>AIの範囲を広げた13行について、広げた点と人に残る部分がこれでよいかを選びます。</span></div><label class="qchk"><input type="checkbox" data-q="2">達成した</label></li>
+    <li><div><b>「本人」役と、管理者の操作の担当を決める</b><span>実証実験に参加する若手社員を決めます。管理者の操作を、技術者とシステム開発のどちらが行うかも決めます。</span></div><label class="qchk"><input type="checkbox" data-q="3">達成した</label></li>
+    <li><div><b>使う生成AIを、ガイドラインの所管部門に確認する</b><span>エージェントも含めて、会社が認めたサービスであることを確かめます。個人情報の扱いは、人事・法務にも確認します。</span></div><label class="qchk"><input type="checkbox" data-q="4">達成した</label></li>
+    <li><div><b>期間と合格ラインを決め、実証実験の開始を判断する</b><span>費用は、ここまでの選択がそろってから見積もります。</span></div><label class="qchk"><input type="checkbox" data-q="5">達成した</label></li>
+    <li><div><b>事業化と知的財産について、調べるかを決める</b><span>調べる場合は、社外に見せる前に専門家へ相談します。</span></div><label class="qchk"><input type="checkbox" data-q="6">達成した</label></li>
+  </ol>
+  <h3>関連する資料</h3>
+  <div class="tw"><table>
+    <tr><th>資料</th><th>内容</th></tr>
+    <tr><td>技晶盤 ファンタジー版 オフラインサンプル V2.0</td><td>画面と操作の体験版。結晶の点灯、導きの線、戦い、記憶の泉、時代の変化を試せる</td></tr>
+    <tr><td>技術の海図 オフラインサンプル V1.0</td><td>前の版。海図の世界観</td></tr>
+    <tr><td>システム化 判断シート V1.1</td><td>決めたことと、選んで決める33問</td></tr>
+    <tr><td>AIエージェントと人の分担表 V1.1</td><td>22の業務の分担、認証の範囲、禁止する操作</td></tr>
+  </table></div>
+</section>
+
+<section id="s13">
+  <h2>ことばの説明</h2>
+  <dl class="gls">
+    <div><dt>技晶盤</dt><dd>技を結晶に見立てて並べた盤。この構想での呼び名。</dd></div>
+    <div><dt>結晶と灯</dt><dd>結晶は1つの技。灯は習得の段階で、結晶1つに4つある。</dd></div>
+    <div><dt>層と領域</dt><dd>層は技の深さ、領域は技の広さ。</dd></div>
+    <div><dt>記憶の泉</dt><dd>ベテランの暗黙知を汲み上げ、本人の確認を経て結晶に変える場。</dd></div>
+    <div><dt>PoC（実証実験）</dt><dd>小さな範囲で実際に試し、続ける価値があるかを確かめること。</dd></div>
+    <div><dt>MVP</dt><dd>必要最小限の機能だけを持つ、最初の実用版。</dd></div>
+    <div><dt>Go/No-Go</dt><dd>次の段階へ進むか、やめるかの判断。</dd></div>
+    <div><dt>WebUI</dt><dd>ブラウザで使う画面。アプリを端末に入れる必要がない。</dd></div>
+    <div><dt>AIエージェント</dt><dd>決まった役割と権限を持ち、自分で作業を進めるAI。</dd></div>
+    <div><dt>二要素認証</dt><dd>パスワードに加えて、生体認証や認証アプリなど、もう1つの方法で本人を確かめること。</dd></div>
+    <div><dt>トークンの検証</dt><dd>入口を通った証明書が本物かどうかを、アプリが確かめること。</dd></div>
+    <div><dt>マスキング</dt><dd>氏名や社外秘の部分を、AIに渡す前に隠すこと。</dd></div>
+  </dl>
+</section>
+
+<footer>
+  <p>みらい建設スキルツリー 技晶盤 企画・構想案 V2.1　AX WG 検討用　2026年11月12日</p>
+  <p>V2.0は、追加の要望（結晶の点灯、導きの線、深さと広さ、生きている盤、戦い、事業化）を反映した版です。世界観、名称、絵は、この構想のために作ったオリジナルです。</p>
+  <p>V2.1は、読了の数え方を直した版です。章の見出しと終わりの両方が画面に出たときに、読了と数えます。本文の内容は V2.0 と同じです。</p>
+  <p>本資料は構想段階の案です。効果は仮説であり、期間・目標・費用は未定です。サンプルに含まれるデータ、人物、資料名はすべて架空のものです。</p>
+  <p>本資料は生成AIを活用して作成した草案です。この資料は通信を行いません。</p>
+</footer>
+</main>
+</div>
+
+<script>
+'use strict';
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  function hex(cx,cy,r){var d='';for(var i=0;i<6;i++){var a=(-90+60*i)*Math.PI/180;d+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1);}return d+'Z';}
+  /* 背景：暗い青緑の多角形（乱数は固定） */
+  var seed=20261112;function rnd(){seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296;}
+  var C=14,R=9,W=1200,H=760,pts=[],p='';
+  for(var j=0;j<=R;j++){pts[j]=[];for(var i=0;i<=C;i++){var e=(i===0||i===C||j===0||j===R)?0:1;pts[j][i]=[i*W/C+e*(rnd()-.5)*70,j*H/R+e*(rnd()-.5)*64];}}
+  function tri(a,b,c){var l=5+rnd()*10,h=244+rnd()*26;return '<polygon points="'+[a,b,c].map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ')+'" fill="hsl('+h.toFixed(0)+',55%,'+l.toFixed(1)+'%)" stroke="rgba(190,170,255,.07)"/>';}
+  for(j=0;j<R;j++)for(i=0;i<C;i++){var a=pts[j][i],b=pts[j][i+1],c=pts[j+1][i],d=pts[j+1][i+1];p+=rnd()<.5?tri(a,b,c)+tri(b,d,c):tri(a,b,d)+tri(a,d,c);}
+  document.getElementById('poly').innerHTML='<rect width="1200" height="760" fill="#05041a"/>'+p+'<rect width="1200" height="760" fill="url(#fade)"/><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070618" stop-opacity=".25"/><stop offset=".8" stop-color="#070618" stop-opacity=".1"/><stop offset="1" stop-color="#070618" stop-opacity=".85"/></linearGradient></defs>';
+
+  /* 構想ツリー：章を六角形で並べる */
+  function cry(cx,cy,k){return 'M'+[[0,-15],[10,-6],[10,6],[0,15],[-10,6],[-10,-6]].map(function(p){return (cx+p[0]*k).toFixed(1)+','+(cy+p[1]*k).toFixed(1);}).join('L')+'Z';}
+  var N=[
+   {id:'s1',n:1,t:'背景と課題',x:420,y:150,p:'s0'},{id:'s2',n:2,t:'目的と対象',x:250,y:95,p:'s1'},
+   {id:'s3',n:3,t:'仕組みの全体像',x:780,y:150,p:'s0'},{id:'s4',n:4,t:'AIと人の分担',x:950,y:90,p:'s3'},{id:'s5',n:5,t:'システム構成',x:1100,y:190,p:'s4'},
+   {id:'s6',n:6,t:'効果と確かめ方',x:800,y:380,p:'s0'},{id:'s7',n:7,t:'費用',x:970,y:440,p:'s6'},{id:'s8',n:8,t:'リスクと対策',x:1110,y:345,p:'s7'},
+   {id:'s9',n:9,t:'体制',x:420,y:380,p:'s0'},{id:'s10',n:10,t:'進め方',x:265,y:440,p:'s9'},{id:'s11',n:11,t:'事業化と知財',x:120,y:360,p:'s10'},{id:'s12',n:12,t:'決めること',x:90,y:205,p:'s11'},
+   {id:'s13',n:13,t:'ことば',x:610,y:445,p:'s0'}];
+  var core={id:'s0',x:600,y:255},by={s0:core};N.forEach(function(n){by[n.id]=n;});
+  var t='<defs><filter id="gl" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter></defs>';
+  N.forEach(function(n){var q=by[n.p],mx=(n.x+q.x)/2,my=(n.y+q.y)/2;
+    t+='<line class="lk" data-to="'+n.id+'" x1="'+q.x+'" y1="'+q.y+'" x2="'+n.x+'" y2="'+n.y+'"/><path class="gem" d="M'+mx+','+(my-8)+'l8,8l-8,8l-8,-8z"/>';});
+  t+='<a href="#s0" aria-label="要約"><g class="nd core"><path d="'+cry(core.x,core.y,4.4)+'" fill="#f5e2a8" opacity=".35" filter="url(#gl)"/><path class="hx" d="'+cry(core.x,core.y,4)+'"/><path class="ring" d="M'+core.x+','+(core.y-60)+'V'+(core.y+60)+'M'+(core.x-40)+','+(core.y-24)+'L'+(core.x+40)+','+(core.y+24)+'M'+(core.x+40)+','+(core.y-24)+'L'+(core.x-40)+','+(core.y+24)+'" style="stroke:#8a7440"/><text class="no" x="'+core.x+'" y="'+(core.y+6)+'">要約</text></g></a>';
+  N.forEach(function(n){
+    t+='<a href="#'+n.id+'" aria-label="'+n.n+'章 '+n.t+'"><g class="nd" data-id="'+n.id+'"><path class="glow" d="'+cry(n.x,n.y,3.2)+'" filter="url(#gl)"/><path class="hx" d="'+cry(n.x,n.y,2.9)+'"/><path class="ring" d="M'+n.x+','+(n.y-43)+'V'+(n.y+43)+'M'+(n.x-29)+','+(n.y-17)+'L'+(n.x+29)+','+(n.y+17)+'M'+(n.x+29)+','+(n.y-17)+'L'+(n.x-29)+','+(n.y+17)+'"/><text class="no" x="'+n.x+'" y="'+(n.y+7)+'">'+n.n+'</text><text class="tt" x="'+n.x+'" y="'+(n.y+63)+'">'+n.t+'</text></g></a>';});
+  document.getElementById('tree').innerHTML=t;
+  document.getElementById('tochips').innerHTML=N.map(function(n){return '<a href="#'+n.id+'" data-id="'+n.id+'">'+n.n+'　'+n.t+'</a>';}).join('');
+
+  /* 読了の判定：章の見出しと、章の終わりの両方が画面に出たら読了。片方だけなら読みかけ。
+     画面の中央を基準にする方法は、埋め込み表示では効かないので使わない。 */
+  var RK='mirai-skill-plan-read-v2',st={},cur=null,io=null,skip=false;
+  try{st=JSON.parse(localStorage.getItem(RK)||'{}')||{};}catch(e){}
+  function keep(){try{localStorage.setItem(RK,JSON.stringify(st));}catch(e){}}
+  function paint(){
+    var k=0;N.forEach(function(n){var v=st[n.id]||0,on=v===3;if(on)k++;
+      [].forEach.call(document.querySelectorAll('[data-id="'+n.id+'"]'),function(el){el.classList.toggle('on',on);el.classList.toggle('half',v>0&&!on);el.classList.toggle('cur',cur===n.id);});
+      var l=document.querySelector('.lk[data-to="'+n.id+'"]');if(l)l.classList.toggle('on',on&&(n.p==='s0'||st[n.p]===3));});
+    document.getElementById('rd').textContent=k;document.getElementById('rdbar').style.width=(k/N.length*100)+'%';
+  }
+  var marks=[];
+  N.forEach(function(n){var sec=document.getElementById(n.id);if(!sec)return;var h=sec.querySelector('h2');h.setAttribute('data-sec',n.id);h.setAttribute('data-bit','1');marks.push(h);
+    var m=document.createElement('i');m.className='endm';m.setAttribute('data-sec',n.id);m.setAttribute('data-bit','2');sec.appendChild(m);marks.push(m);});
+  function watch(){
+    if(!('IntersectionObserver' in window))return;if(io)io.disconnect();
+    io=new IntersectionObserver(function(es){if(skip){skip=false;return;}var ch=false;es.forEach(function(e){if(!e.isIntersecting)return;var id=e.target.getAttribute('data-sec'),bit=+e.target.getAttribute('data-bit');
+      if(bit===1&&cur!==id){cur=id;ch=true;}if(((st[id]||0)&bit)===0){st[id]=(st[id]||0)|bit;ch=true;}});if(ch){keep();paint();}});
+    marks.forEach(function(m){io.observe(m);});
+  }
+  document.getElementById('rdreset').addEventListener('click',function(){st={};cur=null;keep();paint();skip=true;watch();try{window.scrollTo(0,0);}catch(e){}});
+  watch();paint();
+
+  /* 22の業務：任せる10、承認3、人9 */
+  var kinds=[['#6fe6b6','#0d2a22',10],['#f0b84a','#1d1606',5],['#eef0f1','#eef0f1',9]],hs='',x=26,gi=0;
+  kinds.forEach(function(k,ki){for(var i=0;i<k[2];i++){hs+='<path d="'+cry(x,(gi%2?46:30),1.5)+'" fill="'+k[1]+'" stroke="'+k[0]+'" stroke-width="1.6"/>';x+=32;gi++;}x+=18;});
+  document.getElementById('hexstrip').innerHTML='<svg viewBox="0 0 800 76" role="img" aria-label="24の業務の内訳。任せる10、承認5、人9">'+hs+'</svg>';
+
+  /* クエストの達成チェック */
+  var KEY='mirai-skill-plan-quests-v2',q={};try{q=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function qpaint(){var k=0;[].forEach.call(document.querySelectorAll('.qchk input'),function(c){c.checked=!!q[c.dataset.q];c.closest('li').classList.toggle('done',c.checked);if(c.checked)k++;});document.getElementById('qn').textContent=k;}
+  document.addEventListener('change',function(e){var c=e.target;if(!c.dataset||!c.dataset.q)return;if(c.checked)q[c.dataset.q]=1;else delete q[c.dataset.q];try{localStorage.setItem(KEY,JSON.stringify(q));}catch(err){}qpaint();});
+  qpaint();
+})();
+</script>
+</body>
+</html>
