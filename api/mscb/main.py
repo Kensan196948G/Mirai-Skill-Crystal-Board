@@ -72,7 +72,8 @@ async def db_error(request: Request, e: DBAPIError) -> JSONResponse:
     )
 
 
-@app.get("/healthz")
+# 死活監視は HEAD で問い合わせることが多い。GET と同じ道で HEAD も受ける（本文は返さない）
+@app.api_route("/healthz", methods=["GET", "HEAD"])
 def healthz() -> dict[str, Any]:
     with person_engine().connect() as conn:
         ok = conn.exec_driver_sql("SELECT 1").scalar() == 1
@@ -667,7 +668,7 @@ def _mount_web() -> None:
         return
     root = Path(dist).resolve()
 
-    @app.get("/{path:path}", include_in_schema=False)
+    @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     def web(path: str) -> FileResponse:
         if path.startswith(("api/", "healthz")):
             raise not_found()
