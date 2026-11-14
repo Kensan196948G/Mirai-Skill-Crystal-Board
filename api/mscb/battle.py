@@ -91,6 +91,19 @@ def list_for(conn: Connection, learner_id: str) -> list[dict[str, Any]]:
         if st != "normal":
             continue  # 風化中・見えない結晶は、戦いの対象から外す（SP-BD-02）
         crystal = row(conn, "SELECT name FROM crystal WHERE id = :c", c=d["crystal_id"])
+        status = status_for(conn, learner_id, d)
+        # 勝って未申請の戦いは、申請に添える記録（最新の勝ち）を返す。画面の「認定を申請する」で使う
+        won_run = (
+            scalar(
+                conn,
+                "SELECT id FROM battle_run WHERE learner_id = :l AND battle_id = :b AND status = 'won' "
+                "ORDER BY finished_at DESC LIMIT 1",
+                l=learner_id,
+                b=d["id"],
+            )
+            if status == "won"
+            else None
+        )
         out.append(
             {
                 "id": d["id"],
@@ -101,7 +114,8 @@ def list_for(conn: Connection, learner_id: str) -> list[dict[str, Any]]:
                 "crystal_id": d["crystal_id"],
                 "crystal_name": crystal["name"] if crystal else "",
                 "light": d["light"],
-                "status": status_for(conn, learner_id, d),
+                "status": status,
+                "won_run_id": str(won_run) if won_run else None,
             }
         )
     return out
