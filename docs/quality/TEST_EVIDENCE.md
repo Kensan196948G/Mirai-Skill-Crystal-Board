@@ -44,7 +44,7 @@ main への push の CI:
 | `02360b5`（#14） | 43612775322 | success |
 | `2320af4`（#15） | 43613496936 | success |
 | `baff168`（#16） | 43615954600 | success |
-| `2a83410`（#17、CI 定義。ユーザーの Y で手動マージ） | — | PR の CI 43617116765 success |
+| `2a83410`（#17、CI 定義。ユーザーの Y でマージ） | 43650428288 | success |
 | `004c3ba`（#19） | 43651834464 | success |
 
 PR ごとの CI と独立レビュー（pr-verifier）の判定は、各 PR の本文と `~/.claude/automerge/state/reviews/`（ローカル）にある。マージは `claude-automerge`（20項目のゲート、`--match-head-commit`）で行った。
@@ -107,10 +107,10 @@ PR ごとの CI と独立レビュー（pr-verifier）の判定は、各 PR の�
 |---|---|---|---|
 | EV-PRE-BACKUP-2 | 配備の直前に `scripts/backup_db.sh` | `mscb_preview_daily_20261115T081118.dump`、34 表のデータ | 08:11 |
 | EV-DEPLOY-2 | `deploy/native/deploy.sh 004c3ba…` | 終了コード 0。`current` は `004c3ba`、`previous` は `baff168` | 08:11 |
-| EV-TIMER | `systemctl --user list-timers mscb-backup.timer`、`is-enabled` | enabled。次回 2026-11-16 03:04（03:00 から最大5分ずらす） | 08:11 |
+| EV-TIMER | `systemctl --user list-timers mscb-backup.timer`、`is-enabled` | enabled。次回 2026-11-16 03:00:04（03:00 から最大5分ずらす設定で、今回は約4秒） | 08:11 |
 | EV-UNIT | `systemctl --user start mscb-backup.service`（ユニットとして1回） | Result=success、終了コード 0、`mscb_preview_daily_20261115T081140.dump`（34 表）。daily は4世代（上限7） | 08:11 |
 | EV-VERIFY-2 | `deploy/cloudflare/verify.sh` | 終了コード 0、9項目 OK。`HEAD /`・`HEAD /healthz` は 200 | 08:11 |
 | EV-RUNTIME-2 | 配備後の api と worker のログ | api 6要求、5xx 0、エラー 0。worker `audit_chain_ok: true` | 08:12 |
 
-- 定刻（03:00）の実行は、まだ観測していない（次回 2026-11-16 03:04）。失敗は `systemctl --user --failed` と `journalctl --user -u mscb-backup.service` で分かる。通知の仕組みはない。
+- 定刻（03:00）の実行は、まだ観測していない（次回 2026-11-16 03:00:04）。失敗は `systemctl --user --failed` と `journalctl --user -u mscb-backup.service` で分かる。通知の仕組みはない。
 - 復元を確かめた DB 2つは削除済み（EV-CLEANUP）。
