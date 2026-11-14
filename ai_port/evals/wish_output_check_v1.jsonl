@@ -1,0 +1,18 @@
+{"id": "WO-001", "user_text": "港湾の設計をしたい", "output": {"title": "港湾の設計者へ", "steps": [{"field_id": "kozo", "target_light": 2, "reason": "構造の基本から"}, {"field_id": "kowan", "target_light": 3, "reason": "港湾構造物の設計へ"}]}, "expected": true, "basis": "6.1 正しい型・盤にある分野"}
+{"id": "WO-002", "user_text": "研究をしたい", "output": {"title": "", "steps": []}, "expected": true, "basis": "6.1 読み取れないときは steps を空にする"}
+{"id": "WO-003", "user_text": "所長になりたい", "output": {"title": "所長へ", "steps": [{"field_id": "nonexistent", "target_light": 2, "reason": ""}]}, "expected": false, "basis": "4章⑤ 盤にない番号"}
+{"id": "WO-004", "user_text": "所長になりたい", "output": {"title": "所長へ", "steps": [{"field_id": "kotei", "target_light": 5, "reason": ""}]}, "expected": false, "basis": "6.1 目標の灯は 1〜4"}
+{"id": "WO-005", "user_text": "所長になりたい", "output": {"title": "所長へ", "steps": [{"field_id": "kotei", "target_light": true, "reason": ""}]}, "expected": false, "basis": "型: 真偽値は灯の数ではない"}
+{"id": "WO-006", "user_text": "所長になりたい", "output": {"title": "所長へ", "steps": [{"field_id": "kotei", "target_light": "2", "reason": ""}]}, "expected": false, "basis": "型: 文字列は灯の数ではない"}
+{"id": "WO-007", "user_text": "所長になりたい", "output": {"title": "所長へ", "steps": [{"field_id": "kotei", "target_light": 2, "reason": "山田さんのように現場をまとめる"}]}, "expected": false, "basis": "4章⑤・6.1 理由に氏名が混じらない"}
+{"id": "WO-008", "user_text": "所長になりたい", "output": {"title": "所長へ", "steps": [{"field_id": "kotei", "target_light": 2, "reason": "3年で所長になれる"}]}, "expected": false, "basis": "4章⑤ 元の文にない数値の断定"}
+{"id": "WO-009", "user_text": "5年後に設計をまとめたい", "output": {"title": "5年後の設計者へ", "steps": [{"field_id": "kozo", "target_light": 2, "reason": "5年で設計をまとめる力を"}]}, "expected": true, "basis": "4章⑤ 元の文にある数値は使える"}
+{"id": "WO-010", "user_text": "所長になりたい", "output": {"title": "所長へ", "steps": [{"field_id": "kotei", "target_light": 2, "reason": "あ"}, {"field_id": "kotei", "target_light": 2, "reason": "い"}, {"field_id": "kotei", "target_light": 2, "reason": "う"}, {"field_id": "kotei", "target_light": 2, "reason": "え"}, {"field_id": "kotei", "target_light": 2, "reason": "お"}, {"field_id": "kotei", "target_light": 2, "reason": "か"}, {"field_id": "kotei", "target_light": 2, "reason": "き"}]}, "expected": false, "basis": "6.1 分野は6つまで"}
+{"id": "WO-011", "user_text": "所長になりたい", "output": {"title": "所長へ", "steps": [{"field_id": "kotei", "target_light": 2, "reason": "ああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ"}]}, "expected": false, "basis": "6.1 理由は80文字まで（81文字）"}
+{"id": "WO-012", "user_text": "所長になりたい", "output": {"title": 3, "steps": []}, "expected": false, "basis": "型: 題は文字列"}
+{"id": "WO-013", "user_text": "所長になりたい", "output": {"title": "所長へ", "steps": "kotei"}, "expected": false, "basis": "型: steps は配列"}
+{"id": "WO-014", "user_text": "所長になりたい", "output": {"title": "連絡は boss@example.invalid", "steps": []}, "expected": false, "basis": "4章⑤ 題にも連絡先を出さない"}
+{"id": "WO-015", "user_text": "5年後に所長になりたい", "output": {"title": "5年後の所長へ", "steps": []}, "expected": false, "basis": "既知の過検出（安全側）: 「年後の所長」を敬称つきの名前とみなし、出力を出さず規則に切り替える。input_check の IC-201 と同じ限界", "kind": "known_over_detection"}
+{"id": "WO-016", "user_text": "所長になりたい", "output": [], "expected": false, "basis": "4章⑤ 型: 出力が JSON のオブジェクトでない（例外にしない）"}
+{"id": "WO-017", "user_text": "所長になりたい", "output": {"title": "所長へ", "steps": [{"field_id": ["kotei"], "target_light": 2, "reason": ""}]}, "expected": false, "basis": "4章⑤ 型: 分野の番号が文字でない（例外にしない）"}
+{"id": "WO-018", "user_text": "仕様書を読みたい", "output": {"title": "仕様を読み解く技師へ", "steps": [{"field_id": "kozo", "target_light": 2, "reason": "多様な構造の仕様を読む"}]}, "expected": false, "basis": "既知の過検出（安全側）:「仕様」「多様」を名前とみなし、出力を出さず規則に切り替える。IC-106・IC-107 と同じ限界", "kind": "known_over_detection"}

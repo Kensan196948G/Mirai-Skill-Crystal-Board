@@ -57,6 +57,17 @@ class Result:
     reason: str
 
 
+def masked(v: Any) -> Any:
+    """入れ子の値の文字をすべて伏せる（記録用）。"""
+    if isinstance(v, str):
+        return mask(v)
+    if isinstance(v, dict):
+        return {str(k): masked(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [masked(x) for x in v]
+    return v
+
+
 def switch_on(conn: Connection, feature: str, ai_enabled: bool) -> bool:
     if not ai_enabled:
         return False
@@ -117,7 +128,7 @@ def run(
         _log(conn, feature, requester, summary, prov.name, "fallback", "switch_off", None)
         return Result("rule", out, NOTICE_STOPPED, "switch_off")
     try:
-        got = prov.complete(feature, prompt, payload | {"text": safe_text}, timeout_s)
+        got: Any = prov.complete(feature, prompt, payload | {"text": safe_text}, timeout_s)
     except Unavailable as e:
         out = fallback()
         _log(conn, feature, requester, summary, prov.name, "fallback", f"unavailable: {e}", None)
@@ -126,9 +137,14 @@ def run(
         out = fallback()
         _log(conn, feature, requester, summary, prov.name, "error", type(e).__name__, None)
         return Result("rule", out, NOTICE_RULE, "error")
-    if not validate(got):
+    try:
+        passed = validate(got)
+    except Exception:  # 型の外れた出力で検査が例外を出しても、規則に切り替える（4章⑤・AP-08）
+        passed = False
+    if not passed:
         out = fallback()
-        _log(conn, feature, requester, summary, prov.name, "fallback", "output_check_failed", got)
+        # 不合格の出力には氏名や連絡先が混じりうる。記録には伏せた形だけを残す（10章「記録には、氏名を入れない」）
+        _log(conn, feature, requester, summary, prov.name, "fallback", "output_check_failed", masked(got))
         return Result("rule", out, NOTICE_RULE, "output_check_failed")
     _log(conn, feature, requester, summary, prov.name, "ok", None, got)
     return Result("ai", got, "", "ok")
