@@ -21,5 +21,6 @@ loc="$(curl -s -o /dev/null -w '%{redirect_url}' "https://${HOST}/")"
 check "公開 URL は Access のログインへ送られる（${code}）" "[ \"$code\" = 302 ] && echo \"$loc\" | grep -q \"${TEAM}\""
 check "公開 URL の API も、ログインなしでは本体に届かない" \
   "[ \"\$(curl -s -o /dev/null -w '%{http_code}' https://${HOST}/api/v1/me)\" != 200 ]"
-check "公開鍵（チーム）が取れる" "curl -fsS https://${TEAM}/cdn-cgi/access/certs | grep -q '\"keys\"'"
+# pipefail の下で grep -q が先に終わると curl が SIGPIPE で失敗扱いになるため、取り終えてから調べる
+check "公開鍵（チーム）が取れる" "certs=\$(curl -fsS https://${TEAM}/cdn-cgi/access/certs) && [[ \"\$certs\" == *keys* ]]"
 [ "$fail" = 0 ] && echo "verify: OK（ログイン後の画面は、ブラウザで確かめる）" || { echo "verify: NG"; exit 1; }
