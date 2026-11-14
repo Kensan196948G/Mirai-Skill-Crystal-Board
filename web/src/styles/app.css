@@ -177,6 +177,9 @@ table.tb td.n { text-align: right; }
   #panel { top: auto; left: 0; right: 0; bottom: 70px; width: auto; height: 50vh; }
   body.panel-open .dock { left: 50%; }
   .dock button { padding: 10px 9px; font-size: 14px; }
+  /* 狭い画面の全体表示では、領域名を少し小さくし、分野名は少し近づいてから出す（重なりと画面外を避ける） */
+  .area-label { font-size: calc(14px / var(--k, 1)); letter-spacing: .04em; }
+  #board.far .field-label { display: none; }
   .dock { left: 50%; bottom: 8px; }
   .legend { bottom: auto; top: 120px; left: auto; right: 10px; }
   .battle { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto; }

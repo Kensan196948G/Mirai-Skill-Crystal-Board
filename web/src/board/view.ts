@@ -2,7 +2,7 @@
  * 盤の描画と、移動・拡大縮小（FR-BD-01〜04、WebUI機能詳細設計書 5章）。
  * 座標は layout.ts（SP-BD-01）で版ごとに計算する。描画は素の SVG（枠組みを足さない）。
  */
-import type { Board, Crystal } from '../api';
+import type { Board } from '../api';
 import { s } from '../dom';
 import { CX, CY, RING, layout } from './layout';
 
@@ -24,7 +24,6 @@ export class BoardView {
   private world: SVGGElement;
   private cam = { x: 0, y: 0, k: 1 };
   private pos = new Map<string, { x: number; y: number }>();
-  private hasDeep = false;
   private pointers = new Map<number, { x: number; y: number }>();
   private pinch0 = 0;
   viewRect: () => { x: number; y: number; w: number; h: number } = () => ({ x: 0, y: 70, w: innerWidth, h: innerHeight - 150 });
@@ -39,8 +38,6 @@ export class BoardView {
   render(board: Board, o: ViewOpts): void {
     const { crystals: placed, arcs } = layout(board.areas, board.fields);
     this.pos = new Map([...placed].map(([id, p]) => [id, { x: p.x, y: p.y }]));
-    const all: Crystal[] = board.fields.flatMap((f) => f.crystals);
-    this.hasDeep = all.some((c) => c.deep && c.state !== 'dormant');
     const areaColor = new Map(board.areas.map((a) => [a.id, a.color]));
     const fieldArea = new Map(board.fields.map((f) => [f.id, f.area_id]));
     const g = s('g');
@@ -127,6 +124,7 @@ export class BoardView {
     // 盤の文字の大きさを画面上で保つ（CSS の --k で割る）。近づいたら結晶の名前も出す
     this.svg.style.setProperty('--k', this.cam.k.toFixed(4));
     this.svg.classList.toggle('near', this.cam.k >= 2);
+    this.svg.classList.toggle('far', this.cam.k < 0.45);
   }
 
   fit(): void {
