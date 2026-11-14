@@ -1,0 +1,76 @@
+# 試験の証拠（TEST_EVIDENCE）
+
+要求・試験・対象の commit・環境・結果を結びつける。大量のログや秘密・個人情報はここに入れず、参照先（GitHub Actions の run、ローカルの保存場所）だけを書く。
+判定の方法: 自動（CI・ローカルの試験）／規則（評価セット）／人（目視・受入）。
+
+## 1. Baseline（修正前）
+
+| ID | 対象 | 環境 | コマンド | 結果 | 時点 |
+|---|---|---|---|---|---|
+| EV-BASE-01 | main `551dfb6` | ローカル（Ubuntu、PG16、試験用 DB `mscb_test`） | `ruff check`・`ruff format --check`・`mypy`・`pytest -q`・`npm run typecheck`・`npm test`・`vite build`・`npm audit --audit-level=high`・`pip-audit`・`scripts/e2e_web.sh` | すべて終了コード 0。pytest 94 passed、vitest 85、e2e 6 passed。gitleaks はローカルに無く NOT_RUN（CI の secret-scan で代替） | 2026-11-15 00:12 JST |
+| EV-BASE-02 | 公開中の試用環境（`551dfb6` を配備済み） | `journalctl --user -u mscb-api`（24時間） | 状態コードの集計 | 217要求、5xx 0、401 14（verify.sh のトークンなしの確認）、403 1（登録の前）、**405 1（`HEAD /`）** | 同上 |
+| EV-BASE-03 | 同上 | worker の毎分の実行 | ログ | `audit_chain_ok: true`、時間切れ・風化 0 | 同上 |
+
+## 2. 不具合の再現と修正
+
+| ID | 課題（重大度） | 分類 | 修正前の失敗 | 修正後 | PR・commit |
+|---|---|---|---|---|---|
+| EV-HEAD | `HEAD /`・`/healthz` が 405（P3） | Product Bug | 本番の内側で `curl -I` が 405 | pytest・e2e で 200。本文 0 バイトは uvicorn 上で確認（独立レビュー） | #11 → main `f162a3a` |
+| EV-SECSCAN | 試験用の Idempotency-Key を gitleaks が API キーと誤検出（PR #15 の CI） | Test Data（誤検知） | secret-scan が失敗 | 既存の方針どおり値で除外（`.gitleaks.toml`）し、success | #15 |
+| EV-AI01 | AI-01 の出力の検査が設計書 4章⑤ に足りない（P2、潜在） | Product Bug | 修正前の式で評価セットの5件（WO-005・007・008・014・015）が期待と違う | 評価セット 48件が全件一致、`ai_port/tests` 62 passed。検査の例外は規則へ、不合格の出力は伏せて記録 | #12 → main `644c280` |
+| EV-F1 | 拒否の記録が NaN・NUL・サロゲートで抜け、巨大な値で膨らむ（medium） | Product Bug | 拒否の件数が増えない、記録が 100014 文字 | 拒否が必ず1件増え、対象は 500 文字以下か伏せた形 | #13 → main `8c05241` |
+| EV-F2 | `1e999` で 500（low） | Product Bug | OverflowError | 422 | 同上 |
+| EV-F3 | 結晶を足す項目の検査不足で、承認済みの版が公開で止まる（medium） | Product Bug | 不正な番号・真偽値の並び順・重なりを受け付ける。別の案と重なると汎用の 409 | 足す時点で 422。別の案と重なる公開は「案をつくり直してください」の 409 | 同上 |
+| EV-F4 | 本文の形の違いで 500（low） | Product Bug | AttributeError・TypeError・DatatypeMismatch | 422 | 同上 |
+| EV-F5 | 別のタブで集中の輪を入れると技が使えない（low） | Product Bug | e2e で「いまだ」が出ない（422） | e2e 8 passed | #14 → main `02360b5` |
+| EV-F6 | 同じ Idempotency-Key で内容違いを黙って捨てる（low） | Product Bug | 422 を期待して 200 | 422、直した内容は保存されない。migration 0002（追加だけ）。0001 の行を残したまま 0002 へ上げ、行がそのまま・新しい列が NULL を確認。downgrade は何もしない（データを消さない） | #15 → main `2320af4` |
+| EV-STOP | 止めた位置に `true` が通り、手番が進む（P3、境界の試験で発見） | Product Bug | `true` で 200 | 範囲外・NaN・無限大・真偽値・文字で 422 | 品質基盤の PR |
+| EV-DQ | 種データの品質 | Test Bug（2件）→ 修正 | 「学ぶこと」と見取り図の仮データの試験が厳しすぎた（深層の結晶は設計どおり空、盤にない結晶は取り込みで読み飛ばす） | 13件 PASS。深層でない結晶の「学ぶこと」の欠け 33件は Warning（増やさない） | 品質基盤の PR |
+| EV-NAME | 氏名の過検出を減らす除外語（レビュー対応で試行） | 回帰を検出して取り下げ | 「本多様」「健一様」など7件を見逃した | 元の規則に戻し、7件を評価セットに追加（見逃し 0）。過検出は既知の限界 | #12 |
+
+## 3. CI（必須チェック5件）
+
+**EV-CI**: TEST_MATRIX の自動試験の根拠。リリースする commit の CI（api・web・e2e・secret-scan・deps-audit）がすべて success であること。下の表の run を参照する。この PR（品質の仕組み）で足した試験（データ品質 13件、風化の印、止めた位置の境界）の根拠は、この PR の CI と、マージ後の main の CI。
+
+**EV-VERIFY**: 配備のたびに `deploy/cloudflare/verify.sh` を回し、api が 127.0.0.1 だけで待ち受けること、トークンのない要求が 401、公開 URL が Access のログインへ送られること、Tunnel と DNS を確かめる。2026-11-14 の `551dfb6` の配備で全項目 OK。以後の配備の結果は 7章に足す。
+
+main への push の CI:
+
+| commit | run | 結果 |
+|---|---|---|
+| `f162a3a`（#11） | 43610151722 | success |
+| `8c05241`（#13） | 43612240762 | success |
+| `644c280`（#12） | 43612512095 | success |
+| `02360b5`（#14） | 43612775322 | success |
+| `2320af4`（#15） | 43613496936 | success |
+
+PR ごとの CI と独立レビュー（pr-verifier）の判定は、各 PR の本文と `~/.claude/automerge/state/reviews/`（ローカル）にある。マージは `claude-automerge`（20項目のゲート、`--match-head-commit`）で行った。
+
+## 4. バックアップと復元
+
+| ID | 内容 | 結果 | 時点 |
+|---|---|---|---|
+| EV-BACKUP | 試用環境の DB（`mscb_preview`）を `pg_dump -Fc` で取得（`~/backups/mscb/`、0600、115,199 バイト、34 表のデータ） | 取得できた | 2026-11-15 00:53 JST |
+| EV-RESTORE | 別の DB（`mscb_restore_check_20261115`）へ `pg_restore --exit-on-error` | 終了コード 0、0.69 秒。件数（灯の履歴 133・操作ログ 17・申請 133・人 10・Idempotency 1）、操作ログの連鎖（`audit_chain_broken() IS NULL`）、revision `0001` が元と一致 | 同上 |
+
+- 復元は本番を上書きせず、別の DB で確かめた。復元を確かめた DB は残してある（消すかどうかは人が決める。NFR-10）。
+- 定期実行（timer）は無い（O-15 の決定待ち）。NFR-07（失ってよい幅 24時間）は満たしていない。
+
+## 5. AI の評価
+
+| ID | 対象 | 方法 | 結果 |
+|---|---|---|---|
+| EV-EVAL-IC | 入力の検査（`ai_port/evals/input_check_v1.jsonl`、30件） | 規則（決定論）、CI で毎回 | 全件一致（見逃し 0。既知の過検出 6件は `known_over_detection`） |
+| EV-EVAL-WO | AI-01 の出力の検査（`wish_output_check_v1.jsonl`、18件） | 規則（決定論）、CI で毎回 | 全件一致 |
+| EV-LIVE | 実API の評価 | — | **BLOCKED**（提供元 `none` のみ。O-04・O-21 未決、鍵なし）。利用量・費用 0 |
+
+## 6. リリースの判断（2026-11-15）
+
+**NOT READY**（製品として）。理由（関門の未達）:
+- G8: 人の受入 HA-01・HA-03・HA-04・HA-05 が未実施・判断待ち、HA-02 は一部。
+
+未達ではないが、残りのリスクとして記録するもの:
+- G6: 配備前のバックアップ（閾値）は満たしている（EV-BACKUP）。定期実行がなく、NFR-07（24時間）は満たしていない。
+- G7: 生成AIを本人に見せていない（提供元 `none`）ため禁止条件には当たらないが、実API の評価がなく、PoC 合格条件⑤は評価できない。
+
+品質の仕組み（試験・評価セット・CI・文書）の整備と、見つけた不具合の修正は済んでいる。試用環境は、ユーザーの承認（2026-11-14）にもとづく試用の公開を続けており、この判断はその公開を止めるものではない。
