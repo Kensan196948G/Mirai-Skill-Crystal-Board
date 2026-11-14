@@ -40,14 +40,39 @@ def test_tc02_tampered_signature_is_401(tc: Any) -> None:
     assert Client(tc, f"{head}.{body}.{sig}").get("/api/v1/me").status_code == 401
 
 
-def test_tc02_hs256_with_public_key_is_401(tc: Any) -> None:
-    # アルゴリズムのすり替え（HS256）を受け付けない
-    import jwt
+def _b64(b: bytes) -> str:
+    import base64
 
-    t = jwt.encode(
-        {"sub": "x", "email": "learner@mscb.example.invalid"}, "secret", algorithm="HS256", headers={"kid": "test-kid-1"}
-    )
-    assert Client(tc, t).get("/api/v1/me").status_code == 401
+    return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
+
+def test_tc02_hs256_with_public_key_is_401(tc: Any) -> None:
+    # アルゴリズムのすり替え: 公開鍵（PEM）を HMAC の鍵にした HS256 と、alg=none を受け付けない
+    import hashlib
+    import hmac
+    import json
+    import time
+
+    from cryptography.hazmat.primitives import serialization
+
+    from .conftest import AUD, KEY, TEAM
+
+    now = int(time.time())
+    claims = {
+        "sub": "x",
+        "email": "learner@mscb.example.invalid",
+        "iss": f"https://{TEAM}",
+        "aud": [AUD],
+        "iat": now,
+        "exp": now + 600,
+    }
+    body = _b64(json.dumps(claims).encode())
+    pem = KEY.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
+    head = _b64(json.dumps({"alg": "HS256", "kid": "test-kid-1", "typ": "JWT"}).encode())
+    sig = _b64(hmac.new(pem, f"{head}.{body}".encode(), hashlib.sha256).digest())
+    assert Client(tc, f"{head}.{body}.{sig}").get("/api/v1/me").status_code == 401
+    none_head = _b64(json.dumps({"alg": "none", "kid": "test-kid-1"}).encode())
+    assert Client(tc, f"{none_head}.{body}.").get("/api/v1/me").status_code == 401
 
 
 def test_tc03_unregistered_person_sees_nothing(tc: Any) -> None:
@@ -113,3 +138,9 @@ def test_role_limits_hide_functions(as_: Any, consented_all: None) -> None:
     assert as_("exec").get("/api/v1/battles").status_code == 403
     assert as_("exec").get("/api/v1/map").status_code == 200
     assert as_("learner").get("/api/v1/board?version=1").status_code == 200  # 最新の版は誰でも
+
+
+def test_malformed_ids_are_422_not_500(as_: Any, consented_all: None) -> None:
+    assert as_("learner").get("/api/v1/cert-requests/not-a-uuid").status_code == 422
+    assert as_("learner").get("/api/v1/battle-runs/not-a-uuid").status_code == 422
+    assert as_("m1").get("/api/v1/admin/audit?since=not-a-date").status_code == 422

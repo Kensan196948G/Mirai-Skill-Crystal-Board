@@ -339,6 +339,9 @@ CREATE TABLE audit_log (
   action text NOT NULL,
   target jsonb NOT NULL,
   result text NOT NULL CHECK (result IN ('ok','denied','error')),
+  -- つながりの順番。id は引き金より前に採番され、同時の書き込みでロックの順とずれるため、
+  -- ロックを取ったあとに引き金が振る chain_seq の順でつなぐ
+  chain_seq bigint NOT NULL UNIQUE,
   prev_hash char(64),
   hash char(64) NOT NULL UNIQUE
 );
@@ -357,22 +360,29 @@ CREATE TRIGGER t_light_trunc BEFORE TRUNCATE ON light_record FOR EACH STATEMENT 
 CREATE TRIGGER t_audit_trunc BEFORE TRUNCATE ON audit_log FOR EACH STATEMENT EXECUTE FUNCTION forbid_change();
 
 -- ===== 操作ログの hash のつながり（前の行の hash と自分の内容から計算する） =====
-CREATE FUNCTION audit_row_hash(prev text, at timestamptz, actor_kind text, actor_id text,
+CREATE FUNCTION audit_row_hash(prev text, seq bigint, at timestamptz, actor_kind text, actor_id text,
                                action text, target jsonb, result text) RETURNS text
   LANGUAGE sql IMMUTABLE AS $$
   SELECT encode(sha256(convert_to(
-    coalesce(prev, '') || '|' || to_char(at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') || '|' ||
+    coalesce(prev, '') || '|' || seq::text || '|' || to_char(at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') || '|' ||
     actor_kind || '|' || actor_id || '|' || action || '|' || target::text || '|' || result, 'UTF8')), 'hex')
 $$;
 CREATE FUNCTION audit_chain() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
   SET search_path = mscb, pg_temp AS $$
-DECLARE p text;
+DECLARE p text; s bigint;
 BEGIN
-  PERFORM pg_advisory_xact_lock(hashtext('mscb.audit_log'));
-  SELECT hash INTO p FROM mscb.audit_log ORDER BY id DESC LIMIT 1;
+  -- 2引数のロック（名前空間 7101 = MSCB、1 = 操作ログ）。commit まで持つため、つながりは直列になる
+  PERFORM pg_advisory_xact_lock(7101, 1);
+  SELECT hash, chain_seq INTO p, s FROM mscb.audit_log ORDER BY chain_seq DESC LIMIT 1;
+  -- エージェント用の接続からは、人の操作として記録させない
+  IF session_user = 'mscb_agent' OR current_setting('role', true) = 'mscb_agent' THEN
+    NEW.actor_kind := 'agent';
+  END IF;
+  NEW.chain_seq := coalesce(s, 0) + 1;
   NEW.at := clock_timestamp();
   NEW.prev_hash := p;
-  NEW.hash := mscb.audit_row_hash(p, NEW.at, NEW.actor_kind, NEW.actor_id, NEW.action, NEW.target, NEW.result);
+  NEW.hash := mscb.audit_row_hash(p, NEW.chain_seq, NEW.at, NEW.actor_kind, NEW.actor_id, NEW.action, NEW.target,
+                                  NEW.result);
   RETURN NEW;
 END $$;
 CREATE TRIGGER t_audit_chain BEFORE INSERT ON audit_log FOR EACH ROW EXECUTE FUNCTION audit_chain();
@@ -381,12 +391,13 @@ CREATE TRIGGER t_audit_chain BEFORE INSERT ON audit_log FOR EACH ROW EXECUTE FUN
 CREATE FUNCTION audit_chain_broken() RETURNS bigint LANGUAGE sql STABLE SECURITY DEFINER
   SET search_path = mscb, pg_temp AS $$
   SELECT id FROM (
-    SELECT id, hash, prev_hash, at, actor_kind, actor_id, action, target, result,
-           lag(hash) OVER (ORDER BY id) AS lag_hash
+    SELECT id, chain_seq, hash, prev_hash, at, actor_kind, actor_id, action, target, result,
+           lag(hash) OVER (ORDER BY chain_seq) AS lag_hash, lag(chain_seq) OVER (ORDER BY chain_seq) AS lag_seq
     FROM mscb.audit_log) t
   WHERE prev_hash IS DISTINCT FROM lag_hash
-     OR hash <> mscb.audit_row_hash(prev_hash, at, actor_kind, actor_id, action, target, result)
-  ORDER BY id LIMIT 1
+     OR chain_seq <> coalesce(lag_seq, 0) + 1
+     OR hash <> mscb.audit_row_hash(prev_hash, chain_seq, at, actor_kind, actor_id, action, target, result)
+  ORDER BY chain_seq LIMIT 1
 $$;
 
 -- ===== 灯は1つめから順に =====

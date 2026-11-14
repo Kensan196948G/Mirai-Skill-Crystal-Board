@@ -64,6 +64,8 @@ async def db_error(request: Request, e: DBAPIError) -> JSONResponse:
         return JSONResponse(AppError(403, "forbidden").body(), status_code=403)
     if isinstance(e, IntegrityError) or code in ("23505", "23514", "23503", "23P01"):
         return JSONResponse(AppError(409, "conflict").body(), status_code=409)
+    if code in ("22P02", "22007", "22008", "22003"):  # 番号・日時・数値の形が正しくない入力
+        return JSONResponse(AppError(422, "invalid").body(), status_code=422)
     log.exception("db error")
     return JSONResponse(
         {"code": "error", "message": "うまくいきませんでした。時間をおいて、もう一度お試しください。"}, status_code=500
@@ -86,7 +88,8 @@ def _idem(conn: Connection, ctx: Ctx, key: str | None, endpoint: str) -> dict[st
         return None
     if not 8 <= len(key) <= 100:
         raise invalid("Idempotency-Key は8〜100文字にしてください。")
-    conn.exec_driver_sql("SELECT pg_advisory_xact_lock(hashtext(%s))", (f"{ctx.actor_id}:{key}",))
+    # 名前空間 7102 = Idempotency-Key（操作ログ・盤の版のロックと重ならないよう2引数で取る）
+    conn.exec_driver_sql("SELECT pg_advisory_xact_lock(7102, hashtext(%s))", (f"{ctx.actor_id}:{key}",))
     r = row(conn, "SELECT endpoint, response FROM idempotency WHERE actor = :a AND key = :k", a=ctx.actor_id, k=key)
     if r is None:
         return None
@@ -614,11 +617,15 @@ def agent_board_change(body: dict[str, Any] = Body(...), ctx: Ctx = Depends(agen
 
 
 @agent.get("/map")
-def agent_map(ctx: Ctx = Depends(agent_ctx)) -> list[dict[str, Any]]:
+def agent_map(ctx: Ctx = Depends(agent_ctx)) -> dict[str, Any]:
     ctx.require("map.read")
     with tx("agent") as conn:
-        # 個人の行は渡さない。集計だけ（AI-09）
-        return rows(conn, "SELECT crystal_id, ex, lr FROM v_map_counts ORDER BY crystal_id")
+        # 個人の行は渡さない。集計だけ（AI-09）。数える対象が少ないときは、人用と同じく出さない（SP-MP-06）
+        items = rows(conn, "SELECT crystal_id, ex, lr, population FROM v_map_counts ORDER BY crystal_id")
+        population = items[0]["population"] if items else 0
+        if population < max(get_settings().map_min_people, 1):
+            return {"available": False, "items": []}
+        return {"available": True, "items": [{k: i[k] for k in ("crystal_id", "ex", "lr")} for i in items]}
 
 
 def _agent_denied(op: str) -> Callable[..., dict[str, Any]]:

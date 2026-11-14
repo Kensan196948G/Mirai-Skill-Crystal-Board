@@ -1,6 +1,7 @@
 """worker の仕事。AIエージェント（業務エージェント）として、エージェント用の接続で動く（AI機能詳細設計書 3章）。
 
 - 認定票の作成（AI-04。PoC は規則でつくる）。申請のたびに。AIの停止中も規則の部分だけでつくる（12章）
+- 認定票の時間切れ（MSCB_CERT_SHEET_WAIT_MIN 分たっても認定票ができない申請は、認定票なしで確認待ちに進める。SP-RT-02）
 - 確認待ちの見回り（14日を超えた申請に印。自動では認めない。SP-RT-03）
 - 操作ログの hash のつながりの確認（1日1回相当。ここでは毎回確かめ、結果だけを返す）
 """
@@ -43,6 +44,23 @@ def make_sheets(aid: str, limit: int = 50) -> int:
     return done
 
 
+def timeout_unsheeted(aid: str) -> int:
+    minutes = get_settings().cert_sheet_wait_min
+    with tx("agent") as conn:
+        ids = [
+            str(r["id"])
+            for r in rows(
+                conn,
+                "UPDATE cert_request SET status = 'waiting' WHERE status = 'submitted' AND sheet IS NULL "
+                "AND created_at < now() - make_interval(mins => :m) RETURNING id",
+                m=minutes,
+            )
+        ]
+        for rid in ids:
+            audit.write(conn, "agent", aid, "cert.sheet.timeout", {"request": rid})
+    return len(ids)
+
+
 def mark_stale(aid: str) -> int:
     days = get_settings().cert_stale_days
     with tx("agent") as conn:
@@ -64,7 +82,12 @@ def audit_chain_ok() -> bool:
 
 def run_once() -> dict[str, Any]:
     aid = agent_id()
-    out = {"sheets": make_sheets(aid), "stale": mark_stale(aid), "audit_chain_ok": audit_chain_ok()}
+    out = {
+        "sheets": make_sheets(aid),
+        "sheet_timeouts": timeout_unsheeted(aid),
+        "stale": mark_stale(aid),
+        "audit_chain_ok": audit_chain_ok(),
+    }
     if not out["audit_chain_ok"]:
         log.error("audit chain broken")
     return out

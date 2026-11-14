@@ -30,15 +30,23 @@ def _clean(v: Any, limit: int) -> str:
 
 def assignees(conn: Connection, req: dict[str, Any]) -> set[str]:
     """確かめる人。実務の実績は本人の上司、それ以外は分野の認定者（SP-RT-03）。本人は除く。"""
+    # 在籍中で、いまも上司・専門者の役割を持つ人だけを数える（退職者や役割を外した人は担当にしない）
+    active = (
+        "EXISTS (SELECT 1 FROM person p WHERE p.id = {col} AND p.status = 'active') AND EXISTS (SELECT 1 FROM "
+        "role_assignment r WHERE r.person_id = {col} AND r.role = '{role}' AND r.revoked_at IS NULL)"
+    )
     if req["kind"] == "practice":
         ids = rows(
-            conn, "SELECT supervisor_id AS id FROM supervisor WHERE learner_id = :l AND revoked_at IS NULL", l=req["learner_id"]
+            conn,
+            "SELECT s.supervisor_id AS id FROM supervisor s WHERE s.learner_id = :l AND s.revoked_at IS NULL AND "
+            + active.format(col="s.supervisor_id", role="supervisor"),
+            l=req["learner_id"],
         )
     else:
         ids = rows(
             conn,
             "SELECT c.person_id AS id FROM certifier c JOIN crystal x ON x.field_id = c.field_id "
-            "WHERE x.id = :c AND c.revoked_at IS NULL",
+            "WHERE x.id = :c AND c.revoked_at IS NULL AND " + active.format(col="c.person_id", role="expert"),
             c=req["crystal_id"],
         )
     return {str(r["id"]) for r in ids} - {str(req["learner_id"])}

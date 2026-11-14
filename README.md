@@ -29,7 +29,7 @@
 - **灯をともせるのは人だけです。** 戦いに勝っても、AIが推奨しても、灯は自動ではともりません。灯をともすには、担当の専門者または上司が認める必要があります。
 - AIエージェントに禁じた操作は、API と DB の権限の両方で止めます。禁じた操作は、灯の確定、役割・同意・公開設定の変更、削除です。
 - 灯の履歴（`light_record`）と操作ログ（`audit_log`）は追記だけです。書き換え・削除・TRUNCATE は、DB の引き金が拒否します。テーブルの持ち主でも拒否されます。
-- 操作ログは、前の行の hash から自分の hash を計算します。途中を書き換えると検出されます（`audit_chain_broken()`）。
+- 操作ログは、前の行の hash から自分の hash を計算します。つなぐ順番（`chain_seq`）はロックを取ったあとに振るので、同時に書き込んでも連鎖は切れません。途中を書き換えると検出されます（`audit_chain_broken()`）。
 
 ## 構成
 
@@ -86,7 +86,7 @@ PYTHONPATH=api:worker:. uv run python -m mscb_worker run-once
 
 | 種類 | コマンド | 内容 |
 |---|---|---|
-| api・DB | `uv run pytest -q` | 87件。トークン（TC-02）、未登録（TC-03）、エージェントの禁止操作（TC-04）、DB の権限と引き金（TC-05〜08）、手ごたえの式（TC-09）、戦い→申請→認定→点灯（TC-10・11）、版を進めて戻す（TC-13）、見取り図（TC-14）、AIの停止（TC-15）、師匠の取り下げ（TC-16） |
+| api・DB | `uv run pytest -q` | 94件。トークン（TC-02）、未登録（TC-03）、エージェントの禁止操作（TC-04）、DB の権限と引き金（TC-05〜08）、手ごたえの式（TC-09）、戦い→申請→認定→点灯（TC-10・11）、版を進めて戻す（TC-13）、見取り図（TC-14）、AIの停止（TC-15）、師匠の取り下げ（TC-16） |
 | 盤の配置 | `cd web && npm test` | TC-12。サンプル V2.0 の66個の結晶の座標と、小数第1位まで一致する |
 | 書き方 | `uv run ruff check …`、`uv run ruff format --check …`、`uv run mypy …`、`npm run typecheck` | |
 | 依存と秘密 | CI の `deps-audit`（pip-audit）、`npm audit`、`secret-scan`（gitleaks） | |

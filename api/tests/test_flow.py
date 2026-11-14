@@ -258,3 +258,89 @@ def test_audit_view_and_dual_duty(as_: Any, consented_all: None) -> None:
     assert as_("m1").put("/api/v1/admin/roles", {"person_id": learner, "add": ["learner"]}).status_code == 200
     dd = as_("m1").get("/api/v1/admin/dual-duty").json()
     assert [d["actor_id"] for d in dd] == [person_id("m1")]
+
+
+def test_m4_only_assigned_people_can_certify(as_: Any, consented_all: None) -> None:
+    """役割はあっても担当でない人は認められない（分野の認定者でない専門者・本人の上司でない上司・資格を外した認定者）。"""
+    m2 = person_id("m2")
+    assert as_("m1").put("/api/v1/admin/roles", {"person_id": m2, "add": ["expert", "supervisor"]}).status_code == 200
+    v = as_("m2").get("/api/v1/me").json()["consent_version"]
+    assert as_("m2").post("/api/v1/me/consent", {"version": v}).status_code == 200
+    run, outs = fight(
+        as_,
+        "b3",
+        [
+            {"action": "tech", "tech_id": "katawaku-6", "stop_pos": 0.5},  # 72
+            {"action": "tech", "tech_id": "kozo-4", "stop_pos": 0.5},  # 54
+            {"action": "tech", "tech_id": "katawaku-7", "stop_pos": 0.5},  # 72 で体力 190 を超える
+        ],
+    )
+    assert outs[-1]["status"] == "won", outs[-1]
+    req = as_("learner").post("/api/v1/cert-requests", {"crystal_id": "katawaku-6", "light": 3, "run_ids": [run]}).json()
+    prac = (
+        as_("learner")
+        .post(
+            "/api/v1/cert-requests",
+            {
+                "crystal_id": "kozo-2",
+                "light": 2,
+                "period": "2026年9月",
+                "site": "試験現場B",
+                "did": "断面性能を計算した",
+                "verifier": "潮見 匠",
+            },
+        )
+        .json()
+    )
+    run_worker()
+    assert as_("m2").post(f"/api/v1/cert-requests/{req['id']}/certify").status_code == 403  # 分野の認定者でない専門者
+    assert as_("m2").post(f"/api/v1/cert-requests/{prac['id']}/certify").status_code == 403  # 本人の上司でない上司
+    assert req["id"] not in {t["id"] for t in as_("m2").get("/api/v1/cert-requests?scope=todo").json()}
+    assert as_("m2").get(f"/api/v1/cert-requests/{req['id']}").status_code == 403
+    # 認定者の資格を外すと、m1 も認められない
+    body = {"kind": "certifier", "field_id": "katawaku", "person_id": person_id("m1")}
+    assert as_("m1").put("/api/v1/admin/certifiers", body | {"action": "revoke"}).status_code == 200
+    assert as_("m1").post(f"/api/v1/cert-requests/{req['id']}/certify").status_code == 403
+    assert as_("m1").put("/api/v1/admin/certifiers", body | {"action": "grant"}).status_code == 200
+    assert as_("m1").post(f"/api/v1/cert-requests/{req['id']}/certify").json()["status"] == "certified"
+
+
+def test_agent_with_widened_operations_still_cannot_certify(as_: Any, consented_all: None) -> None:
+    """アカウント表に人の操作を足しても、HUMAN_ONLY で止まる（API）。DB でも light_record に書けない（TC-05）。"""
+    q(
+        "ops",
+        "UPDATE agent_account SET operations = operations || ARRAY['cert.decide','admin.roles','board.publish'] "
+        "WHERE name = 'mscb-worker'",
+    )
+    try:
+        rid = q("ops", "SELECT id FROM cert_request WHERE status = 'waiting' LIMIT 1")
+        target = str(rid[0]["id"]) if rid else "00000000-0000-0000-0000-000000000000"
+        assert as_("agent").post(f"/api/v1/agent/cert-requests/{target}/certify", {}).status_code == 403
+        assert as_("agent").put("/api/v1/agent/admin/roles", {}).status_code == 403
+        assert as_("agent").post("/api/v1/agent/board/versions/2/publish", {}).status_code == 403
+    finally:
+        q(
+            "ops",
+            "UPDATE agent_account SET operations = array_remove(array_remove(array_remove(operations, 'cert.decide'), "
+            "'admin.roles'), 'board.publish') WHERE name = 'mscb-worker'",
+        )
+
+
+def test_sheet_timeout_moves_to_waiting_without_sheet(as_: Any, consented_all: None) -> None:
+    from mscb_worker.tasks import agent_id, timeout_unsheeted
+
+    learner = person_id("learner")
+    rid = q(
+        "ops",
+        "INSERT INTO cert_request (learner_id, crystal_id, light, kind, evidence, created_by, created_at) "
+        "VALUES (:l, 'kozo-9', 1, 'battle', CAST(:e AS jsonb), :l, now() - interval '11 minutes') RETURNING id",
+        l=learner,
+        e='{"run_ids": []}',
+    )[0]["id"]
+    assert timeout_unsheeted(agent_id()) >= 1
+    assert q("ops", "SELECT status, sheet FROM cert_request WHERE id = :r", r=rid)[0] == {"status": "waiting", "sheet": None}
+    q("ops", "UPDATE cert_request SET status = 'withdrawn' WHERE id = :r", r=rid)
+
+
+def test_agent_map_respects_min_people(as_: Any, consented_all: None) -> None:
+    assert as_("agent").get("/api/v1/agent/map").json() == {"available": False, "items": []}  # 数える対象が5名未満

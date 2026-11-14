@@ -18,6 +18,11 @@ from .db import execute, row, rows, scalar
 from .errors import AppError, conflict, invalid, not_found
 
 
+def lock_versions(conn: Connection) -> None:
+    """版の採番・公開・戻しを直列にする（名前空間 7101 = MSCB、2 = 盤の版）。"""
+    conn.exec_driver_sql("SELECT pg_advisory_xact_lock(7101, 2)")
+
+
 def rule(conn: Connection, key: str) -> Any:
     v = scalar(conn, "SELECT value FROM rule_set WHERE key = :k", k=key)
     if v is None:
@@ -197,6 +202,7 @@ def create_draft(conn: Connection, actor_kind: str, actor_id: str, note: str) ->
     note = (note or "").strip()
     if not note or len(note) > 400:
         raise invalid("更新案の説明を、400文字までで書いてください。")
+    lock_versions(conn)
     no = int(scalar(conn, "SELECT coalesce(max(no), 0) + 1 FROM board_version"))
     execute(
         conn,
@@ -303,6 +309,7 @@ def _write_snapshot(conn: Connection, no: int, snap: Snapshot) -> None:
 
 
 def publish(conn: Connection, no: int, actor_id: str) -> None:
+    lock_versions(conn)
     v = row(conn, "SELECT status FROM board_version WHERE no = :n FOR UPDATE", n=no)
     if v is None:
         raise not_found()
@@ -346,7 +353,7 @@ def publish(conn: Connection, no: int, actor_id: str) -> None:
 
 def rollback(conn: Connection, target: int, actor_id: str, note: str = "") -> int:
     """前の版に戻す。古い版の中身を写した新しい版を公開する。灯の履歴は消さない（FR-ER-03）。"""
-    conn.exec_driver_sql("SELECT pg_advisory_xact_lock(hashtext('mscb.board_version'))")
+    lock_versions(conn)
     t = row(conn, "SELECT status FROM board_version WHERE no = :n", n=target)
     if t is None:
         raise not_found()

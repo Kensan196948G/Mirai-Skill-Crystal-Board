@@ -52,9 +52,14 @@ class KeySet:
             resp.raise_for_status()
             data = resp.json()
         keys: dict[str, Any] = {}
+        if not isinstance(data, dict):
+            raise ValueError("JWKS の形が正しくありません")
         for k in data.get("keys", []):
-            if k.get("kty") == "RSA" and k.get("kid"):
-                keys[k["kid"]] = RSAAlgorithm.from_jwk(json.dumps(k))
+            if isinstance(k, dict) and k.get("kty") == "RSA" and k.get("kid"):
+                try:
+                    keys[k["kid"]] = RSAAlgorithm.from_jwk(json.dumps(k))
+                except jwt.PyJWTError:
+                    continue  # 読めない鍵は使わない。ほかの鍵で検証を続ける
         return keys
 
     def get(self, kid: str) -> Any | None:
@@ -85,7 +90,7 @@ class AccessVerifier:
             raise AppError(401, "unauthenticated")
         try:
             key = self.keys.get(str(header["kid"]))
-        except (httpx.HTTPError, OSError, ValueError) as e:
+        except (httpx.HTTPError, OSError, ValueError, jwt.PyJWTError) as e:
             # 公開鍵を取れないときは、通さない（fail closed）
             raise AppError(401, "unauthenticated") from e
         if key is None:

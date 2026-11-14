@@ -169,10 +169,61 @@ def test_agent_can_only_insert_drafts(app_env: None) -> None:
 def test_audit_chain_is_intact_and_hashes_recompute(app_env: None) -> None:
     assert q("person", "SELECT audit_chain_broken() AS b")[0]["b"] is None
     assert q("agent", "SELECT audit_chain_broken() AS b")[0]["b"] is None
-    rows = q("ops", "SELECT id, prev_hash, hash FROM audit_log ORDER BY id")
-    assert len(rows) >= 3
+    rows = q("ops", "SELECT chain_seq, prev_hash, hash FROM audit_log ORDER BY chain_seq")
+    assert len(rows) >= 3 and [r["chain_seq"] for r in rows] == list(range(1, len(rows) + 1))
     for prev, cur in zip(rows, rows[1:], strict=False):
         assert cur["prev_hash"] == prev["hash"]
+
+
+def test_audit_chain_survives_concurrent_writers(app_env: None) -> None:
+    """tx A が2行を書く間に tx B が書いても、つながりが切れない（レビュー H-1 の再現）。"""
+    import threading
+    import time
+
+    ins = "INSERT INTO audit_log (actor_kind, actor_id, action, target, result, hash) VALUES ('system', :a, 't', '{}', 'ok', '')"
+    ea, eb = raw_engine("person"), raw_engine("person")
+    errors: list[BaseException] = []
+    try:
+        ca = ea.connect()
+        ta = ca.begin()
+        ca.execute(text(ins), {"a": "A1"})  # A がロックを取る（commit まで持つ）
+
+        def writer_b() -> None:
+            try:
+                with eb.begin() as cb:
+                    cb.execute(text(ins), {"a": "B1"})  # id は先に採番され、ロックを待つ
+            except BaseException as e:  # noqa: BLE001
+                errors.append(e)
+
+        th = threading.Thread(target=writer_b)
+        th.start()
+        time.sleep(0.5)
+        ca.execute(text(ins), {"a": "A2"})
+        ta.commit()
+        ca.close()
+        th.join(10)
+        assert not errors and not th.is_alive()
+    finally:
+        ea.dispose()
+        eb.dispose()
+    order = [r["actor_id"] for r in q("ops", "SELECT actor_id FROM audit_log WHERE action = 't' ORDER BY chain_seq")]
+    assert order == ["A1", "A2", "B1"]
+    assert q("person", "SELECT audit_chain_broken() AS b")[0]["b"] is None
+
+
+def test_agent_cannot_log_as_person(app_env: None) -> None:
+    q(
+        "agent",
+        "INSERT INTO audit_log (actor_kind, actor_id, action, target, result, hash) "
+        "VALUES ('person', :p, 'cert.certify', '{}', 'ok', '')",
+        p=person_id("m1"),
+    )
+    r = q(
+        "ops",
+        "SELECT actor_kind FROM audit_log WHERE action = 'cert.certify' AND actor_id = :p ORDER BY chain_seq DESC LIMIT 1",
+        p=person_id("m1"),
+    )
+    assert r == [{"actor_kind": "agent"}]
 
 
 def test_agent_reads_map_only_as_aggregate(app_env: None) -> None:
