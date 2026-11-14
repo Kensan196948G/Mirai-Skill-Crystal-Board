@@ -47,7 +47,7 @@ export class BoardView {
     for (const r of [RING[1], RING[2], RING[3], RING[4]]) g.append(s('circle', { class: `ring${r === RING[4] ? ' deep' : ''}`, cx: CX, cy: CY, r }));
     for (const a of board.areas) {
       const rad = (a.center_deg * Math.PI) / 180;
-      const r = RING[4] + 52;
+      const r = RING[4] + 165; // 分野名（半径 510）と重ならない外側
       g.append(s('text', { class: 'area-label', x: CX + r * Math.cos(rad), y: CY + r * Math.sin(rad), fill: a.color, 'text-anchor': 'middle' }, `${a.alias}　${a.name}`));
     }
     for (const f of board.fields) {
@@ -98,6 +98,7 @@ export class BoardView {
           }),
         );
         if (c.pending) node.append(s('polygon', { class: 'pd', points: '0,-20 14,-8 14,8 0,20 -14,8 -14,-8' }));
+        if (c.state !== 'dormant') node.append(s('text', { class: 'cr-label', y: 32, 'aria-hidden': 'true' }, c.name));
         node.addEventListener('click', () => o.onSelect(c.id));
         node.addEventListener('keydown', (e) => {
           const k = (e as KeyboardEvent).key;
@@ -123,10 +124,13 @@ export class BoardView {
 
   private apply(): void {
     this.world.setAttribute('transform', `translate(${this.cam.x.toFixed(1)} ${this.cam.y.toFixed(1)}) scale(${this.cam.k.toFixed(4)})`);
+    // 盤の文字の大きさを画面上で保つ（CSS の --k で割る）。近づいたら結晶の名前も出す
+    this.svg.style.setProperty('--k', this.cam.k.toFixed(4));
+    this.svg.classList.toggle('near', this.cam.k >= 2);
   }
 
   fit(): void {
-    const R = (this.hasDeep ? RING[4] : RING[3]) + 130;
+    const R = RING[4] + 200; // 外側の領域名まで収める
     const v = this.viewRect();
     const k = Math.max(0.12, Math.min(v.w / (2 * R), v.h / (2 * R)));
     this.cam = { k, x: v.x + v.w / 2 - CX * k, y: v.y + v.h / 2 - CY * k };
