@@ -15,9 +15,10 @@ def test_healthz(tc: Any) -> None:
 
 
 def test_healthz_accepts_head(tc: Any) -> None:
-    # 死活監視の HEAD に 405 を返していた（2026-11-14 本番ログ）。本文なしで 200 を返す
+    # 死活監視の HEAD に 405 を返していた（2026-11-14 本番ログ）。GET と同じ道で 200 を返す。
+    # 本文を落とすのは ASGI サーバー（uvicorn）の役目で、TestClient では確かめられないため、ここでは状態だけを見る
     r = tc.head("/healthz")
-    assert r.status_code == 200 and r.content == b""
+    assert r.status_code == 200
 
 
 @pytest.mark.parametrize(
