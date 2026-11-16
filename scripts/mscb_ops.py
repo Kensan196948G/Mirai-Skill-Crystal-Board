@@ -6,6 +6,9 @@ uv run python scripts/mscb_ops.py load-board --approver a@example.com
 uv run python scripts/mscb_ops.py load-battles            # 下書きとして登録。確認は専門者が画面/API で行う
 uv run python scripts/mscb_ops.py add-agent --client-id <Access の Client ID>   # worker の業務エージェントを登録
 uv run python scripts/mscb_ops.py grant-trial-owner --email <Access のメール> --name "名前"   # 試用環境の持ち主に役割を付ける
+uv run python scripts/mscb_ops.py grant-access --email <Access のメール> --name "名前" \\
+    --roles learner,supervisor,expert,exec --fields concrete,katawaku,kozo,kui,jiban \\
+    --supervisee learner@mscb.example.invalid --supervisor <上司のメール>   # 人を登録し、役割・認定者・上司を付ける
 uv run python scripts/mscb_ops.py seed-demo               # dev/test/preview だけ。架空の試験用データ
 uv run python scripts/mscb_ops.py verify-audit            # 操作ログの hash のつながりを確かめる
 """
@@ -17,6 +20,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 from sqlalchemy import Connection, create_engine
 
@@ -256,6 +260,124 @@ def grant_trial_owner(conn: Connection, email: str, name: str) -> None:
     print("trial owner ready: roles=supervisor,expert,exec,admin certifier=5 fields")
 
 
+ACCESS_ROLES = ("learner", "supervisor", "expert", "exec", "admin")
+
+
+def _split(v: str) -> list[str]:
+    return [x.strip() for x in v.split(",") if x.strip()]
+
+
+def grant_access(
+    conn: Connection,
+    *,
+    email: str,
+    name: str,
+    dept: str | None,
+    roles: list[str],
+    fields: list[str],
+    supervisees: list[str],
+    supervisor: str | None,
+    granted_by: str,
+) -> dict[str, Any]:
+    """利用者を登録し、役割・認定者（分野）・上司の紐付けを付ける（dev/test/preview だけ）。
+
+    役割だけでは、認定の儀も上司の確認も動かない。担当（分野の認定者・上司）まで付けて、はじめて画面に仕事が出る。
+    同じ役割・分野・紐付けは足さないので、何度実行しても増えない（付け足したいときだけ使う）。
+    """
+    if os.environ.get("MSCB_ENV") not in ("dev", "test", "preview"):
+        raise SystemExit("grant-access は dev/test/preview だけで実行できます")
+    unknown = sorted({r for r in roles if r not in ACCESS_ROLES})
+    if unknown:
+        raise SystemExit(f"役割を確かめてください: {','.join(unknown)}")
+    missing = sorted({f for f in fields if not scalar(conn, "SELECT 1 FROM field WHERE id = :f", f=f)})
+    if missing:
+        raise SystemExit(f"分野を確かめてください: {','.join(missing)}")
+    gb = scalar(conn, "SELECT id FROM person WHERE email = :e", e=granted_by.lower())
+    if gb is None:
+        raise SystemExit(f"付与する人が見つかりません（先に管理者を作ってください）: {granted_by}")
+    addr = email.strip().lower()
+    if addr.count("@") != 1 or not addr.split("@")[1]:
+        raise SystemExit(f"メールアドレスを確かめてください: {email}")
+    pid = str(
+        scalar(
+            conn,
+            "INSERT INTO person (email, display_name, dept) VALUES (:e, :n, :d) "
+            "ON CONFLICT (email) DO UPDATE SET display_name = EXCLUDED.display_name, "
+            "dept = coalesce(EXCLUDED.dept, person.dept) RETURNING id",
+            e=addr,
+            n=name,
+            d=dept,
+        )
+    )
+    added: dict[str, list[str]] = {"roles": [], "fields": [], "supervisees": [], "supervisors": []}
+    for r in roles:
+        if not scalar(
+            conn, "SELECT 1 FROM role_assignment WHERE person_id = :p AND role = :r AND revoked_at IS NULL", p=pid, r=r
+        ):
+            execute(
+                conn,
+                "INSERT INTO role_assignment (person_id, role, granted_by) VALUES (:p, :r, :g)",
+                p=pid,
+                r=r,
+                g=gb,
+            )
+            added["roles"].append(r)
+    for f in fields:
+        if not scalar(
+            conn, "SELECT 1 FROM certifier WHERE field_id = :f AND person_id = :p AND revoked_at IS NULL", f=f, p=pid
+        ):
+            execute(
+                conn,
+                "INSERT INTO certifier (field_id, person_id, granted_by) VALUES (:f, :p, :g)",
+                f=f,
+                p=pid,
+                g=gb,
+            )
+            added["fields"].append(f)
+    for who in supervisees:
+        lid = scalar(conn, "SELECT id FROM person WHERE email = :e", e=who.strip().lower())
+        if lid is None:
+            raise SystemExit(f"上司として確かめる人が見つかりません: {who}")
+        if str(lid) == pid:
+            raise SystemExit("本人を自分の上司にはできません。")
+        if not scalar(
+            conn,
+            "SELECT 1 FROM supervisor WHERE learner_id = :l AND supervisor_id = :p AND revoked_at IS NULL",
+            l=str(lid),
+            p=pid,
+        ):
+            execute(
+                conn,
+                "INSERT INTO supervisor (learner_id, supervisor_id, granted_by) VALUES (:l, :p, :g)",
+                l=str(lid),
+                p=pid,
+                g=gb,
+            )
+            added["supervisees"].append(who.strip().lower())
+    if supervisor:
+        sid = scalar(conn, "SELECT id FROM person WHERE email = :e", e=supervisor.strip().lower())
+        if sid is None:
+            raise SystemExit(f"上司が見つかりません: {supervisor}")
+        if str(sid) == pid:
+            raise SystemExit("本人を自分の上司にはできません。")
+        if not scalar(
+            conn,
+            "SELECT 1 FROM supervisor WHERE learner_id = :l AND supervisor_id = :s AND revoked_at IS NULL",
+            l=pid,
+            s=str(sid),
+        ):
+            execute(
+                conn,
+                "INSERT INTO supervisor (learner_id, supervisor_id, granted_by) VALUES (:l, :s, :g)",
+                l=pid,
+                s=str(sid),
+                g=gb,
+            )
+            added["supervisors"].append(supervisor.strip().lower())
+    audit.write(conn, "person", str(gb), "admin.access", {"person": pid, "roles": roles, "fields": fields})
+    return {"person": pid, "email": addr, "added": added}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -273,6 +395,15 @@ def main() -> None:
     tg = sub.add_parser("grant-trial-owner")
     tg.add_argument("--email", required=True)
     tg.add_argument("--name", required=True)
+    ga = sub.add_parser("grant-access")
+    ga.add_argument("--email", required=True)
+    ga.add_argument("--name", required=True)
+    ga.add_argument("--dept")
+    ga.add_argument("--roles", default="learner,supervisor,expert,exec")
+    ga.add_argument("--fields", default="")
+    ga.add_argument("--supervisee", action="append", default=[])
+    ga.add_argument("--supervisor")
+    ga.add_argument("--granted-by", default="m1@mscb.example.invalid")
     sub.add_parser("seed-demo")
     sub.add_parser("verify-audit")
     a = ap.parse_args()
@@ -307,6 +438,26 @@ def main() -> None:
             print(f"agent ready: {a.name}")
         elif a.cmd == "grant-trial-owner":
             grant_trial_owner(conn, a.email, a.name)
+        elif a.cmd == "grant-access":
+            res = grant_access(
+                conn,
+                email=a.email,
+                name=a.name,
+                dept=a.dept,
+                roles=_split(a.roles),
+                fields=_split(a.fields),
+                supervisees=a.supervisee,
+                supervisor=a.supervisor,
+                granted_by=a.granted_by,
+            )
+            done = res["added"]
+            print(
+                f"access ready: {res['email']} "
+                f"roles+={','.join(done['roles']) or '-'} "
+                f"fields+={','.join(done['fields']) or '-'} "
+                f"supervisees+={','.join(done['supervisees']) or '-'} "
+                f"supervisors+={','.join(done['supervisors']) or '-'}"
+            )
         elif a.cmd == "seed-demo":
             seed_demo(conn)
         elif a.cmd == "verify-audit":
