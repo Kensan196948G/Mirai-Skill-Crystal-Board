@@ -323,9 +323,7 @@ def grant_access(
             )
             added["roles"].append(r)
     for f in fields:
-        if not scalar(
-            conn, "SELECT 1 FROM certifier WHERE field_id = :f AND person_id = :p AND revoked_at IS NULL", f=f, p=pid
-        ):
+        if not scalar(conn, "SELECT 1 FROM certifier WHERE field_id = :f AND person_id = :p AND revoked_at IS NULL", f=f, p=pid):
             execute(
                 conn,
                 "INSERT INTO certifier (field_id, person_id, granted_by) VALUES (:f, :p, :g)",
