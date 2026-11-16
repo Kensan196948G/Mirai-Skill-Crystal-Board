@@ -9,8 +9,9 @@
 | 名前 | メール | 部署（社内名簿） | 役割 |
 |---|---|---|---|
 | 小堀 諒士 | r-kobori@mirai-const.co.jp | 技術本部 技術部 | 本人・上司・専門者・経営・WG |
-| 安部 裕貴 | hi-abe@mirai-const.co.jp | 管理本部 | 本人・上司・専門者・経営・WG |
+| 安部 裕貴 | hirokiabe@takamatsu-cg.co.jp | 管理本部 | 本人・上司・専門者・経営・WG |
 
+- 安部さんのアドレスは、当初 `hi-abe@mirai-const.co.jp` で登録し、同じ日のうちに `hirokiabe@takamatsu-cg.co.jp` へ訂正した（下の「追記」）。
 - 依頼文のメールアドレスは、こちらの環境で伏字になった。そこで社内名簿（DeskNet's NEO のユーザー一覧、2026-11-06 版）と、既存の Access 登録（accc-production）から特定した。氏名の一致は各1件（`MK0613` / `MK0611`）。
 - 役割だけでは、認定の儀も上司の確認も画面に出ない（担当は認定者の表と上司の表から引く）。そこで担当も付けた（既存の持ち主と同じ扱い）。
   - 分野の認定者: `concrete` / `katawaku` / `kozo` / `kui` / `jiban` の5分野
@@ -38,3 +39,12 @@
 
 - 1人だけ止める: `uv run python deploy/cloudflare/access_emails.py remove <メール>`（残り0件になる外し方はしない）と、画面の管理（または `PUT /api/v1/admin/roles`）で役割を外す（`revoked_at` を立てる。行は消さない）。
 - 全部戻す: 上記の控えから DB を戻す（別の DB に戻して中身を確かめてから切り替える。`docs/runbook/README.md`）。
+
+## 追記: 安部さんのメールの訂正（2026-11-16 10:53）
+
+- 登録の直後、ユーザーの選択（数字選択式の回答「2」）により、安部 裕貴 さんのアドレスを `hi-abe@mirai-const.co.jp` から `hirokiabe@takamatsu-cg.co.jp` に変えた。
+- このアドレスは、既存の Access 登録（`accc-production`、`sf-prod`、`ai-helpdesk`）で使われているもの。
+- 適用: `person` の `email` を1件だけ更新した。同じ person id（`68d53134-…`）のままなので、役割・認定者5分野・上司の紐付けは変わっていない。操作ログに `admin.access.email` を1件追記（対象は person の id だけ。アドレスは追記しない）。
+- Access のポリシーの一覧は、`hi-abe@mirai-const.co.jp` を外して `hirokiabe@takamatsu-cg.co.jp` を入れ、3件のまま。
+- 確かめたこと: 盤の3人の役割、認定者5分野、上司の紐付け（2人 → 朝日 陽向、2人 → けんさん）、`audit_chain_broken()` が NULL、公開 URL が 302 で Access のログインへ、`/healthz` が ok。
+- 部署（管理本部）は社内名簿（みらい建設工業）の値のまま。別会社側の所属に合わせる場合は、`person.dept` を直す。
