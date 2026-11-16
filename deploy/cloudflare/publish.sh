@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # 技晶盤の試用環境を Cloudflare で公開する（Approval PR の承認後に、人の指示で実行する）。
 #
-#   deploy/cloudflare/publish.sh --sha <main にマージ済みの commit> --email <Access で許可するメール> --name "<表示名>"
+#   deploy/cloudflare/publish.sh --sha <main にマージ済みの commit> --email <Access で許可するメール> [--email ...] --name "<表示名>"
 #
 # 決めたこと（2026-11-14、docs/approvals/2026-11-14-cloudflare.md）:
-#   ホスト skill-crystal.mirai-dx-platform.com、Access は許可メール1件・One-time PIN、試用データ（架空）＋持ち主に全役割
+#   ホスト skill-crystal.mirai-dx-platform.com、Access は One-time PIN、試用データ（架空）＋持ち主に全役割
+#   許可するメールは、ポリシーの一覧に足す（置き換えない）。人の追加は access_emails.py add で行う（2026-11-16）
 # 順番（公開の穴をつくらない）:
 #   1. 版を固定して反映（deploy/native/deploy.sh）  2. 試用データと持ち主の役割
 #   3. Access の再利用ポリシーとアプリ（許可メールだけ）→ AUD を preview.env に入れて api を再起動
@@ -18,16 +19,16 @@ ZONE="mirai-dx-platform.com"
 TEAM="winter-lake-f4c9.cloudflareaccess.com"
 TUNNEL="mscb-skill-crystal"
 ENV_FILE="${HOME}/.config/mscb/preview.env"
-SHA="" EMAIL="" NAME=""
+SHA="" NAME="" EMAILS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --sha) SHA="$2"; shift 2;;
-    --email) EMAIL="$2"; shift 2;;
+    --email) EMAILS+=("$2"); shift 2;;
     --name) NAME="$2"; shift 2;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
 done
-[ -n "$SHA" ] && [ -n "$EMAIL" ] && [ -n "$NAME" ] || { echo "使い方: publish.sh --sha <sha> --email <mail> --name <名前>" >&2; exit 2; }
+[ -n "$SHA" ] && [ "${#EMAILS[@]}" -ge 1 ] && [ -n "$NAME" ] || { echo "使い方: publish.sh --sha <sha> --email <mail> [--email ...] --name <名前>" >&2; exit 2; }
 TOKEN="${MSCB_CF_API_TOKEN:-${CLOUDFLARE_MCP_API_TOKEN:-}}"
 ACCOUNT="${CLOUDFLARE_ACCOUNT_ID:-}"
 [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ] || { echo "Cloudflare の API トークンとアカウント ID がありません" >&2; exit 2; }
@@ -69,15 +70,24 @@ echo "== 2. 試用データと持ち主"
     .venv/bin/python scripts/mscb_ops.py load-board --approver m1@mscb.example.invalid
   fi
   .venv/bin/python scripts/mscb_ops.py seed-demo
-  .venv/bin/python scripts/mscb_ops.py grant-trial-owner --email "$EMAIL" --name "$NAME"
+  .venv/bin/python scripts/mscb_ops.py grant-trial-owner --email "${EMAILS[0]}" --name "$NAME"
 )
 
 echo "== 3. Access（許可メールだけ・One-time PIN）"
 OTP_ID="${MSCB_CF_OTP_IDP_ID:-$(cf GET "/accounts/${ACCOUNT}/access/identity_providers" | jq_py '[i["id"] for i in d.get("result",[]) if i["type"]=="onetimepin"][0] if d.get("success") else ""')}"
 [ -n "$OTP_ID" ] || { echo "One-time PIN の IdP を特定できません（MSCB_CF_OTP_IDP_ID で指定してください）" >&2; exit 1; }
 POLICY_NAME="mscb-skill-crystal-owner-only"
-PID="$(cf GET "/accounts/${ACCOUNT}/access/policies" | jq_py "next((p['id'] for p in d['result'] if p['name']=='${POLICY_NAME}'),'')")"
-POLICY_JSON="$(python3 -c 'import json,sys; print(json.dumps({"name":sys.argv[1],"decision":"allow","include":[{"email":{"email":sys.argv[2]}}],"session_duration":"24h"}))' "$POLICY_NAME" "$EMAIL")"
+POLICIES="$(cf GET "/accounts/${ACCOUNT}/access/policies")"
+PID="$(echo "$POLICIES" | jq_py "next((p['id'] for p in d['result'] if p['name']=='${POLICY_NAME}'),'')")"
+# 既にある一覧に足す（publish を流し直して、あとから許可した人を締め出さない）
+POLICY_JSON="$(echo "$POLICIES" | python3 -c 'import json,sys
+name, *new = sys.argv[1:]
+d = json.load(sys.stdin)
+p = next((x for x in d["result"] if x["name"] == name), None)
+cur = [i["email"]["email"] for i in (p or {}).get("include", []) if "email" in i]
+emails = list(dict.fromkeys([e.strip().lower() for e in [*cur, *new] if e and e.strip()]))
+print(json.dumps({"name": name, "decision": "allow", "session_duration": "24h",
+                  "include": [{"email": {"email": e}} for e in emails]}))' "$POLICY_NAME" "${EMAILS[@]}")"
 if [ -z "$PID" ]; then
   PID="$(cf POST "/accounts/${ACCOUNT}/access/policies" "$POLICY_JSON" | jq_py 'd["result"]["id"] if d.get("success") else ""')"
 else

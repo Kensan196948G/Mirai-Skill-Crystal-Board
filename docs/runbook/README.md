@@ -19,6 +19,27 @@ deploy/native/deploy.sh --rollback     # アプリだけ直前の commit に戻�
 - 0001 の migration は追加だけ。preview・本番では downgrade しない（downgrade はスキーマを消す。開発・試験専用）。
 - 将来の migration は、追加と後方互換だけにする。破壊的な変更は Approval の対象。
 
+## 人を追加する（試用環境）
+入口（Access）と盤（DB）の2か所に登録する。片方だけだと、ログインできても「利用の登録がありません」になる（SEC-03）。
+
+```bash
+# 1. 入口: 許可するメールの一覧に足す（置き換えない。残り0件になる外し方はしない）
+uv run python deploy/cloudflare/access_emails.py list
+uv run python deploy/cloudflare/access_emails.py add someone@example.com
+
+# 2. 盤: 人と、役割・担当（分野の認定者・上司）を付ける
+set -a; . ~/.config/mscb/preview.env; set +a
+uv run python scripts/mscb_ops.py grant-access --email someone@example.com --name "名前" \
+  --roles learner,supervisor,expert,exec --fields concrete,katawaku,kozo,kui,jiban \
+  --supervisee learner@mscb.example.invalid --supervisor m1@mscb.example.invalid
+
+# 3. 確かめる
+uv run python scripts/mscb_ops.py verify-audit      # 付けた人は操作ログ admin.access に残る
+```
+- 役割だけでは、認定の儀も上司の確認も画面に出ない。担当（`--fields` の認定者、`--supervisee` / `--supervisor` の上司）まで付ける。
+- `grant-access` は何度実行しても増えない（同じ役割・分野・紐付けは足さない）。付け足すときだけ使う。
+- 役割を外す・退職の扱いは、行を消さずに `revoked_at` を立てる（画面の管理、または `PUT /api/v1/admin/roles`）。
+
 ## AIを止める
 - 画面（管理）または `PUT /api/v1/admin/ai-switches {"feature":"all","enabled":false}`（管理者）で止める。
 - 設定で止めるときは `MSCB_AI_ENABLED=false` にして api を再起動する。
