@@ -21,7 +21,7 @@
 | 対象 | 変更 | 方法 |
 |---|---|---|
 | Cloudflare Access | アプリ「技晶盤 skill-crystal」の Allow ポリシー `mscb-skill-crystal-owner-only` の許可メールを 1件 → 3件（追加のみ。既存の1件は残す） | Cloudflare API（`PUT /accounts/{account}/access/policies/34784e29-3cff-4d0a-8a5a-03dcc7ffff7b`）。アプリに付くポリシーは1件のまま |
-| 盤（`mscb_preview`） | person 2件、role_assignment 8件（各4役割）、certifier 10件（各5分野）、supervisor 4件 | 2026-11-16 10:45 ごろ、`mscb_ops` の権限（`SET ROLE mscb_ops`）で1つのまとまりとして実行。操作ログに `admin.access` を2件追記（付けた人は `m1@mscb.example.invalid`） |
+| 盤（`mscb_preview`） | person 2件、role_assignment 8件（各4役割）、certifier 10件（各5分野）、supervisor 4件 | 2026-11-16 10:39:44（操作ログの時刻）、`mscb_ops` の権限（`SET ROLE mscb_ops`）で1つのまとまりとして実行。操作ログに `admin.access` を2件追記（付けた人は `m1@mscb.example.invalid`） |
 
 - 実行は psql から行ったが、内容は `scripts/mscb_ops.py grant-access` と同じ（役割・分野・上司の紐付け・操作ログ）。次回からは runbook の手順（`grant-access`）を使う。
 - 適用前の控え: `~/backups/mscb/mscb_preview_20261116T103154_preaccess.dump`（pg_dump 16 で取得。`pg_restore --list` で読めることを確認）
