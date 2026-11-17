@@ -1,0 +1,175 @@
+{
+ "note": "段階と前提の辺のパイロット（型枠・支保工 11 件＋コンクリート施工 10 件）",
+ "items": [
+  {
+   "crystal_id": "katawaku-0",
+   "stage": 1,
+   "requires": [],
+   "reason": "型枠・支保工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "katawaku-3",
+   "stage": 1,
+   "requires": [
+    "katawaku-0"
+   ],
+   "reason": "型枠・支保工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "katawaku-4",
+   "stage": 2,
+   "requires": [
+    "katawaku-0"
+   ],
+   "reason": "型枠・支保工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "katawaku-1",
+   "stage": 2,
+   "requires": [
+    "katawaku-0",
+    "katawaku-3"
+   ],
+   "reason": "型枠・支保工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "katawaku-2",
+   "stage": 2,
+   "requires": [
+    "katawaku-0"
+   ],
+   "reason": "型枠・支保工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "katawaku-8",
+   "stage": 2,
+   "requires": [
+    "katawaku-2"
+   ],
+   "reason": "型枠・支保工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "katawaku-5",
+   "stage": 3,
+   "requires": [
+    "katawaku-4"
+   ],
+   "reason": "型枠・支保工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "katawaku-7",
+   "stage": 3,
+   "requires": [
+    "katawaku-4"
+   ],
+   "reason": "型枠・支保工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "katawaku-6",
+   "stage": 3,
+   "requires": [
+    "katawaku-5"
+   ],
+   "reason": "型枠・支保工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "katawaku-9",
+   "stage": 3,
+   "requires": [
+    "katawaku-6",
+    "katawaku-7"
+   ],
+   "reason": "型枠・支保工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "katawaku-d0",
+   "stage": 4,
+   "requires": [
+    "katawaku-9"
+   ],
+   "reason": "型枠・支保工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "concrete-0",
+   "stage": 1,
+   "requires": [],
+   "reason": "コンクリート施工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "concrete-1",
+   "stage": 1,
+   "requires": [
+    "concrete-0"
+   ],
+   "reason": "コンクリート施工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "concrete-2",
+   "stage": 2,
+   "requires": [
+    "concrete-0",
+    "concrete-1"
+   ],
+   "reason": "コンクリート施工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "concrete-3",
+   "stage": 2,
+   "requires": [
+    "concrete-0"
+   ],
+   "reason": "コンクリート施工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "concrete-4",
+   "stage": 2,
+   "requires": [
+    "concrete-2",
+    "concrete-3"
+   ],
+   "reason": "コンクリート施工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "concrete-5",
+   "stage": 2,
+   "requires": [
+    "concrete-0"
+   ],
+   "reason": "コンクリート施工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "concrete-8",
+   "stage": 2,
+   "requires": [
+    "concrete-1"
+   ],
+   "reason": "コンクリート施工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "concrete-6",
+   "stage": 3,
+   "requires": [
+    "concrete-5"
+   ],
+   "reason": "コンクリート施工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "concrete-7",
+   "stage": 3,
+   "requires": [
+    "concrete-4",
+    "concrete-5"
+   ],
+   "reason": "コンクリート施工の段階と前提の辺を、パイロットとして置く。"
+  },
+  {
+   "crystal_id": "concrete-9",
+   "stage": 3,
+   "requires": [
+    "concrete-6",
+    "concrete-7"
+   ],
+   "reason": "コンクリート施工の段階と前提の辺を、パイロットとして置く。"
+  }
+ ]
+}

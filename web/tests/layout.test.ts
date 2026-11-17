@@ -37,3 +37,34 @@ describe('layout (SP-BD-01)', () => {
     expect([...again.entries()]).toEqual([...crystals.entries()]);
   });
 });
+
+describe('layout with stage (面と深度のパイロット)', () => {
+  const stagedAreas = [{ id: 'a', center_deg: 0 }];
+  it('uses the stage as the ring when every crystal of the field has one', () => {
+    const staged: FieldIn[] = [{
+      id: 'f', area_id: 'a', sort: 0,
+      crystals: [
+        { id: 'c1', deep: false, sort: 0, stage: 1 },
+        { id: 'c2', deep: false, sort: 1, stage: 2 },
+        { id: 'c3', deep: false, sort: 2, stage: 3 },
+        { id: 'd1', deep: true, sort: 3, stage: 4 },
+      ],
+    }];
+    const { crystals } = layout(stagedAreas, staged);
+    expect(crystals.get('c1')?.ring).toBe(1);
+    expect(crystals.get('c2')?.ring).toBe(2);
+    expect(crystals.get('c3')?.ring).toBe(3);
+    expect(crystals.get('d1')?.ring).toBe(4);
+  });
+  it('keeps the count rule when a crystal has no stage', () => {
+    const mixed: FieldIn[] = [{
+      id: 'f', area_id: 'a', sort: 0,
+      crystals: [
+        { id: 'x1', deep: false, sort: 0 },
+        { id: 'x2', deep: false, sort: 1, stage: 2 },
+      ],
+    }];
+    const { crystals } = layout(stagedAreas, mixed);
+    expect([...crystals.values()].every((p) => p.ring <= 3)).toBe(true);
+  });
+});

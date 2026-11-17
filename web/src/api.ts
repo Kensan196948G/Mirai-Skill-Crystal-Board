@@ -68,7 +68,7 @@ export interface Me {
   settings: { sound: boolean; reduce_motion: boolean; use_focus: boolean };
   profile?: { major: string | null; sites: number | null; years: number | null } | null;
 }
-export interface Crystal { id: string; name: string; learn: string; deep: boolean; origin: string; state: 'normal' | 'fading' | 'dormant'; sort: number; light: number | null; pending: boolean }
+export interface Crystal { id: string; name: string; learn: string; deep: boolean; origin: string; state: 'normal' | 'fading' | 'dormant'; sort: number; stage: number | null; requires: string[]; light: number | null; pending: boolean }
 export interface Field { id: string; area_id: string; name: string; sort: number; crystals: Crystal[] }
 export interface Area { id: string; name: string; alias: string; color: string; center_deg: number }
 export interface Board { version: { no: number; status: string; note: string; published_at: string | null }; areas: Area[]; fields: Field[] }

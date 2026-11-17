@@ -46,6 +46,8 @@ def latest_published(conn: Connection) -> int:
 class Snapshot:
     areas: set[str] = field(default_factory=set)
     items: dict[str, str] = field(default_factory=dict)  # crystal_id -> state
+    stages: dict[str, int | None] = field(default_factory=dict)  # crystal_id -> 1..4（版1は None）
+    requires: dict[str, list[str]] = field(default_factory=dict)  # crystal_id -> 前提の結晶
     new_crystals: dict[str, dict[str, Any]] = field(default_factory=dict)
     edits: dict[str, dict[str, Any]] = field(default_factory=dict)
 
@@ -53,10 +55,11 @@ class Snapshot:
 def _stored(conn: Connection, no: int) -> Snapshot:
     snap = Snapshot()
     snap.areas = {r["area_id"] for r in rows(conn, "SELECT area_id FROM board_version_area WHERE version_no = :n", n=no)}
-    snap.items = {
-        r["crystal_id"]: r["state"]
-        for r in rows(conn, "SELECT crystal_id, state FROM board_version_item WHERE version_no = :n", n=no)
-    }
+    for r in rows(conn, "SELECT crystal_id, state, stage, requires FROM board_version_item WHERE version_no = :n", n=no):
+        cid = str(r["crystal_id"])
+        snap.items[cid] = r["state"]
+        snap.stages[cid] = int(r["stage"]) if r["stage"] is not None else None
+        snap.requires[cid] = [str(x) for x in (r["requires"] or [])]
     return snap
 
 
@@ -69,7 +72,12 @@ def change_items(conn: Connection, no: int) -> list[dict[str, Any]]:
 
 
 def apply_items(base: Snapshot, items: list[dict[str, Any]]) -> Snapshot:
-    snap = Snapshot(areas=set(base.areas), items=dict(base.items))
+    snap = Snapshot(
+        areas=set(base.areas),
+        items=dict(base.items),
+        stages=dict(base.stages),
+        requires={k: list(v) for k, v in base.requires.items()},
+    )
     for it in items:
         k, t, p = it["kind"], it["target"], it["payload"] or {}
         if k == "area":
@@ -77,6 +85,9 @@ def apply_items(base: Snapshot, items: list[dict[str, Any]]) -> Snapshot:
         elif k == "add":
             snap.new_crystals[t] = p
             snap.items[t] = "normal"
+            stage = p.get("stage")
+            snap.stages[t] = int(stage) if isinstance(stage, int) and not isinstance(stage, bool) else None
+            snap.requires[t] = [str(x) for x in (p.get("requires") or [])]
         elif k == "fade":
             if snap.items.get(t) == "normal":
                 snap.items[t] = "fading"
@@ -85,6 +96,13 @@ def apply_items(base: Snapshot, items: list[dict[str, Any]]) -> Snapshot:
                 snap.items.pop(t)
         elif k == "edit":
             snap.edits[t] = p
+            if "stage" in p:
+                stage = p["stage"]
+                snap.stages[t] = (
+                    int(stage) if isinstance(stage, int) and not isinstance(stage, bool) and 1 <= stage <= 4 else None
+                )
+            if isinstance(p.get("requires"), list):
+                snap.requires[t] = [str(x) for x in p["requires"]]
             if p.get("bear") and snap.items.get(t) == "dormant":
                 snap.items[t] = "normal"
     return snap
@@ -155,6 +173,8 @@ def payload(conn: Connection, no: int, learner_id: str | None) -> dict[str, Any]
                         "origin": c["origin"],
                         "state": c["state"],
                         "sort": c["sort"],
+                        "stage": snap.stages.get(c["id"]),
+                        "requires": snap.requires.get(c["id"], []),
                         "light": levels.get(c["id"], 0) if learner_id else None,
                         "pending": c["id"] in pending,
                     }
@@ -221,6 +241,82 @@ def create_draft(conn: Connection, actor_kind: str, actor_id: str, note: str) ->
     return no
 
 
+# ===== 段階と前提の辺（面と深度のパイロット。版の中身に持つ） =====
+
+
+def _field_of(conn: Connection, snap: Snapshot, crystal_id: str) -> str | None:
+    p = snap.new_crystals.get(crystal_id)
+    if p is not None:
+        return str(p["field_id"])
+    v = scalar(conn, "SELECT field_id FROM crystal WHERE id = :c", c=crystal_id)
+    return str(v) if v is not None else None
+
+
+def _stage_of(snap: Snapshot, crystal_id: str) -> int | None:
+    p = snap.new_crystals.get(crystal_id)
+    if p is not None:
+        stage = p.get("stage")
+        return int(stage) if isinstance(stage, int) and not isinstance(stage, bool) else None
+    return snap.stages.get(crystal_id)
+
+
+def _reaches(graph: dict[str, list[str]], start: str, goal: str) -> bool:
+    todo, seen = [start], set()
+    while todo:
+        n = todo.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        if n == goal:
+            return True
+        todo.extend(graph.get(n, []))
+    return False
+
+
+def _has_cycle(snap: Snapshot, target: str, requires: list[str]) -> bool:
+    graph = {cid: [str(x) for x in rs] for cid, rs in snap.requires.items()}
+    for cid, p in snap.new_crystals.items():
+        graph[cid] = [str(x) for x in (p.get("requires") or [])]
+    graph[target] = list(requires)
+    return any(_reaches(graph, r, target) for r in requires)
+
+
+def _check_stage_requires(
+    conn: Connection, snap: Snapshot, target: str, field_id: str, stage: Any, requires: Any
+) -> dict[str, Any]:
+    """段階と前提の辺を確かめる。版2の一括取り込みのため、段階が未設定の前提は順序を検査しない。"""
+    out: dict[str, Any] = {}
+    st = _stage_of(snap, target)
+    if stage is not None:
+        if isinstance(stage, bool) or not isinstance(stage, int) or not 1 <= stage <= 4:
+            raise invalid("段階は 1〜4 の整数で入れてください。")
+        st = stage
+        out["stage"] = stage
+    if requires is not None:
+        if not isinstance(requires, list) or any(not isinstance(x, str) for x in requires):
+            raise invalid("前提は、結晶の番号の並びで入れてください。")
+        req = [str(x) for x in requires]
+        if len(req) > 3:
+            raise invalid("前提は 3 つまでにしてください。")
+        if len(set(req)) != len(req):
+            raise invalid("同じ前提が重なっています。")
+        if target in req:
+            raise invalid("自分の技を前提にはできません。")
+        for r in req:
+            rf = _field_of(conn, snap, r)
+            if rf is None:
+                raise invalid(f"前提の技（{r}）が盤にありません。")
+            if rf != field_id:
+                raise invalid("前提は同じ分野の技にしてください。")
+            rs = _stage_of(snap, r)
+            if st is not None and rs is not None and rs > st:
+                raise invalid("前提の技の段階が、この技より深くなっています。")
+        if _has_cycle(snap, target, req):
+            raise invalid("前提が輪になっています。")
+        out["requires"] = req
+    return out
+
+
 def add_item(conn: Connection, no: int, actor_kind: str, actor_id: str, item: dict[str, Any]) -> int:
     # FOR SHARE は UPDATE の権限が要るため使わない（下書きでなければ引き金 change_item_draft_only が拒否する）
     v = row(conn, "SELECT status FROM board_version WHERE no = :n", n=no)
@@ -236,6 +332,7 @@ def add_item(conn: Connection, no: int, actor_kind: str, actor_id: str, item: di
         raise invalid("項目の種類、対象、理由（400文字まで）を確かめてください。")
     base = apply_items(_stored(conn, latest_published(conn)), change_items(conn, no))
     if kind == "add":
+        raw_stage, raw_requires = p.get("stage"), p.get("requires")
         f = row(conn, "SELECT id FROM field WHERE id = :f", f=p.get("field_id")) if isinstance(p.get("field_id"), str) else None
         name = str(p.get("name") or "").strip()
         if f is None or not name:
@@ -265,6 +362,7 @@ def add_item(conn: Connection, no: int, actor_kind: str, actor_id: str, item: di
             "deep": deep,
             "origin": p.get("origin") if p.get("origin") in ("era", "tacit") else "era",
         }
+        p |= _check_stage_requires(conn, base, target, p["field_id"], raw_stage, raw_requires)
     elif kind == "fade":
         if base.items.get(target) != "normal":
             raise invalid("風化を始められるのは、いま通常の結晶だけです。")
@@ -275,11 +373,16 @@ def add_item(conn: Connection, no: int, actor_kind: str, actor_id: str, item: di
         if not scalar(conn, "SELECT 1 FROM area WHERE id = :a", a=target) or target in base.areas:
             raise invalid("現れていない領域だけを、現せます。")
     elif kind == "edit":
+        raw_stage, raw_requires = p.get("stage"), p.get("requires")
         if target not in base.items:
             raise invalid("盤にある結晶だけを直せます。")
         if any(k in p and not isinstance(p[k], str) for k in ("name", "learn")):
             raise invalid("直す名前と説明は、文字で入れてください。")
         p = {k: str(p[k]) for k in ("name", "learn") if k in p} | ({"bear": True} if p.get("bear") else {})
+        field_id = _field_of(conn, base, target)
+        if field_id is None:
+            raise invalid("直す結晶の分野が分かりません。")
+        p |= _check_stage_requires(conn, base, target, field_id, raw_stage, raw_requires)
     seq = int(scalar(conn, "SELECT coalesce(max(seq), 0) + 1 FROM board_change_item WHERE version_no = :n", n=no))
     execute(
         conn,
@@ -326,7 +429,16 @@ def _write_snapshot(conn: Connection, no: int, snap: Snapshot) -> None:
     for a in sorted(snap.areas):
         execute(conn, "INSERT INTO board_version_area (version_no, area_id) VALUES (:n, :a)", n=no, a=a)
     for cid, st in sorted(snap.items.items()):
-        execute(conn, "INSERT INTO board_version_item (version_no, crystal_id, state) VALUES (:n, :c, :s)", n=no, c=cid, s=st)
+        execute(
+            conn,
+            "INSERT INTO board_version_item (version_no, crystal_id, state, stage, requires) "
+            "VALUES (:n, :c, :s, :g, CAST(:r AS jsonb))",
+            n=no,
+            c=cid,
+            s=st,
+            g=snap.stages.get(cid),
+            r=json.dumps(snap.requires.get(cid, []), ensure_ascii=False),
+        )
 
 
 def publish(conn: Connection, no: int, actor_id: str) -> None:
