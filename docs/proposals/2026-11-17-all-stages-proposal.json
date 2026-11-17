@@ -1,0 +1,385 @@
+{
+ "note": "全69件の段階と前提（案）。21件はパイロットで実装済み、残り48件がこの提案。専門者の確認待ち。まだ盤・DB に入れない。",
+ "status": "proposal-expert-review",
+ "based_on": "data/board/board.json（版1）",
+ "excludes": "docs/proposals/2026-11-17-pilot-stages.json の21件",
+ "crystals": [
+  {
+   "id": "kotei-0",
+   "field_id": "kotei",
+   "stage": 1,
+   "requires": []
+  },
+  {
+   "id": "kotei-1",
+   "field_id": "kotei",
+   "stage": 2,
+   "requires": [
+    "kotei-0"
+   ]
+  },
+  {
+   "id": "kotei-2",
+   "field_id": "kotei",
+   "stage": 2,
+   "requires": [
+    "kotei-1"
+   ]
+  },
+  {
+   "id": "kotei-3",
+   "field_id": "kotei",
+   "stage": 3,
+   "requires": [
+    "kotei-1"
+   ]
+  },
+  {
+   "id": "kotei-4",
+   "field_id": "kotei",
+   "stage": 3,
+   "requires": [
+    "kotei-3"
+   ]
+  },
+  {
+   "id": "keikaku-0",
+   "field_id": "keikaku",
+   "stage": 1,
+   "requires": []
+  },
+  {
+   "id": "keikaku-1",
+   "field_id": "keikaku",
+   "stage": 2,
+   "requires": [
+    "keikaku-0"
+   ]
+  },
+  {
+   "id": "keikaku-2",
+   "field_id": "keikaku",
+   "stage": 2,
+   "requires": [
+    "keikaku-1"
+   ]
+  },
+  {
+   "id": "keikaku-3",
+   "field_id": "keikaku",
+   "stage": 3,
+   "requires": [
+    "keikaku-2"
+   ]
+  },
+  {
+   "id": "keikaku-4",
+   "field_id": "keikaku",
+   "stage": 3,
+   "requires": [
+    "keikaku-1",
+    "keikaku-2"
+   ]
+  },
+  {
+   "id": "kozo-0",
+   "field_id": "kozo",
+   "stage": 1,
+   "requires": []
+  },
+  {
+   "id": "kozo-1",
+   "field_id": "kozo",
+   "stage": 2,
+   "requires": [
+    "kozo-0"
+   ]
+  },
+  {
+   "id": "kozo-2",
+   "field_id": "kozo",
+   "stage": 2,
+   "requires": [
+    "kozo-0"
+   ]
+  },
+  {
+   "id": "kozo-3",
+   "field_id": "kozo",
+   "stage": 2,
+   "requires": [
+    "kozo-1",
+    "kozo-2"
+   ]
+  },
+  {
+   "id": "kozo-4",
+   "field_id": "kozo",
+   "stage": 2,
+   "requires": [
+    "kozo-1",
+    "kozo-2"
+   ]
+  },
+  {
+   "id": "kozo-5",
+   "field_id": "kozo",
+   "stage": 2,
+   "requires": [
+    "kozo-1"
+   ]
+  },
+  {
+   "id": "kozo-6",
+   "field_id": "kozo",
+   "stage": 3,
+   "requires": [
+    "kozo-3"
+   ]
+  },
+  {
+   "id": "kozo-7",
+   "field_id": "kozo",
+   "stage": 3,
+   "requires": [
+    "kozo-2"
+   ]
+  },
+  {
+   "id": "kozo-8",
+   "field_id": "kozo",
+   "stage": 3,
+   "requires": [
+    "kozo-1",
+    "kozo-4"
+   ]
+  },
+  {
+   "id": "kozo-9",
+   "field_id": "kozo",
+   "stage": 3,
+   "requires": [
+    "kozo-3",
+    "kozo-4",
+    "kozo-5"
+   ]
+  },
+  {
+   "id": "kozo-d0",
+   "field_id": "kozo",
+   "stage": 4,
+   "requires": [
+    "kozo-9"
+   ]
+  },
+  {
+   "id": "jiban-0",
+   "field_id": "jiban",
+   "stage": 1,
+   "requires": []
+  },
+  {
+   "id": "jiban-1",
+   "field_id": "jiban",
+   "stage": 2,
+   "requires": [
+    "jiban-0"
+   ]
+  },
+  {
+   "id": "jiban-2",
+   "field_id": "jiban",
+   "stage": 2,
+   "requires": [
+    "jiban-0"
+   ]
+  },
+  {
+   "id": "jiban-3",
+   "field_id": "jiban",
+   "stage": 3,
+   "requires": [
+    "jiban-1",
+    "jiban-2"
+   ]
+  },
+  {
+   "id": "kui-0",
+   "field_id": "kui",
+   "stage": 1,
+   "requires": []
+  },
+  {
+   "id": "kui-1",
+   "field_id": "kui",
+   "stage": 2,
+   "requires": [
+    "kui-0"
+   ]
+  },
+  {
+   "id": "kui-2",
+   "field_id": "kui",
+   "stage": 2,
+   "requires": [
+    "kui-0"
+   ]
+  },
+  {
+   "id": "kui-3",
+   "field_id": "kui",
+   "stage": 3,
+   "requires": [
+    "kui-1"
+   ]
+  },
+  {
+   "id": "kui-4",
+   "field_id": "kui",
+   "stage": 2,
+   "requires": [
+    "kui-0"
+   ]
+  },
+  {
+   "id": "kui-d0",
+   "field_id": "kui",
+   "stage": 4,
+   "requires": [
+    "kui-2",
+    "kui-3"
+   ]
+  },
+  {
+   "id": "fem-0",
+   "field_id": "fem",
+   "stage": 1,
+   "requires": []
+  },
+  {
+   "id": "fem-1",
+   "field_id": "fem",
+   "stage": 2,
+   "requires": [
+    "fem-0"
+   ]
+  },
+  {
+   "id": "fem-2",
+   "field_id": "fem",
+   "stage": 2,
+   "requires": [
+    "fem-1"
+   ]
+  },
+  {
+   "id": "fem-3",
+   "field_id": "fem",
+   "stage": 3,
+   "requires": [
+    "fem-2"
+   ]
+  },
+  {
+   "id": "kowan-0",
+   "field_id": "kowan",
+   "stage": 1,
+   "requires": []
+  },
+  {
+   "id": "kowan-1",
+   "field_id": "kowan",
+   "stage": 2,
+   "requires": [
+    "kowan-0"
+   ]
+  },
+  {
+   "id": "kowan-2",
+   "field_id": "kowan",
+   "stage": 2,
+   "requires": [
+    "kowan-0"
+   ]
+  },
+  {
+   "id": "kowan-3",
+   "field_id": "kowan",
+   "stage": 2,
+   "requires": [
+    "kowan-0"
+   ]
+  },
+  {
+   "id": "kowan-4",
+   "field_id": "kowan",
+   "stage": 3,
+   "requires": [
+    "kowan-1",
+    "kowan-2"
+   ]
+  },
+  {
+   "id": "kowan-d0",
+   "field_id": "kowan",
+   "stage": 4,
+   "requires": [
+    "kowan-4"
+   ]
+  },
+  {
+   "id": "ict-0",
+   "field_id": "ict",
+   "stage": 1,
+   "requires": []
+  },
+  {
+   "id": "ict-1",
+   "field_id": "ict",
+   "stage": 2,
+   "requires": [
+    "ict-0"
+   ]
+  },
+  {
+   "id": "ict-2",
+   "field_id": "ict",
+   "stage": 3,
+   "requires": [
+    "ict-1"
+   ]
+  },
+  {
+   "id": "ict-3",
+   "field_id": "ict",
+   "stage": 3,
+   "requires": [
+    "ict-1",
+    "ict-2"
+   ]
+  },
+  {
+   "id": "rnd-0",
+   "field_id": "rnd",
+   "stage": 1,
+   "requires": []
+  },
+  {
+   "id": "rnd-1",
+   "field_id": "rnd",
+   "stage": 2,
+   "requires": [
+    "rnd-0"
+   ]
+  },
+  {
+   "id": "rnd-2",
+   "field_id": "rnd",
+   "stage": 3,
+   "requires": [
+    "rnd-0",
+    "rnd-1"
+   ]
+  }
+ ]
+}
