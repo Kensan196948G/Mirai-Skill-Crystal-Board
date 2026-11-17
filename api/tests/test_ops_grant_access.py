@@ -130,3 +130,14 @@ def test_unknown_field_and_unknown_supervisee_are_rejected(app_env: None) -> Non
     assert done.returncode != 0
     assert "見つかりません" in done.stderr
     assert person(bad_who) is None
+
+
+def test_grant_access_sets_section(app_env: None) -> None:  # noqa: ARG001
+    new = "section.person@mscb.example.invalid"
+    done = grant(new, "--section", "seko")
+    assert done.returncode == 0, done.stderr
+    row = q("ops", "SELECT section_id FROM person WHERE email = :e", e=new)[0]
+    assert row["section_id"] == "seko"
+    # 本部がないときは、理由を出して止まる
+    bad = grant("bad.section@mscb.example.invalid", "--section", "nope")
+    assert bad.returncode != 0 and "本部を確かめてください" in bad.stderr
