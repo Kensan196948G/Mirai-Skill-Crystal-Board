@@ -443,8 +443,12 @@ function practiceForm(crystalId: string, light: number): HTMLElement {
 }
 
 function battleCard(b: BattleItem): HTMLElement {
+  // 前提の灯で止まっているときは、どの技の何番目の灯が要るかを出す（§4.2 の決定）
+  const lockedLabel = b.locked_by
+    ? `前提「${b.locked_by.name}」の${LIGHTS[b.locked_by.need - 1]}の灯がともると挑める`
+    : '実践経験の灯のあとに挑める';
   const st: Record<BattleItem['status'], [string, string]> = {
-    open: ['挑める', ''], won: ['勝利・未申請', 'g'], pending: ['◇ 認定待ち', 'g'], done: ['✓ 認定済み', 'k'], locked: ['実践経験の灯のあとに挑める', ''],
+    open: ['挑める', ''], won: ['勝利・未申請', 'g'], pending: ['◇ 認定待ち', 'g'], done: ['✓ 認定済み', 'k'], locked: [lockedLabel, ''],
   };
   const [label, cls] = st[b.status];
   return h('div', { class: `card${b.status === 'pending' ? ' hl' : ''}` },
