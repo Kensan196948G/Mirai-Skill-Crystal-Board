@@ -4,6 +4,7 @@
  */
 import type { Board } from '../api';
 import { s } from '../dom';
+import { isNear, prerequisiteEdges } from './edges';
 import { CX, CY, RING, layout } from './layout';
 
 export interface ViewOpts {
@@ -78,6 +79,20 @@ export class BoardView {
       const rad = (arc.mid * Math.PI) / 180;
       g.append(s('text', { class: 'field-label', x: CX + 510 * Math.cos(rad), y: CY + 510 * Math.sin(rad), 'text-anchor': 'middle' }, f.name));
     }
+    // 前提の辺（常時は淡く、選んだ結晶の前後 1 段だけ濃く）。結晶の下に敷く
+    const edges = prerequisiteEdges(board);
+    if (edges.length) {
+      const eg = s('g', { class: 'edges', 'aria-hidden': 'true' });
+      for (const e of edges) {
+        const a = this.pos.get(e.from);
+        const b = this.pos.get(e.to);
+        if (!a || !b) continue;
+        const on = isNear(e, o.selected);
+        eg.append(s('path', { class: `pre-edge${on ? ' on' : ''}${o.selected && !on ? ' dim' : ''}`,
+          d: `M${a.x.toFixed(1)} ${a.y.toFixed(1)} L${b.x.toFixed(1)} ${b.y.toFixed(1)}` }));
+      }
+      g.append(eg);
+    }
     // 導きの線（順番の数字つき）
     if (o.guide.length) {
       const pts = [{ x: CX, y: CY }, ...o.guide.map((id) => this.pos.get(id)).filter((p): p is { x: number; y: number } => !!p)];
@@ -91,16 +106,20 @@ export class BoardView {
     }
     for (const f of board.fields) {
       const col = areaColor.get(fieldArea.get(f.id) ?? '') ?? '#f5e2a8';
+      const nameOf = new Map(board.fields.flatMap((x) => x.crystals.map((c) => [c.id, c.name] as const)));
       for (const c of f.crystals) {
         const p = this.pos.get(c.id);
         if (!p) continue;
         const lv = c.light ?? 0;
         const risk = o.risk?.[c.id];
         const stageText = c.stage ? `Lv${c.stage} ${STAGE_NAMES[c.stage] ?? ''}。` : '';
+        const reqText = (c.requires ?? []).length
+          ? `前提 ${c.requires.map((id) => nameOf.get(id) ?? id).join('、')}。`
+          : '';
         const label =
           c.state === 'dormant'
             ? 'まだ生まれていない結晶'
-            : `${c.name}。${stageText}${risk ? `区分 ${RISK_LABEL[risk] ?? risk}` : c.light === null ? '' : `灯 ${lv} / 4`}${c.pending ? '、認定待ち' : ''}${c.state === 'fading' ? '、風化中' : ''}`;
+            : `${c.name}。${stageText}${reqText}${risk ? `区分 ${RISK_LABEL[risk] ?? risk}` : c.light === null ? '' : `灯 ${lv} / 4`}${c.pending ? '、認定待ち' : ''}${c.state === 'fading' ? '、風化中' : ''}`;
         const glow = !risk && c.state !== 'dormant' && lv > 0;
         const node = s(
           'g',

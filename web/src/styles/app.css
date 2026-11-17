@@ -53,6 +53,10 @@ button { cursor: pointer; }
 .sections-note { font-size: 13px; color: var(--mist); }
 /* 外周の本部色の帯（面） */
 .section-band { fill: none; stroke-width: 10; opacity: .32; }
+/* 前提の辺。常時は淡く、選んだ結晶の前後 1 段だけ濃くする */
+.pre-edge { fill: none; stroke: #f3d9a0; stroke-width: 1.4; opacity: .16; }
+.pre-edge.on { stroke: #ffd98a; stroke-width: 2.4; opacity: .9; }
+.pre-edge.dim { opacity: .05; }
 .cr-label { display: none; font-size: calc(13px / var(--k, 1)); fill: var(--ivory); text-anchor: middle; pointer-events: none;
   paint-order: stroke; stroke: #070618; stroke-width: calc(3.5px / var(--k, 1)); }
 /* 結晶の名前: 選んだ・指した・フォーカスした結晶と、十分に近づいたとき（×2 以上）だけ出す（重なりを避ける） */
