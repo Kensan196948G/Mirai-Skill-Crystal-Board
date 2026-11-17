@@ -204,10 +204,6 @@ function drawHud(): void {
     h('div', { class: 'brand' }, h('b', {}, '技晶盤'), h('span', {}, 'みらい建設スキルツリー')),
     h('nav', { class: 'views', 'aria-label': '視点' }, ...vs.map((v) => h('button', {
       type: 'button', 'aria-pressed': String(S.view === v), onclick: () => setView(v) }, narrow ? VIEWS[v].short : VIEWS[v].label))),
-    S.board?.sections?.length ? h('nav', { class: 'sections', 'aria-label': '本部' },
-      ...S.board.sections.map((s) => h('button', { type: 'button', 'aria-pressed': String(S.section === s.id), style: `--c:${s.color}`,
-        onclick: () => { S.section = s.id; drawHud(); drawBoard(); view.fit(); } }, s.name)),
-      filterFields(S.board, S.section).length === 0 ? h('span', { class: 'sections-note' }, 'この本部の技はまだ盤にありません') : null) : null,
     h('span', { class: 'sp' }),
     S.version ? h('span', { class: 'tag g' }, `版 ${S.version} を表示中`) : null,
     has('learner') ? h('button', { type: 'button', class: 'ib lamp', onclick: () => go('book') }, '灯った結晶 ', h('b', {}, lit), ` / ${visible().length}`)
@@ -215,7 +211,12 @@ function drawHud(): void {
     h('button', { type: 'button', class: 'ib', 'aria-pressed': String(S.me.settings.sound), onclick: () => saveSettings({ sound: !S.me.settings.sound }) },
       S.me.settings.sound ? '音 入' : '音 切'),
     has('admin') ? h('button', { type: 'button', class: 'ib', onclick: () => go('admin') }, '管理') : null,
-    h('button', { type: 'button', class: 'ib opt', onclick: () => go('about') }, 'この盤について'));
+    h('button', { type: 'button', class: 'ib opt', onclick: () => go('about') }, 'この盤について'),
+    S.board?.sections?.length ? h('nav', { class: 'sections', 'aria-label': '本部' },
+      ...S.board.sections.map((s) => h('button', { type: 'button', 'aria-pressed': String(S.section === s.id), style: `--c:${s.color}`,
+        onclick: () => { S.section = s.id; drawHud(); drawBoard(); view.fit(); } }, s.name)),
+      filterFields(S.board, S.section).length === 0 ? h('span', { class: 'sections-note' }, 'この本部の技はまだ盤にありません') : null) : null);
+
 }
 
 function drawDock(): void {

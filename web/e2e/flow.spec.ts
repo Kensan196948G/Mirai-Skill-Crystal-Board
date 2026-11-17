@@ -256,3 +256,20 @@ test('別のタブで集中の輪を入れても、開いたままのタブの�
   expect(await bad).toBeNull();
   await L.ctx.close();
 });
+
+test('本部タブは2段目、右側の操作は1段目に揃う（HUD）', async ({ browser }) => {
+  // 本部タブを HUD の末尾に置く（右側の「灯った結晶・音・管理・この盤について」と同じ行に並べる）。
+  // 先頭に置くと、右側の操作が3段目に落ちて「ずれて見える」（2026-11-17 の指摘）。
+  const { ctx, page } = await as(browser, 'learner');
+  await page.goto('/');
+  await expect(page.locator('#board .cr').first()).toBeVisible();
+  const views = await page.getByRole('navigation', { name: '視点' }).boundingBox();
+  const about = await page.getByRole('button', { name: 'この盤について' }).boundingBox();
+  expect(views && about).toBeTruthy();
+  const mid = (b: { y: number; height: number }): number => b.y + b.height / 2;
+  expect(Math.abs(mid(views!) - mid(about!))).toBeLessThan(8);
+  const sections = await page.getByRole('navigation', { name: '本部' }).boundingBox();
+  expect(sections).not.toBeNull();
+  expect(sections!.y).toBeGreaterThan(mid(views!));
+  await ctx.close();
+});
