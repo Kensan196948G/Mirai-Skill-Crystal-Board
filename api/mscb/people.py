@@ -213,6 +213,49 @@ def _section_stage_matrix(conn: Connection) -> dict[str, Any] | None:
     }
 
 
+def _person_section_stage_matrix(conn: Connection) -> dict[str, Any] | None:
+    """所属本部（person.section_id）× 段階の人数。段階の技に灯を 1 つ以上持つ人を数える。"""
+    no = latest_published(conn)
+    stages = [
+        int(r["stage"])
+        for r in rows(
+            conn, "SELECT DISTINCT stage FROM board_version_item WHERE version_no = :v AND stage IS NOT NULL ORDER BY stage", v=no
+        )
+    ]
+    if not stages:
+        return None
+    if not scalar(
+        conn,
+        "SELECT count(*) FROM v_map_population pop JOIN person p ON p.id = pop.person_id WHERE p.section_id IS NOT NULL",
+    ):
+        return None
+    counts = {
+        (str(r["section_id"]), int(r["stage"])): int(r["people"])
+        for r in rows(
+            conn,
+            "SELECT p.section_id AS section_id, bvi.stage AS stage, count(DISTINCT l.learner_id)::int AS people "
+            "FROM board_version_item bvi "
+            "JOIN v_light_level l ON l.crystal_id = bvi.crystal_id AND l.level >= 1 "
+            "JOIN v_map_population pop ON pop.person_id = l.learner_id "
+            "JOIN person p ON p.id = l.learner_id "
+            "WHERE bvi.version_no = :v AND bvi.stage IS NOT NULL AND p.section_id IS NOT NULL "
+            "GROUP BY p.section_id, bvi.stage",
+            v=no,
+        )
+    }
+    sections = rows(conn, "SELECT id, name, color, sort FROM section ORDER BY sort, id")
+    cells = [
+        {"section_id": s["id"], "stage": stage, "people": counts.get((str(s["id"]), stage), 0)}
+        for s in sections
+        for stage in stages
+    ]
+    return {
+        "stages": [{"stage": stage, "label": STAGE_LABELS.get(stage, f"Lv{stage}")} for stage in stages],
+        "sections": sections,
+        "cells": cells,
+    }
+
+
 def map_view(conn: Connection) -> dict[str, Any]:
     s = get_settings()
     snap, _ = snapshot(conn, latest_published(conn))
@@ -244,6 +287,16 @@ def map_view(conn: Connection) -> dict[str, Any]:
         matrix = _section_stage_matrix(conn)
         if matrix is None:
             matrix_note = "段階を持つ版が公開されると、本部×段階の人数が出ます。"
+    person_matrix = None
+    person_matrix_note = ""
+    if includes_dummy:
+        person_matrix_note = "仮データを含むときは、所属本部×段階の人数は出しません。"
+    elif matrix is None:
+        person_matrix_note = "段階を持つ版が公開されると、所属本部×段階の人数が出ます。"
+    else:
+        person_matrix = _person_section_stage_matrix(conn)
+        if person_matrix is None:
+            person_matrix_note = "所属本部が未設定のため、所属本部×段階の人数は出せません。"
     names = {
         r["id"]: r
         for r in rows(conn, "SELECT c.id, c.name, f.name AS field_name FROM crystal c JOIN field f ON f.id = c.field_id")
@@ -272,6 +325,8 @@ def map_view(conn: Connection) -> dict[str, Any]:
         "items": items,
         "matrix": matrix,
         "matrix_note": matrix_note,
+        "person_matrix": person_matrix,
+        "person_matrix_note": person_matrix_note,
     }
 
 
