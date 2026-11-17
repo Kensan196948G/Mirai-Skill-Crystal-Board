@@ -299,3 +299,21 @@ test('狭い画面でも、盤の領域名が画面とパネルに収まる', as
   }
   await ctx.close();
 });
+
+test('本部タブを切り替えると、盤の領域も切り替わる', async ({ browser }) => {
+  // 本部タブは分野だけでなく領域（角度）も切り替える。管理・営業の領域を後から足せるようにするため。
+  const { ctx, page } = await as(browser, 'learner');
+  await page.goto('/');
+  await expect(page.locator('#board .cr').first()).toBeVisible();
+  const labels = (): Promise<string[]> => page.locator('#board .area-label').allTextContents();
+  expect(await labels()).toHaveLength(1);
+  expect((await labels())[0]).toContain('施工管理');
+  await page.getByRole('navigation', { name: '本部' }).getByRole('button', { name: '技術本部' }).click();
+  await expect.poll(async () => (await labels()).length).toBe(2);
+  expect((await labels()).join(' ')).toContain('設計・解析');
+  expect((await labels()).join(' ')).toContain('専門技術');
+  await page.getByRole('navigation', { name: '本部' }).getByRole('button', { name: '管理本部' }).click();
+  await expect.poll(async () => (await labels()).length).toBe(0);
+  await expect(page.getByText('この本部の技はまだ盤にありません')).toBeVisible();
+  await ctx.close();
+});
