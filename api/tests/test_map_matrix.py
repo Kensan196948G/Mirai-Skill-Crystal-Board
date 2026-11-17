@@ -39,6 +39,15 @@ def test_person_section_and_map_matrix(as_: Any, consented_all: None) -> None:
         assert cells[("seko", 4)]["people"] == 0  # 深層はまだ灯がない
         # 個人は出さない（名前・IDは応答に無い）
         assert all(set(c) == {"section_id", "stage", "people", "crystals"} for c in matrix["cells"])
+
+        # 所属本部（人の所属）× 段階。学習者は施工本部
+        pm = m["person_matrix"]
+        assert pm is not None
+        pcells = {(c["section_id"], c["stage"]): c["people"] for c in pm["cells"]}
+        assert pcells[("seko", 1)] == 1
+        assert pcells[("seko", 4)] == 0
+        assert pcells[("gijutsu", 1)] == 0
+        assert all(set(c) == {"section_id", "stage", "people"} for c in pm["cells"])
     finally:
         os.environ.pop("MSCB_MAP_MIN_PEOPLE", None)
         os.environ.pop("MSCB_MAP_DUMMY_ENABLED", None)

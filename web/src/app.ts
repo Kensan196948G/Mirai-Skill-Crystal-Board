@@ -632,7 +632,10 @@ async function pMap(): Promise<void> {
     items: { crystal_id: string; name: string; field_name: string; ex: number; lr: number; risk: string }[];
     matrix: { stages: { stage: number; label: string }[]; sections: { id: string; name: string; color: string }[];
       cells: { section_id: string; stage: number; people: number; crystals: number }[] } | null;
-    matrix_note: string }>('/map');
+    matrix_note: string;
+    person_matrix: { stages: { stage: number; label: string }[]; sections: { id: string; name: string; color: string }[];
+      cells: { section_id: string; stage: number; people: number }[] } | null;
+    person_matrix_note: string }>('/map');
   if (!m.available) { clear(pb, h('div', { class: 'card warn' }, m.message ?? '')); S.risk = null; drawBoard(); return; }
   S.risk = Object.fromEntries(m.items.map((i) => [i.crystal_id, i.risk]));
   drawBoard();
@@ -660,7 +663,18 @@ async function pMap(): Promise<void> {
             ...mx.stages.map((st) => h('td', { class: 'n' },
               `${mx.cells.find((c) => c.section_id === sec.id && c.stage === st.stage)?.people ?? 0}名`))))))
     : m.matrix_note ? h('p', { class: 'note' }, m.matrix_note) : null;
-  clear(pb, m.notice ? h('p', {}, h('span', { class: 'tag g' }, m.notice)) : null, chips, table, matrix,
+  const pmx = m.person_matrix;
+  const personMatrix = pmx
+    ? h('div', {}, h('h3', {}, '所属本部 × 段階'),
+        h('p', { class: 'note' }, '人の所属（名簿の割当）で数えています。技の本部ではありません。個人は出しません。'),
+        h('table', { class: 'tb' },
+          h('tr', {}, h('th', {}, '所属本部'), ...pmx.stages.map((s) => h('th', {}, s.label))),
+          ...pmx.sections.map((sec) => h('tr', {},
+            h('td', {}, h('span', { class: 'dot', style: `background:${sec.color}` }), sec.name),
+            ...pmx.stages.map((st) => h('td', { class: 'n' },
+              `${pmx.cells.find((c) => c.section_id === sec.id && c.stage === st.stage)?.people ?? 0}名`))))))
+    : m.person_matrix_note ? h('p', { class: 'note' }, m.person_matrix_note) : null;
+  clear(pb, m.notice ? h('p', {}, h('span', { class: 'tag g' }, m.notice)) : null, chips, table, matrix, personMatrix,
     h('p', { class: 'note' }, '人数だけを集計しています。個人名と個人の灯は、この視点では見えません。'));
 }
 
