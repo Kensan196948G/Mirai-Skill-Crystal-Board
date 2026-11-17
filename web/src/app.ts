@@ -57,10 +57,15 @@ const views = (): View[] => viewsFor(S.me.roles);
 // ===== 起動 =====
 export async function start(): Promise<void> {
   view = new BoardView($('#board') as unknown as SVGSVGElement);
+  // 盤を収める領域は、HUD の実際の高さから決める（本部タブで2段目が増え、狭い画面では折り返すため）
   view.viewRect = () => {
+    const hud = document.getElementById('hud');
+    const top = (hud?.offsetHeight ?? 54) + 24;
     const panel = document.body.classList.contains('panel-open');
-    if (innerWidth <= 900) return { x: 0, y: 170, w: innerWidth, h: panel ? innerHeight * 0.5 - 180 : innerHeight - 250 };
-    return { x: 0, y: 110, w: innerWidth - (panel ? 430 : 0), h: innerHeight - 190 };
+    if (innerWidth <= 900) {
+      return { x: 0, y: top, w: innerWidth, h: Math.max(120, (panel ? innerHeight * 0.5 : innerHeight - 70) - top) };
+    }
+    return { x: 0, y: top, w: innerWidth - (panel ? 430 : 0), h: Math.max(160, innerHeight - top - 80) };
   };
   $('#zin').addEventListener('click', () => view.zoom(1.25));
   $('#zout').addEventListener('click', () => view.zoom(0.8));
