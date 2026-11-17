@@ -1,0 +1,227 @@
+{
+  "note": "管理本部・営業本部の戦い（魔物・構え・文言）と、認定者・上司の提案。専門者の確認待ち。まだ盤・DB に入れない。",
+  "status": "proposal-expert-review",
+  "proposed_by": "CTO（AI）。内容の正しさは専門者が確かめる",
+  "related": [
+    "docs/proposals/2026-11-17-kanri-eigyo-content.md",
+    "docs/proposals/2026-11-17-kanri-eigyo-content.json",
+    "docs/proposals/2026-11-17-section-depth-design.md"
+  ],
+  "techs_note": "battle_def.tech_ids は 6 固定（api/migrations/sql/0001_initial.sql 214行）。管理は労務4＋経理2、営業は見積4＋顧客2で組む。分野単独の戦いは、分野の結晶が6つになってから。",
+  "battles": [
+    {
+      "id": "b-kanri",
+      "version": 1,
+      "crystal_id": "roudou-3",
+      "light": 3,
+      "foe_name": "綻びの巨人",
+      "art": "giant",
+      "intro": "組織の綻びが、人の背丈ほどに膨らんで立っている。声をかける前に、崩れていく。",
+      "hp": 240,
+      "tech_ids": [
+        "roudou-0",
+        "roudou-1",
+        "roudou-2",
+        "roudou-3",
+        "keiri-0",
+        "keiri-1"
+      ],
+      "ally_label": "管理本部の先輩",
+      "stances": [
+        {
+          "no": 0,
+          "name": "言葉を呑む",
+          "omen": "相談の声が、途中で切れる。",
+          "weak_ids": [
+            "roudou-3",
+            "roudou-2"
+          ],
+          "damage": 18,
+          "why": "一次対応の手順と、安全衛生委員会へのつなぎがあれば、声を受け止められる。"
+        },
+        {
+          "no": 1,
+          "name": "手続きの迷路",
+          "omen": "休暇の申請が、たらい回しになる。",
+          "weak_ids": [
+            "roudou-0",
+            "roudou-1"
+          ],
+          "damage": 20,
+          "why": "就業規則と時間外の扱いを押さえれば、迷わず案内できる。"
+        },
+        {
+          "no": 2,
+          "name": "原価の霧",
+          "omen": "人件費の数字が、霞んで見えなくなる。",
+          "weak_ids": [
+            "keiri-0",
+            "keiri-1"
+          ],
+          "damage": 22,
+          "why": "原価の構成と出来高の対応が分かれば、数字の根拠を示せる。"
+        }
+      ]
+    },
+    {
+      "id": "b-eigyo",
+      "version": 1,
+      "crystal_id": "mitsumori-3",
+      "light": 3,
+      "foe_name": "読み違えの大蛇",
+      "art": "serpent",
+      "intro": "見積りの読み違えが、大蛇のようにとぐろを巻く。条件の隙間から、首を出す。",
+      "hp": 230,
+      "tech_ids": [
+        "mitsumori-0",
+        "mitsumori-1",
+        "mitsumori-2",
+        "mitsumori-3",
+        "kokyaku-0",
+        "kokyaku-1"
+      ],
+      "ally_label": "営業本部の先輩",
+      "stances": [
+        {
+          "no": 0,
+          "name": "単価の霧",
+          "omen": "単価の根拠が、見えなくなる。",
+          "weak_ids": [
+            "mitsumori-1",
+            "mitsumori-3"
+          ],
+          "damage": 18,
+          "why": "単価の根拠と競合比較を並べれば、価格の判断を説明できる。"
+        },
+        {
+          "no": 1,
+          "name": "条件の落とし穴",
+          "omen": "見積条件の外側で、思わぬ費用が顔を出す。",
+          "weak_ids": [
+            "mitsumori-2",
+            "mitsumori-0"
+          ],
+          "damage": 20,
+          "why": "条件・除外・有効期限を明示し、数量の拾いを確かめれば、落とし穴を避けられる。"
+        },
+        {
+          "no": 2,
+          "name": "沈黙の壁",
+          "omen": "顧客が、こちらの説明を待っている。",
+          "weak_ids": [
+            "kokyaku-0",
+            "kokyaku-1"
+          ],
+          "damage": 22,
+          "why": "初回ヒアリングと提案書の構成で、課題と根拠を順に示せば、壁は薄くなる。"
+        }
+      ]
+    }
+  ],
+  "profiles": {
+    "kanri": {
+      "label": "管理本部の戦い",
+      "same_as": "battle",
+      "words": {
+        "book_label": "社内規程",
+        "book_action": "社内規程をひらく",
+        "ally_label": "上司の助言",
+        "quality_label": "信用",
+        "foe_label": "綻び"
+      }
+    },
+    "eigyo": {
+      "label": "営業本部の戦い",
+      "same_as": "battle",
+      "words": {
+        "book_label": "見積条件",
+        "book_action": "見積条件をひらく",
+        "ally_label": "先輩の助太刀",
+        "quality_label": "信頼",
+        "foe_label": "読み違え"
+      }
+    }
+  },
+  "certifiers": [
+    {
+      "field_id": "roudou",
+      "section_id": "kanri",
+      "expert_role": "管理本部 労務・安全衛生の責任者",
+      "supervisor_role": "管理本部 労務担当の上長",
+      "deputy_role": "管理本部 人事担当",
+      "lights": {
+        "expert": [
+          1,
+          3,
+          4
+        ],
+        "supervisor": [
+          2
+        ]
+      },
+      "current": "未割当（試験データの専門者は施工・技術の分野のみ）",
+      "next": "専門者の承認後、grant-access --fields roudou --section kanri で設定する",
+      "proposed_test_user": "kanri-expert（架空。実証実験の前に管理者が追加する）"
+    },
+    {
+      "field_id": "keiri",
+      "section_id": "kanri",
+      "expert_role": "管理本部 経理・契約の責任者",
+      "supervisor_role": "管理本部 経理担当の上長",
+      "deputy_role": "管理本部 契約担当",
+      "lights": {
+        "expert": [
+          1,
+          3,
+          4
+        ],
+        "supervisor": [
+          2
+        ]
+      },
+      "current": "未割当（試験データの専門者は施工・技術の分野のみ）",
+      "next": "専門者の承認後、grant-access --fields keiri --section kanri で設定する",
+      "proposed_test_user": "kanri-expert（架空。実証実験の前に管理者が追加する）"
+    },
+    {
+      "field_id": "mitsumori",
+      "section_id": "eigyo",
+      "expert_role": "営業本部 見積り責任者",
+      "supervisor_role": "営業本部 見積り担当の上長",
+      "deputy_role": "営業本部 技術営業",
+      "lights": {
+        "expert": [
+          1,
+          3,
+          4
+        ],
+        "supervisor": [
+          2
+        ]
+      },
+      "current": "未割当（試験データの専門者は施工・技術の分野のみ）",
+      "next": "専門者の承認後、grant-access --fields mitsumori --section eigyo で設定する",
+      "proposed_test_user": "eigyo-expert（架空。実証実験の前に管理者が追加する）"
+    },
+    {
+      "field_id": "kokyaku",
+      "section_id": "eigyo",
+      "expert_role": "営業本部 顧客対応責任者",
+      "supervisor_role": "営業本部 営業所長",
+      "deputy_role": "営業本部 品質窓口",
+      "lights": {
+        "expert": [
+          1,
+          3,
+          4
+        ],
+        "supervisor": [
+          2
+        ]
+      },
+      "current": "未割当（試験データの専門者は施工・技術の分野のみ）",
+      "next": "専門者の承認後、grant-access --fields kokyaku --section eigyo で設定する",
+      "proposed_test_user": "eigyo-expert（架空。実証実験の前に管理者が追加する）"
+    }
+  ]
+}
