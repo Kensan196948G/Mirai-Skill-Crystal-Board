@@ -128,6 +128,34 @@ def load_board(conn: Connection, data: dict[str, Any], approver_id: str) -> int:
     return no
 
 
+def load_sections(conn: Connection, data: dict[str, Any]) -> int:
+    """本部（面）と、分野が属する本部を登録する。分野は複数の本部に属してよく、主たる本部は 1 つ。"""
+    for s in data["sections"]:
+        execute(
+            conn,
+            "INSERT INTO section (id, name, color, sort, battle_profile) VALUES (:i, :n, :c, :s, :b) "
+            "ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, color = EXCLUDED.color, sort = EXCLUDED.sort, "
+            "battle_profile = EXCLUDED.battle_profile",
+            i=s["id"],
+            n=s["name"],
+            c=s["color"],
+            s=s["sort"],
+            b=s.get("battle_profile", "genba"),
+        )
+    # 主たる本部の一意制約に当たらないよう、いったん外してから入れ直す
+    execute(conn, "UPDATE field_section SET is_primary = false")
+    for m in data["field_sections"]:
+        execute(
+            conn,
+            "INSERT INTO field_section (field_id, section_id, is_primary) VALUES (:f, :s, :p) "
+            "ON CONFLICT (field_id, section_id) DO UPDATE SET is_primary = EXCLUDED.is_primary",
+            f=m["field_id"],
+            s=m["section_id"],
+            p=bool(m.get("is_primary")),
+        )
+    return len(data["sections"])
+
+
 def load_stage_pilot(conn: Connection, data: dict[str, Any]) -> int:
     """段階と前提の辺のパイロットを、新しい下書きとして登録する（人が承認・公開する）。
 

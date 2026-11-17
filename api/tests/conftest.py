@@ -104,6 +104,7 @@ def reset_db() -> None:
     ops("bootstrap-admin", "--email", EMAIL["m1"], "--name", "潮見 匠")
     ops("load-rules")
     ops("load-board", "--approver", EMAIL["m1"])
+    ops("load-sections")
     ops("seed-demo")
 
 

@@ -8,6 +8,7 @@ import { CX, CY, RING, layout } from './layout';
 
 export interface ViewOpts {
   selected: string | null;
+  band?: string | null; // 選んだ本部の色（外周の帯）
   guide: string[];
   risk: Record<string, string> | null; // 見取り図の区分（経営・WG）
   onSelect: (id: string) => void;
@@ -60,6 +61,8 @@ export class BoardView {
     const fieldArea = new Map(board.fields.map((f) => [f.id, f.area_id]));
     const g = s('g');
     for (const r of [RING[1], RING[2], RING[3], RING[4]]) g.append(s('circle', { class: `ring${r === RING[4] ? ' deep' : ''}`, cx: CX, cy: CY, r }));
+    // 外周の本部色の帯（面）。選んだ本部の色だけを出す
+    if (o.band) g.append(s('circle', { class: 'section-band', cx: CX, cy: CY, r: RING[4] + 75, stroke: o.band }));
     // 層の名前（Lv1 基本 〜 Lv4 深層）。左の水平（角度 180°）は分野の切れ目なので、結晶と重ならない
     for (let k = 1; k <= 4; k++) {
       g.append(s('text', { class: 'ring-label', x: CX - (RING[k] ?? 0) - 10, y: CY + 4, 'text-anchor': 'end' }, RING_LABELS[k] ?? ''));

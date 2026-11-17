@@ -69,9 +69,10 @@ export interface Me {
   profile?: { major: string | null; sites: number | null; years: number | null } | null;
 }
 export interface Crystal { id: string; name: string; learn: string; deep: boolean; origin: string; state: 'normal' | 'fading' | 'dormant'; sort: number; stage: number | null; requires: string[]; light: number | null; pending: boolean }
-export interface Field { id: string; area_id: string; name: string; sort: number; crystals: Crystal[] }
+export interface Section { id: string; name: string; color: string; sort: number }
+export interface Field { id: string; area_id: string; name: string; sort: number; section_ids: string[]; primary_section_id: string | null; crystals: Crystal[] }
 export interface Area { id: string; name: string; alias: string; color: string; center_deg: number }
-export interface Board { version: { no: number; status: string; note: string; published_at: string | null }; areas: Area[]; fields: Field[] }
+export interface Board { version: { no: number; status: string; note: string; published_at: string | null }; areas: Area[]; sections: Section[]; fields: Field[] }
 export interface BattleItem { id: string; version: number; foe_name: string; art: string; intro: string; crystal_id: string; crystal_name: string; light: number; status: 'open' | 'won' | 'pending' | 'done' | 'locked' }
 export interface CertReq { id: string; learner_name: string; crystal_id: string; crystal_name: string; light: number; light_name: string; kind: string; evidence: Record<string, unknown>; status: string; sheet: Sheet | null; return_reason: string | null; created_at: string; stale: boolean }
 export interface Sheet { summary: string; checks: { criterion: string; met: boolean; basis: string }[]; recommendation: string; reason: string; method: string; note?: string }

@@ -1,0 +1,23 @@
+{
+ "note": "本部（面）。分野は複数の本部に属してよく、主たる本部を 1 つ持つ（決定 2026-11-17）",
+ "sections": [
+  {"id": "kanri", "name": "管理本部", "color": "#c9a7ff", "sort": 1, "battle_profile": "kanri"},
+  {"id": "eigyo", "name": "営業本部", "color": "#ffb35c", "sort": 2, "battle_profile": "eigyo"},
+  {"id": "seko", "name": "施工本部", "color": "#f3b450", "sort": 3, "battle_profile": "genba"},
+  {"id": "gijutsu", "name": "技術本部", "color": "#7cc0ff", "sort": 4, "battle_profile": "genba"}
+ ],
+ "field_sections": [
+  {"field_id": "concrete", "section_id": "seko", "is_primary": true},
+  {"field_id": "katawaku", "section_id": "seko", "is_primary": true},
+  {"field_id": "kotei", "section_id": "seko", "is_primary": true},
+  {"field_id": "keikaku", "section_id": "seko", "is_primary": true},
+  {"field_id": "kozo", "section_id": "gijutsu", "is_primary": true},
+  {"field_id": "jiban", "section_id": "gijutsu", "is_primary": true},
+  {"field_id": "kui", "section_id": "gijutsu", "is_primary": true},
+  {"field_id": "fem", "section_id": "gijutsu", "is_primary": true},
+  {"field_id": "kowan", "section_id": "gijutsu", "is_primary": true},
+  {"field_id": "ict", "section_id": "gijutsu", "is_primary": true},
+  {"field_id": "rnd", "section_id": "gijutsu", "is_primary": true},
+  {"field_id": "yojo", "section_id": "gijutsu", "is_primary": true}
+ ]
+}
