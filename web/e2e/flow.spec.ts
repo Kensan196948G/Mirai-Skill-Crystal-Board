@@ -250,6 +250,10 @@ test('縦が短い画面では、書を開くと凡例を隠す', async ({ brows
   // 横向きのスマートフォンなど、縦が短い画面では凡例が書に重なるため、書を開いているあいだは隠す
   const { ctx, page } = await as(browser, 'learner', { width: 390, height: 500 });
   await page.goto('/');
+  //  learner のホーム（技師の書）が自動で開くので、いったん閉じてから確かめる
+  const close = page.getByRole('button', { name: '書を閉じる' });
+  await expect(close).toBeVisible();
+  await close.click();
   await expect(page.locator('.legend')).toBeVisible();
   await page.getByRole('navigation', { name: '機能' }).getByRole('button', { name: '現場の戦い' }).click();
   await expect(page.locator('.legend')).toBeHidden();
