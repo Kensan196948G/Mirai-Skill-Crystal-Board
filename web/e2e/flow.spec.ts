@@ -220,11 +220,93 @@ test('⑤ 幅390 では、書を画面の下半分に重ねる', async ({ browse
   expect(box).not.toBeNull();
   expect(box!.width).toBeGreaterThan(380);
   expect(box!.y).toBeGreaterThanOrEqual(844 * 0.4); // 下半分（50%）に、ドックの高さぶんの余裕
+  // 書は HUD の下・ドックの上に収まり、閉じるボタンは指で押せる大きさ（44px）を保つ
+  const hud = await L.page.locator('#hud').boundingBox();
+  expect(hud).not.toBeNull();
+  expect(box!.y).toBeGreaterThanOrEqual(hud!.y + hud!.height - 1);
+  const close = await L.page.getByRole('button', { name: '書を閉じる' }).boundingBox();
+  expect(close).not.toBeNull();
+  expect(close!.width).toBeGreaterThanOrEqual(44);
+  expect(close!.height).toBeGreaterThanOrEqual(44);
+  const dock = await L.page.getByRole('navigation', { name: '機能' }).boundingBox();
+  expect(dock).not.toBeNull();
+  expect(box!.y + box!.height).toBeLessThanOrEqual(dock!.y + 1);
+  // 盤は書の上端で止める（以前は画面の 50% まで使っていたため、書の下に盤の領域名が潜っていた）
+  const labels = await L.page.locator('#board .area-label').evaluateAll((els) =>
+    els.map((e) => {
+      const r = e.getBoundingClientRect();
+      return { bottom: r.bottom };
+    }));
+  expect(labels.length).toBeGreaterThan(0);
+  for (const l of labels) expect(l.bottom).toBeLessThanOrEqual(box!.y + 1);
   await expect(L.page.getByRole('navigation', { name: '視点' }).getByRole('button')).toHaveText(['若手']);
   if (shots) await L.page.screenshot({ path: `${shots}/mobile.png` });
   const overflow = await L.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBe(false);
   await L.ctx.close();
+});
+
+test('縦が短い画面では、書を開くと凡例を隠す', async ({ browser }) => {
+  // 横向きのスマートフォンなど、縦が短い画面では凡例が書に重なるため、書を開いているあいだは隠す
+  const { ctx, page } = await as(browser, 'learner', { width: 390, height: 500 });
+  await page.goto('/');
+  //  learner のホーム（技師の書）が自動で開くので、いったん閉じてから確かめる
+  const close = page.getByRole('button', { name: '書を閉じる' });
+  await expect(close).toBeVisible();
+  await close.click();
+  await expect(page.locator('.legend')).toBeVisible();
+  await page.getByRole('navigation', { name: '機能' }).getByRole('button', { name: '現場の戦い' }).click();
+  await expect(page.locator('.legend')).toBeHidden();
+  await ctx.close();
+});
+
+test('見取り図の少人数セルは — で示し、表の見出しを読み上げる', async ({ browser }) => {
+  // サーバーの少人数セル抑制（人数を返さない）を、画面が — と言葉で示すこと。
+  // 集計の表は caption・scope つきで、見出しと行が見分けられること（FR-MP-03、a11y）。
+  const { ctx, page } = await as(browser, 'exec');
+  const stages = [
+    { stage: 1, label: 'Lv1 基本' },
+    { stage: 2, label: 'Lv2 専門' },
+    { stage: 3, label: 'Lv3 高度' },
+    { stage: 4, label: 'Lv4 深層' },
+  ];
+  const sections = [{ id: 'seko', name: '施工本部', color: '#f3b450' }];
+  await page.route('**/api/v1/map', (route) =>
+    route.fulfill({
+      json: {
+        available: true,
+        includes_dummy: false,
+        notice: '',
+        labels: { lack: '不足', solo: '特定の1名に依存', flow: '継承が進行中', ok: '保有' },
+        summary: { lack: 0, solo: 0, flow: 0, ok: 0 },
+        items: [],
+        matrix: {
+          stages,
+          sections,
+          cells: [
+            { section_id: 'seko', stage: 1, people: null, suppressed: true, crystals: 2 },
+            { section_id: 'seko', stage: 2, people: 0, suppressed: false, crystals: 1 },
+            { section_id: 'seko', stage: 3, people: 0, suppressed: false, crystals: 1 },
+            { section_id: 'seko', stage: 4, people: 0, suppressed: false, crystals: 0 },
+          ],
+        },
+        matrix_note: '少人数（3名未満）のセルは — で示します。',
+        person_matrix: {
+          stages,
+          sections,
+          cells: [{ section_id: 'seko', stage: 1, people: null, suppressed: true }],
+        },
+        person_matrix_note: '少人数（3名未満）のセルは — で示します。',
+      },
+    }));
+  await page.goto('/');
+  const table = page.getByRole('table', { name: '本部 × 段階の人数', exact: true });
+  await expect(table).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: 'Lv1 基本' })).toBeVisible();
+  await expect(table.getByRole('rowheader', { name: /施工本部/ })).toBeVisible();
+  await expect(table.getByRole('cell', { name: /少人数のため非表示/ })).toHaveText('—');
+  await expect(page.getByText('少人数（3名未満）のセルは — で示します。').first()).toBeVisible();
+  await ctx.close();
 });
 
 test('別のタブで集中の輪を入れても、開いたままのタブの戦いで輪が出る（F-5）', async ({ browser }) => {
