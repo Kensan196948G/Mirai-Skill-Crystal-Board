@@ -114,3 +114,24 @@ PR ごとの CI と独立レビュー（pr-verifier）の判定は、各 PR の�
 
 - 定刻（03:00）の実行は、まだ観測していない（次回 2026-11-16 03:00:04）。失敗は `systemctl --user --failed` と `journalctl --user -u mscb-backup.service` で分かる。通知の仕組みはない。
 - 復元を確かめた DB 2つは削除済み（EV-CLEANUP）。
+
+## 9. 配備と配備後の確認（2026-11-17・#44 の画面仕上げ）
+
+対象: `4e8d20c17b267c5048a5a3138ef6fcc9a9974af8`（#44 の画面仕上げと #45 の提案文書・データ品質の試験を含む。アプリの変更は #44 = `9e5f468` まで）。環境: 試用環境（`MSCB_ENV=preview`、`skill-crystal.mirai-dx-platform.com`）。配備の実施は、ユーザーが選択肢「1（配備まで進める）」を選んだことによる（2026-11-17）。PR #46（版表記の整合）は docs だけで、配備の対象ではない。
+
+| ID | 確認 | 結果 | 時点（JST） |
+|---|---|---|---|
+| EV-PRE-BACKUP-3 | 配備の直前に `scripts/backup_db.sh`（PostgreSQL 16 の `pg_dump -Fc`） | `mscb_preview_daily_20261117T225130.dump`（0600、123,853 バイト、36 表のデータ）。daily の名前は7世代で消えるため、同じ内容を `mscb_preview_2026-11-17_2251_before_update.dump` に複製（0600）。下の復元は複製のほうで確かめた | 22:51 |
+| EV-RESTORE-2 | 別の DB（`mscb_restore_check_20261117`）へ `/usr/lib/postgresql/16/bin/pg_restore --exit-on-error` | 終了コード 0、0.76 秒。件数は元と一致（人 12・操作ログ 44・灯の履歴 133・申請 133・版 3・結晶 74）、revision `0005`、35 表の所有者は `mscb_ops`、`audit_chain_broken()` は NULL。確認後に DB を削除 | 22:52 |
+| EV-DEPLOY-3 | `deploy/native/deploy.sh 4e8d20c…` | 終了コード 0、10.5 秒。`current` は `4e8d20c`、`previous` は `0a53288`（戻し先） | 22:52 |
+| EV-DB-2 | 試用環境の DB | revision `0005` のまま（#44・#45 は migration を足していない）、`audit_chain_broken()` は NULL | 22:53 |
+| EV-VERIFY-3 | `deploy/cloudflare/verify.sh` | 9項目中 8 OK、1 NG（DNS の CNAME）。NG は Agent の shell に `MSCB_CF_API_TOKEN` が無く `dns_target.py` が鍵を読めないため。同じ内容を Cloudflare API で確認: `skill-crystal…` の CNAME は `11af1caf-0b34-4fb6-b0ba-46db1d862127.cfargotunnel.com`（proxied、2026-11-14 変更）で、動いている Tunnel `11af1caf…` と一致。公開 URL 302・公開 API 401 は OK | 22:53 |
+| EV-HEALTH-2 | 内側の `GET /`・`GET /healthz` | どちらも 200。`/healthz` は `{"status":"ok","board_version":2}`。api は active（running）、NRestarts 0、起動 22:52:40 | 22:54 |
+| EV-ASSET | 配信中の `index.html` と release の `web/dist/index.html` の sha256 | 一致（`77f5933c…`）。JS の束は `assets/index-pUM5VeAA.js`（配備前の `0a53288` は `assets/index-B0-c9_fk.js`）で、#44 の画面が配信されている | 22:53 |
+| EV-RUNTIME-3 | 配備後の api と worker のログ（22:52:30〜22:54） | api 9要求（200 が 8、401 が 1＝トークンなしの確認）、5xx 0、エラー 0。worker は 22:53:56 に `{"sheets": 0, "sheet_timeouts": 0, "stale": 0, "audit_chain_ok": true}` で Result=success。`mscb-worker.timer`・`mscb-backup.timer` は active（バックアップの次回 03:02:26） | 22:54 |
+
+- ログインしたあとの画面は、Agent が確かめていない（Access のワンタイム PIN は持ち主のメールに届き、Agent は人のアカウントを借りない）。人の確認が要る項目: 狭い画面の盤とパネル、見取り図の表の「—」（3名未満）、キーボードでの移動、iPhone の Safari・PC の Edge（HA-05 は #44 の版で受け直す）。
+- 利用者への作業時間の案内（手順書 5.1）は、Agent からは送れない。人が行う。
+- 観測したのは配備後の約2分で、継続的な健全性を保証するものではない。
+- 戻し方: `deploy/native/deploy.sh --rollback`（`0a53288` へ。DB は `0005` のままで戻せる）。
+- リリースの判断（6章）は **NOT READY** のまま。今回の配備は試用環境の更新であって、判定を変えるものではない。
