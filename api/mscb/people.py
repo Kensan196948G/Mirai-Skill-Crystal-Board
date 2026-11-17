@@ -161,9 +161,22 @@ def risk_of(ex: int, lr: int) -> str:
 
 
 STAGE_LABELS = {1: "Lv1 基本", 2: "Lv2 専門", 3: "Lv3 高度", 4: "Lv4 深層"}
+# 集計セルの人数がこれ未満なら、個人が分からないよう人数を渡さない（0 名はそのまま）。
+# PoC では固定値。現場の運用で変える必要が出たら、設定値に上げる。
+MIN_CELL_PEOPLE = 3
 
 
-def _section_stage_matrix(conn: Connection) -> dict[str, Any] | None:
+def _cell_people(count: int, min_cell: int) -> tuple[int | None, bool]:
+    """集計セルの人数。少人数（0 より多く min_cell 未満）は、個人が分からないよう人数を渡さない。
+
+    0 名は「その本部・段階に該当する人がいない」だけなので、そのまま 0 を返す。
+    """
+    if 0 < count < max(min_cell, 1):
+        return None, True
+    return count, False
+
+
+def _section_stage_matrix(conn: Connection, min_cell: int) -> dict[str, Any] | None:
     """本部（技の主たる本部）× 段階の人数。個人は出さず、灯が 1 つ以上ある人を数える。"""
     no = latest_published(conn)
     crystals = {
@@ -195,17 +208,21 @@ def _section_stage_matrix(conn: Connection) -> dict[str, Any] | None:
         )
     }
     sections = rows(conn, "SELECT id, name, color, sort FROM section ORDER BY sort, id")
-    cells = [
-        {
-            "section_id": s["id"],
-            "stage": stage,
-            "people": people.get((str(s["id"]), stage), 0),
-            "crystals": crystals[(str(s["id"]), stage)],
-        }
-        for s in sections
-        for stage in (1, 2, 3, 4)
-        if (str(s["id"]), stage) in crystals
-    ]
+    cells = []
+    for s in sections:
+        for stage in (1, 2, 3, 4):
+            if (str(s["id"]), stage) not in crystals:
+                continue
+            shown, suppressed = _cell_people(people.get((str(s["id"]), stage), 0), min_cell)
+            cells.append(
+                {
+                    "section_id": s["id"],
+                    "stage": stage,
+                    "people": shown,
+                    "suppressed": suppressed,
+                    "crystals": crystals[(str(s["id"]), stage)],
+                }
+            )
     return {
         "stages": [{"stage": k, "label": v} for k, v in STAGE_LABELS.items()],
         "sections": sections,
@@ -213,7 +230,7 @@ def _section_stage_matrix(conn: Connection) -> dict[str, Any] | None:
     }
 
 
-def _person_section_stage_matrix(conn: Connection) -> dict[str, Any] | None:
+def _person_section_stage_matrix(conn: Connection, min_cell: int) -> dict[str, Any] | None:
     """所属本部（person.section_id）× 段階の人数。段階の技に灯を 1 つ以上持つ人を数える。"""
     no = latest_published(conn)
     stages = [
@@ -244,11 +261,18 @@ def _person_section_stage_matrix(conn: Connection) -> dict[str, Any] | None:
         )
     }
     sections = rows(conn, "SELECT id, name, color, sort FROM section ORDER BY sort, id")
-    cells = [
-        {"section_id": s["id"], "stage": stage, "people": counts.get((str(s["id"]), stage), 0)}
-        for s in sections
-        for stage in stages
-    ]
+    cells = []
+    for s in sections:
+        for stage in stages:
+            shown, suppressed = _cell_people(counts.get((str(s["id"]), stage), 0), min_cell)
+            cells.append(
+                {
+                    "section_id": s["id"],
+                    "stage": stage,
+                    "people": shown,
+                    "suppressed": suppressed,
+                }
+            )
     return {
         "stages": [{"stage": stage, "label": STAGE_LABELS.get(stage, f"Lv{stage}")} for stage in stages],
         "sections": sections,
@@ -279,14 +303,17 @@ def map_view(conn: Connection) -> dict[str, Any]:
     else:
         merged = {cid: {"ex": counts.get(cid, {"ex": 0})["ex"], "lr": counts.get(cid, {"lr": 0})["lr"]} for cid in visible}
     # 本部×段階。仮データのときは人数を出さない（個人を特定できない形で数えるため）
+    min_cell = MIN_CELL_PEOPLE
     matrix = None
     matrix_note = ""
     if includes_dummy:
         matrix_note = "仮データを含むときは、本部×段階の人数は出しません。"
     else:
-        matrix = _section_stage_matrix(conn)
+        matrix = _section_stage_matrix(conn, min_cell)
         if matrix is None:
             matrix_note = "段階を持つ版が公開されると、本部×段階の人数が出ます。"
+        elif any(c["suppressed"] for c in matrix["cells"]):
+            matrix_note = f"少人数（{min_cell}名未満）のセルは — で示します。"
     person_matrix = None
     person_matrix_note = ""
     if includes_dummy:
@@ -294,9 +321,11 @@ def map_view(conn: Connection) -> dict[str, Any]:
     elif matrix is None:
         person_matrix_note = "段階を持つ版が公開されると、所属本部×段階の人数が出ます。"
     else:
-        person_matrix = _person_section_stage_matrix(conn)
+        person_matrix = _person_section_stage_matrix(conn, min_cell)
         if person_matrix is None:
             person_matrix_note = "所属本部が未設定のため、所属本部×段階の人数は出せません。"
+        elif any(c["suppressed"] for c in person_matrix["cells"]):
+            person_matrix_note = f"少人数（{min_cell}名未満）のセルは — で示します。"
     names = {
         r["id"]: r
         for r in rows(conn, "SELECT c.id, c.name, f.name AS field_name FROM crystal c JOIN field f ON f.id = c.field_id")

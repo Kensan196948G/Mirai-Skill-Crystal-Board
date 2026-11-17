@@ -130,8 +130,8 @@ body.panel-open #panel { display: flex; }
 .ph { display: flex; gap: 10px; align-items: flex-start; padding: 16px 18px 8px; }
 .ph h2 { font-family: var(--serif); font-weight: 600; font-size: 24px; line-height: 1.35; margin: 0; flex: 1; letter-spacing: .08em; color: var(--gold2); }
 .ph .crumb { display: block; font: 13.5px var(--sans); color: var(--mist); letter-spacing: 0; margin-bottom: 2px; }
-.ph .x { width: 40px; height: 40px; font-size: 16px; border: 1px solid var(--edge); background: transparent; color: var(--mist); }
-.pb { padding: 0 18px 20px; overflow: auto; flex: 1; }
+.ph .x { width: 40px; height: 40px; font-size: 16px; border: 1px solid var(--edge); background: transparent; color: var(--mist); flex: none; }
+.pb { padding: 0 18px 20px; overflow: auto; flex: 1; overscroll-behavior: contain; }
 .pb p { margin: 0 0 10px; }
 .lead { color: var(--mist); font-size: 14.5px; }
 .note { font-size: 13.5px; color: #8f8ab4; }
@@ -169,8 +169,13 @@ input.t, textarea.t, select.t { background: var(--night); border: 1px solid var(
 .chips button { border: 1px solid var(--edge); background: transparent; padding: 6px 12px; font-size: 14px; }
 table.tb { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 table.tb th { text-align: left; color: var(--mist); font-weight: 400; border-bottom: 1px solid var(--edge); padding: 4px 6px; }
+table.tb th[scope="row"] { color: var(--ivory); }
 table.tb td { border-bottom: 1px solid var(--plum2); padding: 4px 6px; }
 table.tb td.n { text-align: right; }
+/* 集計の表は、狭い画面で横にはみ出さず、その場で横にスクロールできる（キーボードでも届く） */
+.tw { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tw:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
+table.tb caption { caption-side: top; }
 .sk { height: 10px; background: var(--plum); margin: 8px 0; }
 
 /* ===== お知らせ ===== */
@@ -220,18 +225,26 @@ table.tb td.n { text-align: right; }
   .brand span, .hud .opt, .legend .lg { display: none; }
   .hud { gap: 6px; padding: 6px 8px; top: 8px; left: 8px; right: 8px; }
   .views { order: 3; width: 100%; }
-  #panel { top: auto; left: 0; right: 0; bottom: 70px; width: auto; height: 50vh; }
+  #panel { top: auto; left: 0; right: 0; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); width: auto; height: 50vh; height: 50dvh; }
+  .ph .x { width: 44px; height: 44px; }
+  .views button, .sections button { min-height: 44px; }
+  .zb button { width: 44px; height: 44px; }
   body.panel-open .dock { left: 50%; }
-  .dock button { padding: 10px 9px; font-size: 14px; }
+  .dock button { padding: 10px 9px; font-size: 14px; min-height: 44px; }
+  table.tb { font-size: 13.5px; }
   /* 狭い画面の全体表示では、領域名を少し小さくし、分野名は少し近づいてから出す（重なりと画面外を避ける） */
   .area-label { font-size: calc(14px / var(--k, 1)); letter-spacing: .04em; }
   #board.far .field-label { display: none; }
-  .dock { left: 50%; bottom: 8px; }
-  .legend { bottom: auto; top: 120px; left: auto; right: 10px; }
+  .dock { left: 50%; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .legend { bottom: auto; top: calc(var(--hud-h, 56px) + 16px); left: auto; right: 10px; }
   .battle { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto; }
   .overlay { align-items: flex-start; }
   .techs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid2 { grid-template-columns: minmax(0, 1fr); }
+}
+/* 横が狭く、縦も短い画面（横向きのスマートフォンなど）では、書を開いたときに凡例を隠す（重なりを避ける） */
+@media (max-width: 900px) and (max-height: 520px) {
+  body.panel-open .legend { display: none; }
 }
 /* OS の「視差効果を減らす」に従う（UR-06） */
 @media (prefers-reduced-motion: reduce) {
