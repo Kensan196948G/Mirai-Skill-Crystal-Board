@@ -71,16 +71,20 @@ def seed_demo(conn: Connection) -> None:
         raise SystemExit("seed-demo は dev/test/preview だけで実行できます")
     d = data("demo/demo.json")
     assert isinstance(d, dict)
+    if d["people"] and d["people"][0].get("section") and not scalar(conn, "SELECT 1 FROM section LIMIT 1"):
+        raise SystemExit("先に load-sections を実行してください（本部がありません）")
     ids: dict[str, str] = {}
     for p in d["people"]:
         ids[p["key"]] = str(
             scalar(
                 conn,
-                "INSERT INTO person (email, display_name, dept) VALUES (:e, :n, :d) "
-                "ON CONFLICT (email) DO UPDATE SET display_name = EXCLUDED.display_name RETURNING id",
+                "INSERT INTO person (email, display_name, dept, section_id) VALUES (:e, :n, :d, :s) "
+                "ON CONFLICT (email) DO UPDATE SET display_name = EXCLUDED.display_name, "
+                "section_id = EXCLUDED.section_id RETURNING id",
                 e=p["email"],
                 n=p["display_name"],
                 d=p["dept"],
+                s=p.get("section"),
             )
         )
     admin = ids["m1"]

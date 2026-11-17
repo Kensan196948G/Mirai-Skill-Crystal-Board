@@ -8,7 +8,8 @@
    "email": "learner@mscb.example.invalid",
    "roles": [
     "learner"
-   ]
+   ],
+   "section": "seko"
   },
   {
    "key": "m1",
@@ -32,7 +33,8 @@
      "仮設計画",
      "足場"
     ]
-   }
+   },
+   "section": "gijutsu"
   },
   {
    "key": "exec",
@@ -41,7 +43,8 @@
    "email": "exec@mscb.example.invalid",
    "roles": [
     "exec"
-   ]
+   ],
+   "section": "kanri"
   },
   {
    "key": "m2",
@@ -62,7 +65,8 @@
      "ひび割れ"
     ]
    },
-   "roles": []
+   "roles": [],
+   "section": "seko"
   },
   {
    "key": "m3",
@@ -80,7 +84,8 @@
      "概算チェック"
     ]
    },
-   "roles": []
+   "roles": [],
+   "section": "gijutsu"
   },
   {
    "key": "m4",
@@ -100,7 +105,8 @@
      "地盤"
     ]
    },
-   "roles": []
+   "roles": [],
+   "section": "gijutsu"
   },
   {
    "key": "m5",
@@ -119,7 +125,8 @@
      "研究"
     ]
    },
-   "roles": []
+   "roles": [],
+   "section": "gijutsu"
   },
   {
    "key": "m6",
@@ -139,7 +146,8 @@
      "港湾"
     ]
    },
-   "roles": []
+   "roles": [],
+   "section": "seko"
   },
   {
    "key": "m7",
@@ -158,7 +166,8 @@
      "ICT施工"
     ]
    },
-   "roles": []
+   "roles": [],
+   "section": "seko"
   }
  ],
  "certifiers": [

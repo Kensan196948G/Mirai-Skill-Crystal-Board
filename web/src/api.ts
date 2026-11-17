@@ -64,7 +64,7 @@ export const del = <T>(p: string): Promise<T> => call<T>('DELETE', p);
 
 // ===== 型（api の応答） =====
 export interface Me {
-  id: string; display_name: string; dept: string | null; roles: string[]; consent_required: boolean; consent_version: number;
+  id: string; display_name: string; dept: string | null; section_id: string | null; roles: string[]; consent_required: boolean; consent_version: number;
   settings: { sound: boolean; reduce_motion: boolean; use_focus: boolean };
   profile?: { major: string | null; sites: number | null; years: number | null } | null;
 }

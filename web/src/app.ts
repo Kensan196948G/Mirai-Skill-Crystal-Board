@@ -146,7 +146,7 @@ async function loadBoard(): Promise<void> {
   } catch (e) {
     return fail(e);
   }
-  if (!S.board.sections?.some((s) => s.id === S.section)) S.section = defaultSection(S.board.sections);
+  if (!S.board.sections?.some((s) => s.id === S.section)) S.section = defaultSection(S.board);
   drawBoard();
   drawHud();
   if (has('learner') && !S.version) celebrate();
@@ -193,6 +193,10 @@ function drawBoard(): void {
 // ===== HUD・ドック =====
 function drawHud(): void {
   const hud = $('#hud');
+  // パネルの上端を HUD の高さに合わせる（本部タブで HUD が 2 段になるため）
+  requestAnimationFrame(() => {
+    document.documentElement.style.setProperty('--hud-h', `${hud.offsetHeight}px`);
+  });
   const vs = views();
   const narrow = innerWidth <= 900;
   const lit = visible().filter((c) => (c.light ?? 0) > 0).length;
@@ -615,7 +619,10 @@ async function pMap(): Promise<void> {
   const pb = panelBody(head('技術の見取り図', '技ごとの人数（個人は出さない）'));
   loading(pb);
   const m = await get<{ available: boolean; message?: string; notice: string; labels: Record<string, string>; summary: Record<string, number>;
-    items: { crystal_id: string; name: string; field_name: string; ex: number; lr: number; risk: string }[] }>('/map');
+    items: { crystal_id: string; name: string; field_name: string; ex: number; lr: number; risk: string }[];
+    matrix: { stages: { stage: number; label: string }[]; sections: { id: string; name: string; color: string }[];
+      cells: { section_id: string; stage: number; people: number; crystals: number }[] } | null;
+    matrix_note: string }>('/map');
   if (!m.available) { clear(pb, h('div', { class: 'card warn' }, m.message ?? '')); S.risk = null; drawBoard(); return; }
   S.risk = Object.fromEntries(m.items.map((i) => [i.crystal_id, i.risk]));
   drawBoard();
@@ -632,7 +639,18 @@ async function pMap(): Promise<void> {
       onclick: (e: Event) => { filter = k!; chips.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); draw(); } },
     k === 'all' ? l! : `${l}（${m.summary[k!] ?? 0}）`)));
   draw();
-  clear(pb, m.notice ? h('p', {}, h('span', { class: 'tag g' }, m.notice)) : null, chips, table,
+  const mx = m.matrix;
+  const matrix = mx
+    ? h('div', {}, h('h3', {}, '本部 × 段階'),
+        h('p', { class: 'note' }, '技の主たる本部で集計しています（個人は出しません）。'),
+        h('table', { class: 'tb' },
+          h('tr', {}, h('th', {}, '本部'), ...mx.stages.map((s) => h('th', {}, s.label))),
+          ...mx.sections.map((sec) => h('tr', {},
+            h('td', {}, h('span', { class: 'dot', style: `background:${sec.color}` }), sec.name),
+            ...mx.stages.map((st) => h('td', { class: 'n' },
+              `${mx.cells.find((c) => c.section_id === sec.id && c.stage === st.stage)?.people ?? 0}名`))))))
+    : m.matrix_note ? h('p', { class: 'note' }, m.matrix_note) : null;
+  clear(pb, m.notice ? h('p', {}, h('span', { class: 'tag g' }, m.notice)) : null, chips, table, matrix,
     h('p', { class: 'note' }, '人数だけを集計しています。個人名と個人の灯は、この視点では見えません。'));
 }
 
