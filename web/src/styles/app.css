@@ -41,6 +41,9 @@ button { cursor: pointer; }
 .area-label { font-family: var(--serif); font-size: calc(21px / var(--k, 1)); letter-spacing: .12em; font-weight: 600;
   paint-order: stroke; stroke: #070618; stroke-width: calc(4px / var(--k, 1)); }
 .field-label { font-size: calc(15px / var(--k, 1)); fill: #d6d1f0; paint-order: stroke; stroke: #070618; stroke-width: calc(4px / var(--k, 1)); }
+/* 層の名前（Lv1 基本 〜 Lv4 深層）。左の水平は分野の切れ目なので、結晶と重ならない */
+.ring-label { font-size: calc(12px / var(--k, 1)); fill: #b9b2d8; opacity: .7; paint-order: stroke;
+  stroke: #070618; stroke-width: calc(4px / var(--k, 1)); }
 .cr-label { display: none; font-size: calc(13px / var(--k, 1)); fill: var(--ivory); text-anchor: middle; pointer-events: none;
   paint-order: stroke; stroke: #070618; stroke-width: calc(3.5px / var(--k, 1)); }
 /* 結晶の名前: 選んだ・指した・フォーカスした結晶と、十分に近づいたとき（×2 以上）だけ出す（重なりを避ける） */

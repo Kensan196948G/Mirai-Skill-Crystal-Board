@@ -128,6 +128,34 @@ def load_board(conn: Connection, data: dict[str, Any], approver_id: str) -> int:
     return no
 
 
+def load_stage_pilot(conn: Connection, data: dict[str, Any]) -> int:
+    """段階と前提の辺のパイロットを、新しい下書きとして登録する（人が承認・公開する）。
+
+    同じ説明の下書きが既にあれば、作り直さずにその番号を返す。
+    """
+    from . import board  # 遅延 import（board 側から loader を読まないので循環しない）
+
+    note = str(data.get("note") or "段階と前提の辺のパイロット")[:400]
+    exists = scalar(conn, "SELECT no FROM board_version WHERE status = 'draft' AND note = :n LIMIT 1", n=note)
+    if exists is not None:
+        return int(exists)
+    no = board.create_draft(conn, "system", "loader", note)
+    for it in data["items"]:
+        board.add_item(
+            conn,
+            no,
+            "system",
+            "loader",
+            {
+                "kind": "edit",
+                "target": it["crystal_id"],
+                "reason": str(it.get("reason") or "段階と前提の辺を、パイロットとして置く。")[:400],
+                "payload": {"stage": it["stage"], "requires": list(it.get("requires") or [])},
+            },
+        )
+    return no
+
+
 def insert_battle_def(
     conn: Connection, b: dict[str, Any], status: str, created_kind: str, confirmed_by: str | None = None
 ) -> tuple[str, int]:

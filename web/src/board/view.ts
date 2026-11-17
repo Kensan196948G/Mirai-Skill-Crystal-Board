@@ -33,6 +33,9 @@ const ALPHA = [0.1, 0.32, 0.52, 0.74, 1];
 // 見取り図の区分の色（色だけに頼らず、ふきだし・表で言葉も出す。UR-07）
 const RISK_LABEL: Record<string, string> = { lack: '不足', solo: '特定の1名に依存', flow: '継承が進行中', ok: '保有' };
 const RISK_COLOR: Record<string, string> = { lack: '#ff7b6b', solo: '#ffb35c', flow: '#7cc0ff', ok: '#6fe6b6' };
+// 段階の名前（面と深度）。画面では Lv を併記する（決定 2026-11-17）
+const STAGE_NAMES: Record<number, string> = { 1: '基本', 2: '専門', 3: '高度', 4: '深層' };
+const RING_LABELS = ['', 'Lv1 基本', 'Lv2 専門', 'Lv3 高度', 'Lv4 深層'];
 
 export class BoardView {
   private svg: SVGSVGElement;
@@ -57,6 +60,10 @@ export class BoardView {
     const fieldArea = new Map(board.fields.map((f) => [f.id, f.area_id]));
     const g = s('g');
     for (const r of [RING[1], RING[2], RING[3], RING[4]]) g.append(s('circle', { class: `ring${r === RING[4] ? ' deep' : ''}`, cx: CX, cy: CY, r }));
+    // 層の名前（Lv1 基本 〜 Lv4 深層）。左の水平（角度 180°）は分野の切れ目なので、結晶と重ならない
+    for (let k = 1; k <= 4; k++) {
+      g.append(s('text', { class: 'ring-label', x: CX - (RING[k] ?? 0) - 10, y: CY + 4, 'text-anchor': 'end' }, RING_LABELS[k] ?? ''));
+    }
     for (const a of board.areas) {
       const rad = (a.center_deg * Math.PI) / 180;
       const r = RING[4] + 165; // 分野名（半径 510）と重ならない外側
@@ -86,10 +93,11 @@ export class BoardView {
         if (!p) continue;
         const lv = c.light ?? 0;
         const risk = o.risk?.[c.id];
+        const stageText = c.stage ? `Lv${c.stage} ${STAGE_NAMES[c.stage] ?? ''}。` : '';
         const label =
           c.state === 'dormant'
             ? 'まだ生まれていない結晶'
-            : `${c.name}。${risk ? `区分 ${RISK_LABEL[risk] ?? risk}` : c.light === null ? '' : `灯 ${lv} / 4`}${c.pending ? '、認定待ち' : ''}${c.state === 'fading' ? '、風化中' : ''}`;
+            : `${c.name}。${stageText}${risk ? `区分 ${RISK_LABEL[risk] ?? risk}` : c.light === null ? '' : `灯 ${lv} / 4`}${c.pending ? '、認定待ち' : ''}${c.state === 'fading' ? '、風化中' : ''}`;
         const glow = !risk && c.state !== 'dormant' && lv > 0;
         const node = s(
           'g',

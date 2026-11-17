@@ -402,6 +402,7 @@ def main() -> None:
     ga.add_argument("--supervisee", action="append", default=[])
     ga.add_argument("--supervisor")
     ga.add_argument("--granted-by", default="m1@mscb.example.invalid")
+    sub.add_parser("load-stage-pilot")
     sub.add_parser("seed-demo")
     sub.add_parser("verify-audit")
     a = ap.parse_args()
@@ -415,6 +416,9 @@ def main() -> None:
         elif a.cmd == "load-board":
             no = loader.load_board(conn, data("board/board.json"), person_id(conn, a.approver))  # type: ignore[arg-type]
             print(f"board loaded: version={no}" if no else "board already loaded")
+        elif a.cmd == "load-stage-pilot":
+            no = loader.load_stage_pilot(conn, data("board/stages_pilot.json"))  # type: ignore[arg-type]
+            print(f"stage pilot loaded: version={no}" if no else "stage pilot already drafted")
         elif a.cmd == "load-battles":
             for bd in data("battles/battles.json"):  # type: ignore[attr-defined]
                 if not scalar(conn, "SELECT 1 FROM battle_def WHERE id = :i", i=bd["id"]):

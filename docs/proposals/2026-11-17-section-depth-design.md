@@ -137,7 +137,7 @@
 | API `/board` | `crystals[]` に `stage` / `requires` を追加。版1では `null` / `[]` |
 | 変更案 | 新しい kind は増やさず、既存 `edit` / `add` の payload に `stage` / `requires` を許す。下書きの計算（`apply_items`）は stage も反映する |
 | 公開 | `_write_snapshot` が結晶ごとに stage / requires を書く |
-| 取り込み | 版2の作成時に、`data/board/board.json` の段階・辺をまとめて `board_version_item` に入れる（`scripts/mscb_ops.py` の読み込みを拡張する） |
+| 取り込み | 実装（2026-11-17）: 既存の版2は「5年後」の案のため、段階と辺は `data/board/stages_pilot.json` から新しい下書きとして入れる（`scripts/mscb_ops.py load-stage-pilot`） |
 | 検証 | `add_item` で、段階 1〜4・存在する前提・閉路なし・入次数 ≤3・段階の逆行なしを確かめる |
 | `section` | id, name, color, sort, `battle_profile` を持つマスタ。`field_section`（分野は複数の本部に属してよい。`is_primary` を 1 つ持つ） |
 | 人の所属 | `person.section_id`（null 可）を追加する。`dept` は名簿の値のまま残す（表示用）。既存の人は移行時に割り当てる |
@@ -152,7 +152,7 @@
 
 ## 7. パイロット（型枠・支保工 11 件＋コンクリート施工 10 件＝21 件）
 
-まず 2 分野だけで、段階と前提の辺を仮置きして盤で見る。内容の正しさは専門者が直す前提のたたき台。機械可読なデータは `docs/proposals/2026-11-17-pilot-stages.json` に置いた（まだ DB に入れない）。
+まず 2 分野だけで、段階と前提の辺を仮置きして盤で見る。内容の正しさは専門者が直す前提のたたき台。機械可読なデータは `docs/proposals/2026-11-17-pilot-stages.json`（設計の記録）と `data/board/stages_pilot.json`（実装で読み込むデータ）に置いた。
 
 決定（2026-11-17）: パイロットは型枠・支保工＋コンクリート施工の 21 件。2 分野とも施工管理の領域に属する（本部の割当は施工本部と仮置き）。
 
