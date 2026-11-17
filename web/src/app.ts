@@ -5,7 +5,7 @@
 import { ApiError, del, get, newKey, post, put } from './api';
 import type { BattleItem, Board, CertReq, Crystal, Me, WishResult } from './api';
 import { openBattle } from './battle';
-import { filterFields, defaultSection } from './board/sections';
+import { areasForSection, filterFields, defaultSection } from './board/sections';
 import { BoardView } from './board/view';
 import { $, clear, h } from './dom';
 import { LIGHTS, titleOf, viewsFor, type View } from './rules';
@@ -189,7 +189,11 @@ const visible = (): Crystal[] => allCrystals().filter((c) => c.state !== 'dorman
 
 function drawBoard(): void {
   if (!S.board) return;
-  const b: Board = { ...S.board, fields: filterFields(S.board, S.section) };
+  const b: Board = {
+    ...S.board,
+    areas: areasForSection(S.board, S.section),
+    fields: filterFields(S.board, S.section),
+  };
   const sec = S.board.sections?.find((s) => s.id === S.section) ?? null;
   view.render(b, { selected: S.selected, guide: S.view === 'young' ? S.guide : [], risk: S.view === 'exec' ? S.risk : null,
     band: sec?.color ?? null, onSelect: (id) => { S.selected = id; drawBoard(); void go('crystal'); } });
