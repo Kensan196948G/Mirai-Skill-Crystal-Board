@@ -146,7 +146,7 @@ async function loadBoard(): Promise<void> {
   } catch (e) {
     return fail(e);
   }
-  if (!S.board.sections?.some((s) => s.id === S.section)) S.section = defaultSection(S.board.sections);
+  if (!S.board.sections?.some((s) => s.id === S.section)) S.section = defaultSection(S.board);
   drawBoard();
   drawHud();
   if (has('learner') && !S.version) celebrate();
@@ -193,6 +193,10 @@ function drawBoard(): void {
 // ===== HUD・ドック =====
 function drawHud(): void {
   const hud = $('#hud');
+  // パネルの上端を HUD の高さに合わせる（本部タブで HUD が 2 段になるため）
+  requestAnimationFrame(() => {
+    document.documentElement.style.setProperty('--hud-h', `${hud.offsetHeight}px`);
+  });
   const vs = views();
   const narrow = innerWidth <= 900;
   const lit = visible().filter((c) => (c.light ?? 0) > 0).length;

@@ -25,6 +25,7 @@ uv run alembic -c api/alembic.ini upgrade head >/dev/null 2>&1
 uv run python scripts/mscb_ops.py bootstrap-admin --email m1@mscb.example.invalid --name "潮見 匠" >/dev/null
 uv run python scripts/mscb_ops.py load-rules >/dev/null
 uv run python scripts/mscb_ops.py load-board --approver m1@mscb.example.invalid >/dev/null
+uv run python scripts/mscb_ops.py load-sections >/dev/null
 uv run python scripts/mscb_ops.py seed-demo >/dev/null
 
 export MSCB_E2E_TOKEN_LEARNER="$(uv run python scripts/dev_token.py person --email learner@mscb.example.invalid)"

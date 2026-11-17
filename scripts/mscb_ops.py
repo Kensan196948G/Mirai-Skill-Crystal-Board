@@ -71,6 +71,8 @@ def seed_demo(conn: Connection) -> None:
         raise SystemExit("seed-demo は dev/test/preview だけで実行できます")
     d = data("demo/demo.json")
     assert isinstance(d, dict)
+    if d["people"] and d["people"][0].get("section") and not scalar(conn, "SELECT 1 FROM section LIMIT 1"):
+        raise SystemExit("先に load-sections を実行してください（本部がありません）")
     ids: dict[str, str] = {}
     for p in d["people"]:
         ids[p["key"]] = str(

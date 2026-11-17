@@ -6,6 +6,9 @@ export function filterFields(board: Board, sectionId: string | null): Field[] {
   return board.fields.filter((f) => (f.section_ids ?? []).includes(sectionId));
 }
 
-export function defaultSection(sections: { id: string }[] | undefined): string | null {
-  return sections && sections.length ? (sections[0]?.id ?? null) : null;
+export function defaultSection(board: Board): string | null {
+  const sections = board.sections ?? [];
+  // 技（分野）がある本部を先に選ぶ。無ければ先頭（タブは出るが盤は空）
+  const withFields = sections.find((s) => board.fields.some((f) => (f.section_ids ?? []).includes(s.id)));
+  return withFields?.id ?? sections[0]?.id ?? null;
 }

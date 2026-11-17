@@ -124,7 +124,7 @@ body.panel-open .dock { left: calc((100vw - var(--panelW)) / 2); }
 .badge { display: inline-block; margin-left: 4px; border: 1px solid var(--gold); padding: 0 7px; font-size: 13px; line-height: 20px; color: var(--gold2); }
 
 /* ===== 書（パネル） ===== */
-#panel { position: fixed; top: 78px; right: 12px; bottom: 12px; width: calc(var(--panelW) - 12px); z-index: 6; display: none;
+#panel { position: fixed; top: calc(12px + var(--hud-h, 56px) + 10px); right: 12px; bottom: 12px; width: calc(var(--panelW) - 12px); z-index: 6; display: none;
   flex-direction: column; background: rgba(14, 11, 42, .94); border: 1px solid var(--edge); }
 body.panel-open #panel { display: flex; }
 .ph { display: flex; gap: 10px; align-items: flex-start; padding: 16px 18px 8px; }

@@ -24,7 +24,7 @@ describe('面（本部）の切替', () => {
     expect(filterFields(board, null).map((f) => f.id)).toEqual(['concrete', 'kozo']);
   });
   it('defaults to the first section', () => {
-    expect(defaultSection(board.sections)).toBe('seko');
-    expect(defaultSection([])).toBe(null);
+    expect(defaultSection(board)).toBe('seko');
+    expect(defaultSection({ ...board, fields: [] })).toBe('seko');
   });
 });
