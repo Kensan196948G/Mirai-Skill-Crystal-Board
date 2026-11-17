@@ -228,7 +228,7 @@ def seed_demo(conn: Connection) -> None:
     print(f"demo ready: people={len(ids)}")
 
 
-def grant_trial_owner(conn: Connection, email: str, name: str) -> None:
+def grant_trial_owner(conn: Connection, email: str, name: str, section: str | None = None) -> None:
     """試用環境（dev/test/preview）の持ち主に、上司・専門者・経営・WG・管理者の役割と、試験用の本人の上司・各分野の認定者を付ける。
 
     本人の役割は付けない（自分の申請は自分で認められないため、架空の若手「朝日 陽向」の申請で流れを試す）。
@@ -238,13 +238,17 @@ def grant_trial_owner(conn: Connection, email: str, name: str) -> None:
     admin = scalar(conn, "SELECT id FROM person WHERE email = 'm1@mscb.example.invalid'")
     if admin is None:
         raise SystemExit("先に seed-demo を実行してください")
+    if section and not scalar(conn, "SELECT 1 FROM section WHERE id = :s", s=section):
+        raise SystemExit(f"本部を確かめてください: {section}")
     pid = str(
         scalar(
             conn,
-            "INSERT INTO person (email, display_name, dept) VALUES (:e, :n, '試用環境の持ち主') "
-            "ON CONFLICT (email) DO UPDATE SET display_name = EXCLUDED.display_name RETURNING id",
+            "INSERT INTO person (email, display_name, dept, section_id) VALUES (:e, :n, '試用環境の持ち主', :s) "
+            "ON CONFLICT (email) DO UPDATE SET display_name = EXCLUDED.display_name, "
+            "section_id = coalesce(EXCLUDED.section_id, person.section_id) RETURNING id",
             e=email.lower(),
             n=name,
+            s=section,
         )
     )
     for r in ("supervisor", "expert", "exec", "admin"):
@@ -282,6 +286,7 @@ def grant_access(
     supervisees: list[str],
     supervisor: str | None,
     granted_by: str,
+    section: str | None = None,
 ) -> dict[str, Any]:
     """利用者を登録し、役割・認定者（分野）・上司の紐付けを付ける（dev/test/preview だけ）。
 
@@ -296,6 +301,8 @@ def grant_access(
     missing = sorted({f for f in fields if not scalar(conn, "SELECT 1 FROM field WHERE id = :f", f=f)})
     if missing:
         raise SystemExit(f"分野を確かめてください: {','.join(missing)}")
+    if section and not scalar(conn, "SELECT 1 FROM section WHERE id = :s", s=section):
+        raise SystemExit(f"本部を確かめてください: {section}")
     gb = scalar(conn, "SELECT id FROM person WHERE email = :e", e=granted_by.lower())
     if gb is None:
         raise SystemExit(f"付与する人が見つかりません（先に管理者を作ってください）: {granted_by}")
@@ -305,12 +312,14 @@ def grant_access(
     pid = str(
         scalar(
             conn,
-            "INSERT INTO person (email, display_name, dept) VALUES (:e, :n, :d) "
+            "INSERT INTO person (email, display_name, dept, section_id) VALUES (:e, :n, :d, :s) "
             "ON CONFLICT (email) DO UPDATE SET display_name = EXCLUDED.display_name, "
-            "dept = coalesce(EXCLUDED.dept, person.dept) RETURNING id",
+            "dept = coalesce(EXCLUDED.dept, person.dept), "
+            "section_id = coalesce(EXCLUDED.section_id, person.section_id) RETURNING id",
             e=addr,
             n=name,
             d=dept,
+            s=section,
         )
     )
     added: dict[str, list[str]] = {"roles": [], "fields": [], "supervisees": [], "supervisors": []}
@@ -397,6 +406,7 @@ def main() -> None:
     tg = sub.add_parser("grant-trial-owner")
     tg.add_argument("--email", required=True)
     tg.add_argument("--name", required=True)
+    tg.add_argument("--section", help="所属本部（例: seko）。省略すると変えない")
     ga = sub.add_parser("grant-access")
     ga.add_argument("--email", required=True)
     ga.add_argument("--name", required=True)
@@ -405,6 +415,7 @@ def main() -> None:
     ga.add_argument("--fields", default="")
     ga.add_argument("--supervisee", action="append", default=[])
     ga.add_argument("--supervisor")
+    ga.add_argument("--section", help="所属本部（例: seko）。省略すると変えない")
     ga.add_argument("--granted-by", default="m1@mscb.example.invalid")
     sub.add_parser("load-sections")
     sub.add_parser("load-stage-pilot")
@@ -447,7 +458,7 @@ def main() -> None:
             audit.write(conn, "system", "mscb_ops", "agent.register", {"name": a.name})
             print(f"agent ready: {a.name}")
         elif a.cmd == "grant-trial-owner":
-            grant_trial_owner(conn, a.email, a.name)
+            grant_trial_owner(conn, a.email, a.name, section=a.section)
         elif a.cmd == "grant-access":
             res = grant_access(
                 conn,
@@ -458,6 +469,7 @@ def main() -> None:
                 fields=_split(a.fields),
                 supervisees=a.supervisee,
                 supervisor=a.supervisor,
+                section=a.section,
                 granted_by=a.granted_by,
             )
             done = res["added"]
