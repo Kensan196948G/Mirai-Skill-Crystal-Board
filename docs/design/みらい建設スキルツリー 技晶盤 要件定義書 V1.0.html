@@ -67,10 +67,11 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:12px;font-si
 </style></head><body>
 <header class="cover"><div class="in"><p class="pj">みらい建設スキルツリー「技晶盤」　Mirai-Skill-Crystal-Board</p>
 <h1>要件定義書<small>V1.0</small></h1><p class="sub">技を結晶に見立てた盤「技晶盤」を、WebUIのシステムとしてつくるための要件を定める。企画・構想案 V2.1 とオフラインサンプル V2.0 を出発点とする。</p>
-<dl><div><dt>プロジェクト</dt><dd>みらい建設スキルツリー「技晶盤」</dd></div><div><dt>レポジトリ</dt><dd>Mirai-Skill-Crystal-Board（MSCB）</dd></div><div><dt>文書番号</dt><dd>MSCB-REQ-001</dd></div><div><dt>版・日付</dt><dd>V1.0　2026年11月12日</dd></div><div><dt>読み手</dt><dd>AX WG（技術者、経営企画、システム開発）</dd></div><div><dt>前の工程</dt><dd>企画・構想案 V2.1</dd></div><div><dt>次の工程</dt><dd>詳細仕様書 MSCB-SPC-001</dd></div></dl>
+<dl><div><dt>プロジェクト</dt><dd>みらい建設スキルツリー「技晶盤」</dd></div><div><dt>レポジトリ</dt><dd>Mirai-Skill-Crystal-Board（MSCB）</dd></div><div><dt>文書番号</dt><dd>MSCB-REQ-001</dd></div><div><dt>版・日付</dt><dd>V1.0　2026年11月12日（追補 2026-11-17）</dd></div><div><dt>読み手</dt><dd>AX WG（技術者、経営企画、システム開発）</dd></div><div><dt>前の工程</dt><dd>企画・構想案 V2.1</dd></div><div><dt>次の工程</dt><dd>詳細仕様書 MSCB-SPC-001</dd></div></dl>
 <div class="set" aria-label="文書の一覧"><span>要件定義書</span><a href="みらい建設スキルツリー 技晶盤 詳細仕様書 V1.0.html">詳細仕様書</a><a href="みらい建設スキルツリー 技晶盤 詳細設計書 V1.0.html">詳細設計書</a><a href="みらい建設スキルツリー 技晶盤 AI機能詳細設計書 V1.0.html">AI機能詳細設計書</a><a href="みらい建設スキルツリー 技晶盤 WebUI機能詳細設計書 V1.0.html">WebUI機能詳細設計書</a></div></div></header>
-<div class="wrap"><nav class="toc" aria-label="目次"><button class="tocbtn" aria-expanded="false">開く</button><b>目次</b><ol><li><a href="#c1"><i>1</i><span>目的と背景</span></a></li><li><a href="#c2"><i>2</i><span>対象範囲</span></a></li><li><a href="#c3"><i>3</i><span>決まっていることと、仮の前提</span></a></li><li><a href="#c4"><i>4</i><span>利用者と役割</span></a></li><li><a href="#c5"><i>5</i><span>業務の流れ</span></a></li><li><a href="#c6"><i>6</i><span>機能要件</span></a></li><li><a href="#c7"><i>7</i><span>AIに関する要件</span></a></li><li><a href="#c8"><i>8</i><span>画面に関する要件</span></a></li><li><a href="#c9"><i>9</i><span>非機能要件</span></a></li><li><a href="#c10"><i>10</i><span>セキュリティと統制の要件</span></a></li><li><a href="#c11"><i>11</i><span>データの要件</span></a></li><li><a href="#c12"><i>12</i><span>外部とのつなぎ</span></a></li><li><a href="#c13"><i>13</i><span>段階の計画と合格条件</span></a></li><li><a href="#c14"><i>14</i><span>未決事項</span></a></li><li><a href="#c15"><i>15</i><span>用語</span></a></li></ol></nav>
+<div class="wrap"><nav class="toc" aria-label="目次"><button class="tocbtn" aria-expanded="false">開く</button><b>目次</b><ol><li><a href="#c1"><i>1</i><span>目的と背景</span></a></li><li><a href="#c2"><i>2</i><span>対象範囲</span></a></li><li><a href="#c3"><i>3</i><span>決まっていることと、仮の前提</span></a></li><li><a href="#c4"><i>4</i><span>利用者と役割</span></a></li><li><a href="#c5"><i>5</i><span>業務の流れ</span></a></li><li><a href="#c6"><i>6</i><span>機能要件</span></a></li><li><a href="#c7"><i>7</i><span>AIに関する要件</span></a></li><li><a href="#c8"><i>8</i><span>画面に関する要件</span></a></li><li><a href="#c9"><i>9</i><span>非機能要件</span></a></li><li><a href="#c10"><i>10</i><span>セキュリティと統制の要件</span></a></li><li><a href="#c11"><i>11</i><span>データの要件</span></a></li><li><a href="#c12"><i>12</i><span>外部とのつなぎ</span></a></li><li><a href="#c13"><i>13</i><span>段階の計画と合格条件</span></a></li><li><a href="#c14"><i>14</i><span>未決事項</span></a></li><li><a href="#c15"><i>15</i><span>用語</span></a></li><li><a href="#sup"><i>追</i><span>追補（2026-11-17）</span></a></li></ol></nav>
 <main><div class="lead"><h2>この文書の要点</h2><ul><li>つくるものは、<b>盤と9つの機能</b>（技師の書、こうなりたい、現場の戦い、師匠を探す、認定の儀、記憶の泉、技術の見取り図、盤の版、管理）。画面は<b>サンプル V2.0 をそのまま使う</b>。</li><li><b>灯をともせるのは人だけ</b>。戦いに勝っても、AIが推奨しても、専門者か上司が二要素認証を通って確かめるまで、灯はともらない。</li><li>AIエージェントは24の業務のうち10を実行し、5は下書きまで、9には手を出さない。禁止する操作は、運用の決まりだけでなく<b>アプリとデータベースの権限で止める</b>。</li><li>実証実験は3分野・30の結晶・3名。<b>ログイン、データベース、認定の流れ、盤の版、操作ログを本物にする</b>。生成AIは実証実験から使う。</li><li>判断シート V1.1 の33問がまだ答えられていないため、置き場所や使う生成AIなどは<b>仮の前提</b>で書いた。3章の表が差し替えの一覧になる。</li></ul></div>
+<div class="call note"><b>2026-11-17 の追補</b><p>面（本部）と技術段階の決定を、末尾の <a href="#sup">追補</a> にまとめた。本文と追補が食い違うときは、追補を正とする。</p></div>
 <section id="c1"><h2><span class="no">1</span>目的と背景</h2>
 <h3><span class="no">1.1</span>解きたい課題</h3>
 <div class="tw"><table><thead><tr><th>立場</th><th>課題</th><th>このシステムで実現する状態</th></tr></thead><tbody><tr><td class="">若手社員</td><td class="">何を、どの順番で学べばよいかが分かりにくい。誰に聞けばよいかも見つけにくい</td><td class="">なりたい姿を伝えると、取る技と順番が盤の上に線で示される。相談先が技の言葉から見つかる</td></tr><tr><td class="">ベテラン社員</td><td class="">手引きに載らない判断の勘所が、本人の中にとどまっている</td><td class="">AIが汲み上げた勘所を本人が確かめ、新しい結晶として盤に残せる</td></tr><tr><td class="">会社</td><td class="">どの技が社内にあり、何が足りず、誰に依存しているかを、まとめて見る手段がない</td><td class="">技ごとの人数の集計で、依存と不足が見える。盤そのものを時代に合わせて変えられる</td></tr></tbody></table></div>
@@ -150,7 +151,56 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:12px;font-si
 <div class="tw"><table><thead><tr><th>番号</th><th>項目</th><th>決める人</th><th>いつまでに</th></tr></thead><tbody><tr><td class="id">O-01</td><td class="">判断シート V1.1 の33問</td><td class="">AX WG</td><td class="">実証実験の前</td></tr><tr><td class="id">O-02</td><td class="">分担表 V1.1 で広げた13行の再確認</td><td class="">AX WG</td><td class="">実証実験の前</td></tr><tr><td class="id">O-03</td><td class="">「本人」役の若手社員と、管理者の操作を誰が行うか</td><td class="">主管部門</td><td class="">実証実験の前</td></tr><tr><td class="id">O-04</td><td class="">使う生成AIが、会社が認めたサービスであることの確認</td><td class="">ガイドラインの所管部門</td><td class="">実証実験の前</td></tr><tr><td class="id">O-05</td><td class="">個人情報（専攻学科、現場経験）の扱いと保持の期間</td><td class="">人事・法務</td><td class="">実証実験の前</td></tr><tr><td class="id">O-06</td><td class="">教材を戦いの元に使うことの了解</td><td class="">教材の所管部門</td><td class="">実証実験の前</td></tr><tr><td class="id">O-07</td><td class="">音の初期値（入か、切か）</td><td class="">AX WG</td><td class="">実証実験の前</td></tr><tr><td class="id">O-08</td><td class="">知らせの方法（メール、チャット、画面の中だけ）</td><td class="">システム開発</td><td class="">MVPの前</td></tr><tr><td class="id">O-09</td><td class="">統合基盤（MCIP、MCAH）との関係</td><td class="">システム開発</td><td class="">Stagingの前</td></tr><tr><td class="id">O-10</td><td class="">事業化と知的財産について、調べるか</td><td class="">AX WG</td><td class="">社外に見せる前</td></tr></tbody></table></div>
 </section><section id="c15"><h2><span class="no">15</span>用語</h2>
 <div class="tw"><table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody><tr><td class="">技晶盤</td><td class="">技を結晶に見立てて並べた盤。このプロジェクトでの呼び名</td></tr><tr><td class="">結晶</td><td class="">1つの技。サンプルの「スキル」にあたる</td></tr><tr><td class="">灯</td><td class="">習得の段階。結晶1つに4つ（知識、実践経験、技能、指導能力）</td></tr><tr><td class="">層</td><td class="">技の深さ。基本、専門、高度、深層</td></tr><tr><td class="">領域</td><td class="">技の広さ。施工管理、設計・解析、専門技術など</td></tr><tr><td class="">分野</td><td class="">領域の中のまとまり。コンクリート施工、構造計算など</td></tr><tr><td class="">魔物</td><td class="">現場で起きる不具合を見立てたもの。戦いの相手</td></tr><tr><td class="">構え</td><td class="">魔物が次の攻めを予告する状態。構えごとに効く技が変わる</td></tr><tr><td class="">種</td><td class="">AIが汲み上げた、手引きにない勘所。語り手が確かめると結晶になる</td></tr><tr><td class="">風化</td><td class="">使われなくなった技が、盤から消える前の状態</td></tr><tr><td class="">版</td><td class="">ある時点の盤の姿。追加と風化の履歴を持つ</td></tr><tr><td class="">認定票</td><td class="">認定の申請ごとに、記録と判定基準との照合をまとめたもの</td></tr><tr><td class="">AIの接続口</td><td class="">アプリの中で、生成AIにつなぐただ1つの場所</td></tr></tbody></table></div></section>
-<footer><p>みらい建設スキルツリー「技晶盤」 要件定義書 V1.0（MSCB-REQ-001）　AX WG 検討用　2026年11月12日</p>
+<section id="sup"><h2>追補（2026-11-17）面（本部）と技術段階</h2>
+<p>本文 V1.0（2026-11-12）の後、2026-11-17 に決めた<b>面（本部）</b>と<b>技術段階</b>を、この追補で本文に加える。本文と追補が食い違うときは、この追補を正とする。決定は <a href="../adr/0006-sections-and-person-section.md">ADR-0006</a>・<a href="../adr/0007-stage-and-prerequisite.md">ADR-0007</a>、検討の記録は <a href="../proposals/2026-11-17-section-depth-design.md">設計メモ</a> にある。</p>
+<h3>用語の追加と読み替え</h3>
+<div class="tw"><table><thead><tr><th>言葉</th><th>意味</th></tr></thead><tbody>
+<tr><td>本部（面）</td><td>管理本部・営業本部・施工本部・技術本部。盤の上のタブ。分野は複数の本部に属してよく、主たる本部を1つ持つ</td></tr>
+<tr><td>所属本部</td><td>人が所属する本部（<code>person.section_id</code>）。名簿の所属（<code>dept</code>）とは別に持つ</td></tr>
+<tr><td>技術段階</td><td>技の深さ。Lv1 基本、Lv2 専門、Lv3 高度、Lv4 深層。本文の「段階」（PoC・MVP・後）は<b>実装段階</b>と呼び、区別する</td></tr>
+<tr><td>前提</td><td>ある技の前に取る技。同一分野の中で、1方向・閉路なし・入次数3まで・段階は下がらない</td></tr>
+<tr><td>前提の灯</td><td>前提の技に、その技術段階と同じ番号の灯がともっていること。次の技に挑む条件になる</td></tr>
+</tbody></table></div>
+<h3>機能要件の追加</h3>
+<div class="tw"><table><thead><tr><th>番号</th><th>機能</th><th>要件</th><th>優先</th><th>実装段階</th></tr></thead><tbody>
+<tr class="grp"><td colspan="5">盤（BD）</td></tr>
+<tr><td class="id">FR-BD-06</td><td>本部のタブと外周の色帯</td><td>4本部のタブを置き、選んだ本部の分野だけを盤に出す。本部タブごとに領域（角度）も切り替える。外周に本部色の帯を出す。技がまだない本部は「この本部の技はまだ盤にありません」と示す</td><td><span class="pill must">M</span></td><td><span class="pill poc">PoC</span></td></tr>
+<tr><td class="id">FR-BD-07</td><td>技術段階と前提の表示</td><td>結晶の技術段階（Lv1〜Lv4）を層の名前として示す。前提の辺を常時、淡く示し、選んだ結晶の前後1段を濃くする。技術段階がある版は、半径を段階で決める</td><td><span class="pill must">M</span></td><td><span class="pill poc">PoC</span></td></tr>
+<tr><td class="id">FR-BD-08</td><td>技術段階と前提を版に持つ</td><td>技術段階と前提は版の中身として持つ。前の版に戻すと、当時の段階と前提に戻る</td><td><span class="pill must">M</span></td><td><span class="pill poc">PoC</span></td></tr>
+<tr class="grp"><td colspan="5">現場の戦い（BT）</td></tr>
+<tr><td class="id">FR-BT-09</td><td>前提の灯による挑戦の制限</td><td>技Xの戦いは、X自身の灯 L−1 に加え、各前提Pの「Pの技術段階と同じ番号の灯」がともるまで挑めない。一覧と開始の両方で判定し、足りない前提と必要な灯を示す</td><td><span class="pill must">M</span></td><td><span class="pill poc">PoC</span></td></tr>
+<tr><td class="id">FR-BT-10</td><td>本部ごとの戦いの規則</td><td>本部ごとに戦いの規則（<code>battle_profile</code>）を選ぶ。専用の規則が無ければ現場の規則に戻す。同じ技を別の規則で認定しない</td><td><span class="pill must">M</span></td><td><span class="pill poc">PoC</span></td></tr>
+<tr class="grp"><td colspan="5">技術の見取り図（MP）</td></tr>
+<tr><td class="id">FR-MP-04</td><td>本部×段階と所属本部×段階</td><td>技の主たる本部×技術段階と、人の所属本部×技術段階の人数を出す。個人の名前と灯は出さない。仮データを含むときは出さない</td><td><span class="pill must">M</span></td><td><span class="pill poc">PoC</span></td></tr>
+<tr class="grp"><td colspan="5">管理（AD）</td></tr>
+<tr><td class="id">FR-AD-07</td><td>人の所属本部</td><td>管理者の操作（<code>grant-access --section</code>）で、人に所属本部を設定・変更できる。未設定（null）を許す。名簿の所属（<code>dept</code>）から推測しない</td><td><span class="pill must">M</span></td><td><span class="pill poc">PoC</span></td></tr>
+</tbody></table></div>
+<h3>既存要件の読み替え</h3>
+<div class="tw"><table><thead><tr><th>番号</th><th>読み替え</th></tr></thead><tbody>
+<tr><td class="id">FR-BD-01</td><td>技術段階がある版では、半径を段階で決める（Lv1 210、Lv2 330、Lv3 450、Lv4 570）。技術段階が無い版は本文の件数按分のままとし、サンプル一致を維持する</td></tr>
+<tr><td class="id">FR-BD-05</td><td>版は、技術段階と前提も持つ（FR-BD-08）</td></tr>
+<tr><td class="id">FR-MP-03</td><td>個人の名前・灯は出さない。所属本部×段階の人数は出す（FR-MP-04）。本文の「所属別の内訳は出さない」は、個人の内訳を出さない意味に読み替える</td></tr>
+<tr><td class="id">FR-BT-01</td><td>戦いの一覧の「挑めない」には、前提の灯が足りない理由を付ける（FR-BT-09）</td></tr>
+</tbody></table></div>
+<h3>画面要件の追加</h3>
+<div class="tw"><table><thead><tr><th>番号</th><th>要件</th></tr></thead><tbody>
+<tr><td class="id">UR-09</td><td>本部タブはキーボードで操作でき、選択中の本部を色だけでなく言葉でも示す</td></tr>
+<tr><td class="id">UR-10</td><td>技術段階と前提は、色だけでなく線の濃淡・ラベル・理由の文でも示す</td></tr>
+<tr><td class="id">UR-11</td><td>見取り図の2つの集計は人数だけを出し、個人を特定できる形にしない</td></tr>
+</tbody></table></div>
+<h3>データ要件の追加</h3>
+<div class="tw"><table><thead><tr><th>番号</th><th>データ</th><th>正とする場所</th><th>保持・備考</th></tr></thead><tbody>
+<tr><td class="id">DR-11</td><td>本部と分野の所属</td><td>MSCB</td><td><code>section</code>（本部）と <code>field_section</code>（分野の所属、主たる本部を1つ）。版ではなくマスタで持つ</td></tr>
+<tr><td class="id">DR-12</td><td>技術段階と前提</td><td>MSCB</td><td>版ごとに持つ（<code>board_version_item.stage</code>・<code>requires</code>）。前の版に戻すと当時に戻る</td></tr>
+<tr><td class="id">DR-13</td><td>人の所属本部</td><td>MSCB</td><td><code>person.section_id</code>（null可）。<code>dept</code> は表示用に残す</td></tr>
+</tbody></table></div>
+<h3>未決事項の追加</h3>
+<div class="tw"><table><thead><tr><th>番号</th><th>項目</th><th>決める人</th><th>いつまでに</th></tr></thead><tbody>
+<tr><td class="id">O-11</td><td>管理本部・営業本部の技の内容（分野・結晶・戦い）</td><td>専門者、主管部門</td><td>実証実験の前</td></tr>
+<tr><td class="id">O-12</td><td>本部ごとの戦いの文言（基準書／社内規程／法令）</td><td>専門者、主管部門</td><td>実証実験の前</td></tr>
+</tbody></table></div>
+</section>
+<footer><p>みらい建設スキルツリー「技晶盤」 要件定義書 V1.0（MSCB-REQ-001）　AX WG 検討用　2026年11月12日（追補 2026-11-17）</p>
 <p>本書は構想段階の設計案です。<b>仮</b>と記した箇所は、判断シート V1.1 の回答で差し替えます。数値の目標は、実証実験の結果で見直します。サンプルに含まれるデータ、人物、資料名はすべて架空のものです。</p>
 <p>ほかの4つの文書へのリンクは、5つのファイルを同じフォルダーに置いたときに開けます。本資料は生成AIを活用して作成した草案です。この資料は通信を行いません。</p></footer>
 </main></div><script>
