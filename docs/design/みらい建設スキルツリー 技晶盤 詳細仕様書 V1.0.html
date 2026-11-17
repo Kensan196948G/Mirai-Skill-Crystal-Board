@@ -67,10 +67,11 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:12px;font-si
 </style></head><body>
 <header class="cover"><div class="in"><p class="pj">みらい建設スキルツリー「技晶盤」　Mirai-Skill-Crystal-Board</p>
 <h1>詳細仕様書<small>V1.0</small></h1><p class="sub">要件定義書の機能要件を、実装できる細かさまで定める。盤の並べ方、灯の数え方、戦いの計算式、状態の移り変わり、役割ごとの権限、画面に出す言葉。</p>
-<dl><div><dt>プロジェクト</dt><dd>みらい建設スキルツリー「技晶盤」</dd></div><div><dt>レポジトリ</dt><dd>Mirai-Skill-Crystal-Board（MSCB）</dd></div><div><dt>文書番号</dt><dd>MSCB-SPC-001</dd></div><div><dt>版・日付</dt><dd>V1.0　2026年11月12日</dd></div><div><dt>読み手</dt><dd>AX WG（技術者、経営企画、システム開発）</dd></div><div><dt>前の工程</dt><dd>要件定義書 MSCB-REQ-001</dd></div><div><dt>次の工程</dt><dd>詳細設計書 MSCB-DD-001</dd></div></dl>
+<dl><div><dt>プロジェクト</dt><dd>みらい建設スキルツリー「技晶盤」</dd></div><div><dt>レポジトリ</dt><dd>Mirai-Skill-Crystal-Board（MSCB）</dd></div><div><dt>文書番号</dt><dd>MSCB-SPC-001</dd></div><div><dt>版・日付</dt><dd>V1.0　2026年11月12日（追補 2026-11-17）</dd></div><div><dt>読み手</dt><dd>AX WG（技術者、経営企画、システム開発）</dd></div><div><dt>前の工程</dt><dd>要件定義書 MSCB-REQ-001</dd></div><div><dt>次の工程</dt><dd>詳細設計書 MSCB-DD-001</dd></div></dl>
 <div class="set" aria-label="文書の一覧"><a href="みらい建設スキルツリー 技晶盤 要件定義書 V1.0.html">要件定義書</a><span>詳細仕様書</span><a href="みらい建設スキルツリー 技晶盤 詳細設計書 V1.0.html">詳細設計書</a><a href="みらい建設スキルツリー 技晶盤 AI機能詳細設計書 V1.0.html">AI機能詳細設計書</a><a href="みらい建設スキルツリー 技晶盤 WebUI機能詳細設計書 V1.0.html">WebUI機能詳細設計書</a></div></div></header>
-<div class="wrap"><nav class="toc" aria-label="目次"><button class="tocbtn" aria-expanded="false">開く</button><b>目次</b><ol><li><a href="#c1"><i>1</i><span>この文書の位置づけ</span></a></li><li><a href="#c2"><i>2</i><span>盤の仕様</span></a></li><li><a href="#c3"><i>3</i><span>灯の仕様</span></a></li><li><a href="#c4"><i>4</i><span>技師の書</span></a></li><li><a href="#c5"><i>5</i><span>こうなりたい</span></a></li><li><a href="#c6"><i>6</i><span>現場の戦い</span></a></li><li><a href="#c7"><i>7</i><span>師匠を探す</span></a></li><li><a href="#c8"><i>8</i><span>認定の儀</span></a></li><li><a href="#c9"><i>9</i><span>記憶の泉</span></a></li><li><a href="#c10"><i>10</i><span>技術の見取り図</span></a></li><li><a href="#c11"><i>11</i><span>盤の更新</span></a></li><li><a href="#c12"><i>12</i><span>管理</span></a></li><li><a href="#c13"><i>13</i><span>権限の表</span></a></li><li><a href="#c14"><i>14</i><span>データ項目</span></a></li><li><a href="#c15"><i>15</i><span>画面に出す言葉</span></a></li><li><a href="#c16"><i>16</i><span>既存の教育の取り込み</span></a></li><li><a href="#c17"><i>17</i><span>サンプルと仕様の違い</span></a></li></ol></nav>
+<div class="wrap"><nav class="toc" aria-label="目次"><button class="tocbtn" aria-expanded="false">開く</button><b>目次</b><ol><li><a href="#c1"><i>1</i><span>この文書の位置づけ</span></a></li><li><a href="#c2"><i>2</i><span>盤の仕様</span></a></li><li><a href="#c3"><i>3</i><span>灯の仕様</span></a></li><li><a href="#c4"><i>4</i><span>技師の書</span></a></li><li><a href="#c5"><i>5</i><span>こうなりたい</span></a></li><li><a href="#c6"><i>6</i><span>現場の戦い</span></a></li><li><a href="#c7"><i>7</i><span>師匠を探す</span></a></li><li><a href="#c8"><i>8</i><span>認定の儀</span></a></li><li><a href="#c9"><i>9</i><span>記憶の泉</span></a></li><li><a href="#c10"><i>10</i><span>技術の見取り図</span></a></li><li><a href="#c11"><i>11</i><span>盤の更新</span></a></li><li><a href="#c12"><i>12</i><span>管理</span></a></li><li><a href="#c13"><i>13</i><span>権限の表</span></a></li><li><a href="#c14"><i>14</i><span>データ項目</span></a></li><li><a href="#c15"><i>15</i><span>画面に出す言葉</span></a></li><li><a href="#c16"><i>16</i><span>既存の教育の取り込み</span></a></li><li><a href="#c17"><i>17</i><span>サンプルと仕様の違い</span></a></li><li><a href="#sup"><i>追</i><span>追補（2026-11-17）</span></a></li></ol></nav>
 <main><div class="lead"><h2>この文書の要点</h2><ul><li>盤の並べ方、戦いの計算式、導きの線の上限、称号の区切りは、<b>サンプル V2.0 の値をそのまま初期値にする</b>。値はデータとして持ち、プログラムを変えずに直せる。</li><li>灯は<b>1つめから順に</b>ともす。戦いの記録が根拠になるのは1つめ（知識）と3つめ（技能）。2つめ（実践経験）と4つめ（指導能力）は、実績の申請で確かめる。</li><li>認定の申請は<b>「申請 → 認定票 → 確認 → 認定または差し戻し」</b>の一本道。自分の申請は自分で認められない。</li><li>勝敗と手ごたえの計算は<b>サーバーで行う</b>。画面は選択と止めた位置を送るだけ。</li><li>権限は13章の表で定める。表にない組み合わせは、すべて拒否する。</li></ul></div>
+<div class="call note"><b>2026-11-17 の追補</b><p>面（本部）と技術段階の仕様を、末尾の <a href="#sup">追補</a> にまとめた。本文と追補が食い違うときは、追補を正とする。</p></div>
 <section id="c1"><h2><span class="no">1</span>この文書の位置づけ</h2>
 <p>要件定義書の FR（機能要件）に対応する仕様を定める。AIの中身は <a href="みらい建設スキルツリー 技晶盤 AI機能詳細設計書 V1.0.html">AI機能詳細設計書</a>、画面の部品と動きは <a href="みらい建設スキルツリー 技晶盤 WebUI機能詳細設計書 V1.0.html">WebUI機能詳細設計書</a>、データベースとAPIは <a href="みらい建設スキルツリー 技晶盤 詳細設計書 V1.0.html">詳細設計書</a> に書く。</p>
 <p>仕様の番号は <code>SP-機能-連番</code>。値に <span class="pill tmp">仮</span> と付けたものは、実証実験の結果か判断シートの回答で見直す。</p>
@@ -176,7 +177,56 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:12px;font-si
 </section><section id="c17"><h2><span class="no">17</span>サンプルと仕様の違い</h2>
 <p>サンプル V2.0 は、1人で3つの役を体験できるようにつくってある。次の点は、本番の規則に置き換える。画面の見た目は変えない。</p>
 <div class="tw"><table><thead><tr><th>番号</th><th>サンプルでの動き</th><th>本番の仕様</th></tr></thead><tbody><tr><td class="id">DF-01</td><td class="">誰でも3つの視点を切り替えられる</td><td class="">役割で使える視点だけを出す</td></tr><tr><td class="id">DF-02</td><td class="">勝った直後に、本人が「専門者の役として」認められる</td><td class="">勝ったあとは「認定を申請する」だけ。認めるのは専門者</td></tr><tr><td class="id">DF-03</td><td class="">戦いの対象の灯が、1つめから4つめまである</td><td class="">1つめと3つめだけ。2つめと4つめは実績の申請</td></tr><tr><td class="id">DF-04</td><td class="">「時代を進める」で、5年後・10年後の筋書きを見せる</td><td class="">盤の版（現在、案、過去）の切り替えにする。筋書きは持たない</td></tr><tr><td class="id">DF-05</td><td class="">「はじめに戻す」で記録を消せる</td><td class="">出さない。試験用の環境にだけ残す</td></tr><tr><td class="id">DF-06</td><td class="">記録は端末のブラウザの中に保存する</td><td class="">サーバーに保存する。端末には設定だけを残す</td></tr><tr><td class="id">DF-07</td><td class="">「AIの提案」は決められた規則で再現している</td><td class="">生成AIを使う。使えないときは規則に切り替える</td></tr><tr><td class="id">DF-08</td><td class="">人数の集計は、結晶ごとに決めた仮の値</td><td class="">灯の履歴から数える</td></tr><tr><td class="id">DF-09</td><td class="">相談の申し込みは、お知らせを出すだけ</td><td class="">記録し、師匠に知らせる</td></tr><tr><td class="id">DF-10</td><td class="">ベテランの視点は、1人の語り手に固定</td><td class="">ログインした本人として表示する</td></tr></tbody></table></div></section>
-<footer><p>みらい建設スキルツリー「技晶盤」 詳細仕様書 V1.0（MSCB-SPC-001）　AX WG 検討用　2026年11月12日</p>
+<section id="sup"><h2>追補（2026-11-17）面（本部）と技術段階の仕様</h2>
+<p>本文 V1.0（2026-11-12）に対する追補。本文と食い違うときは、この追補を正とする。決定は <a href="../adr/0006-sections-and-person-section.md">ADR-0006</a>・<a href="../adr/0007-stage-and-prerequisite.md">ADR-0007</a>、検討は <a href="../proposals/2026-11-17-section-depth-design.md">設計メモ</a> にある。</p>
+<h3>SP-BD-04 本部（面）</h3>
+<p>本部は <code>section</code>（id, name, color, sort, <code>battle_profile</code>）で持つ。分野は <code>field_section</code>（field_id, section_id, is_primary）で複数の本部に属してよく、主たる本部（is_primary）を1つだけ持つ。盤は1枚のまま、本部のタブを4つ置き、選んだ本部の分野がある領域（角度）だけを描く。外周に本部色の帯を出す。タブを選ばない応答（旧い版）では、すべての分野と領域を返す。</p>
+<h3>SP-BD-05 技術段階と前提</h3>
+<div class="tw"><table><thead><tr><th>項目</th><th>仕様</th></tr></thead><tbody>
+<tr><td>技術段階</td><td>1〜4。表示は Lv1 基本、Lv2 専門、Lv3 高度、Lv4 深層。技に付く</td></tr>
+<tr><td>前提</td><td>結晶 id の配列。同一分野の内側、1方向、閉路なし、入次数3まで、<code>stage(後) ≧ stage(前)</code>。自分自身は不可</td></tr>
+<tr><td>持ち方</td><td>版ごとに持つ（<code>board_version_item.stage</code>・<code>requires</code>）。版1は <code>stage = null</code>、<code>requires = []</code></td></tr>
+<tr><td>検証</td><td>変更案の提出時にAPIで確かめる。範囲外・別分野・閉路・入次数超過・段階の逆行は 422</td></tr>
+</tbody></table></div>
+<p>技術段階と灯は1対1に対応させる。Lv1 は知識、Lv2 は実践経験、Lv3 は技能、Lv4 は指導能力。灯の認定規則（SP-LT-01）と上限は変えない。</p>
+<h3>SP-BD-06 段階に応じた半径</h3>
+<p>技術段階がある版では、半径を段階で決める（1→210、2→330、3→450、4→570）。技術段階が無い版は、本文 SP-BD-01 の件数按分（深層フラグを含む）を使う。同じ分野に段階のある結晶と無い結晶が混ざるときは、その分野全体を従来の件数按分にする。これにより版1のサンプル一致（TC-12）を壊さない。</p>
+<h3>SP-BT-04 前提の灯による挑戦の制限</h3>
+<p>技Xの戦いに挑むには、(a) X自身の灯 L−1（SP-LT-01）と、(b) 各前提Pの「Pの技術段階と同じ番号の灯」の両方が要る。前提に段階が無いときは(b)を課さない。(b)は全灯の挑戦に適用する。一覧の locked には <code>locked_by</code>（前提の結晶 id・名前・必要な灯）を返し、画面は「前提「〈技名〉」の〈灯名〉の灯がともると挑める」と示す。開始は 403 <code>battle_locked</code>。</p>
+<h3>SP-BT-05 本部ごとの戦いの規則</h3>
+<p>結晶の分野の主たる本部の <code>battle_profile</code>（genba・eigyo・kanri）を使い、<code>rule_set</code> に <code>battle.&lt;profile&gt;</code> があればその規則を、無ければ既定の <code>battle</code> を使う。開始の応答に選んだ <code>profile</code> を返す。同じ技を別の規則で認定しないため、規則は分野の主たる本部で決める。</p>
+<h3>SP-MP-09 本部×段階と所属本部×段階</h3>
+<div class="tw"><table><thead><tr><th>項目</th><th>仕様</th></tr></thead><tbody>
+<tr><td>本部×段階（<code>matrix</code>）</td><td>技の主たる本部×技術段階。セルは <code>{section_id, stage, people, crystals}</code>。人数は灯が1つ以上ある人を distinct で数える</td></tr>
+<tr><td>所属本部×段階（<code>person_matrix</code>）</td><td>人の所属本部×技術段階。セルは <code>{section_id, stage, people}</code>。<code>person.section_id</code> が未設定の人は入らない</td></tr>
+<tr><td>仮データ</td><td>仮データを含むときは、どちらの集計も出さない（個人を特定できない形で数えるため）。理由を <code>matrix_note</code>・<code>person_matrix_note</code> で返す</td></tr>
+<tr><td>個人</td><td>名前・個人の灯・所属別の個人内訳は出さない</td></tr>
+</tbody></table></div>
+<h3>SP-AD-04 人の所属本部</h3>
+<p><code>person.section_id</code>（null可）で持つ。<code>grant-access --section</code>（または <code>grant-trial-owner --section</code>）で設定し、未指定なら既存値を変えない。名簿の <code>dept</code> は表示用に残し、本部を <code>dept</code> から推測しない。</p>
+<h3>本文の読み替え</h3>
+<div class="tw"><table><thead><tr><th>番号</th><th>読み替え</th></tr></thead><tbody>
+<tr><td class="id">SP-BD-01</td><td>技術段階がある版では、半径を段階で決める（SP-BD-06）。無い版は本文の件数按分のまま</td></tr>
+<tr><td class="id">SP-BD-03</td><td>版は、技術段階と前提も持つ（SP-BD-05）</td></tr>
+<tr><td class="id">SP-LT-01</td><td>技術段階と灯の対応、前提の灯による挑戦の制限を加える（SP-BD-05・SP-BT-04）</td></tr>
+<tr><td class="id">SP-MP-05</td><td>「所属別の内訳は出さない」は、個人の内訳を出さない意味に読み替える。所属本部×段階の人数は出す（SP-MP-09）</td></tr>
+<tr><td class="id">SP-BT-01</td><td>本部ごとの戦いの規則（<code>battle_profile</code>）を加える（SP-BT-05）</td></tr>
+</tbody></table></div>
+<h3>データ項目の追加</h3>
+<div class="tw"><table><thead><tr><th>データ</th><th>主な項目</th></tr></thead><tbody>
+<tr><td>本部</td><td>id、名前、色、並び順、<code>battle_profile</code></td></tr>
+<tr><td>分野の所属</td><td>分野、本部、主たる本部か（分野ごとに1つ）</td></tr>
+<tr><td>人の所属本部</td><td><code>person.section_id</code>（null可）</td></tr>
+<tr><td>版の結晶</td><td><code>stage</code>（1〜4、null可）、<code>requires</code>（結晶 id の配列）</td></tr>
+</tbody></table></div>
+<h3>画面に出す言葉の追加</h3>
+<div class="tw"><table><thead><tr><th>場面</th><th>言葉</th></tr></thead><tbody>
+<tr><td>技がまだない本部</td><td>この本部の技はまだ盤にありません</td></tr>
+<tr><td>前提の灯が足りない</td><td>前提「（技の名前）」の（灯の名前）の灯がともると挑める</td></tr>
+<tr><td>見取り図の集計</td><td>本部 × 段階／所属本部 × 段階。仮データを含むときは「仮データを含むときは、集計を出しません」と示す</td></tr>
+</tbody></table></div>
+</section>
+<footer><p>みらい建設スキルツリー「技晶盤」 詳細仕様書 V1.0（MSCB-SPC-001）　AX WG 検討用　2026年11月12日（追補 2026-11-17）</p>
 <p>本書は構想段階の設計案です。<b>仮</b>と記した箇所は、判断シート V1.1 の回答で差し替えます。数値の目標は、実証実験の結果で見直します。サンプルに含まれるデータ、人物、資料名はすべて架空のものです。</p>
 <p>ほかの4つの文書へのリンクは、5つのファイルを同じフォルダーに置いたときに開けます。本資料は生成AIを活用して作成した草案です。この資料は通信を行いません。</p></footer>
 </main></div><script>

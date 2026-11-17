@@ -87,6 +87,8 @@
 | 企画構想案 V2.1 | — |
 | 運用・管理手順書 V1.0（最新版、2026-11-17） | MSCB-OPS-001 |
 
+- 2026-11-17 の追補: 上の設計書5冊（要件・仕様・設計・AI・WebUI）の V1.0 に、**面（本部）と技術段階**の追補を加えた（[ADR-0006](docs/adr/0006-sections-and-person-section.md)・[ADR-0007](docs/adr/0007-stage-and-prerequisite.md)）。
+
 - 画面の正: [docs/sample/](docs/sample/)（オフラインサンプル V2.0）。WebUI の設計案は [Claude Design](https://claude.ai/artifact/Gm1Lr9q8YQtUn1bsqCnpph)（2026-11-14 承認）
 - 使い方: [docs/guide/](docs/guide/) の **アルティマニア（クリスタルの啓示書）V2.0**（2026-11-17。本番と同じ版の画面を、架空のデータで操作した動画12本入り）。V1.0 と利用手順書 V1.0 は、オフラインサンプル V2.0 の使い方
 - 決めたことの記録: [docs/adr/](docs/adr/)

@@ -1,6 +1,6 @@
 # 要求と試験の対応（TEST_MATRIX）
 
-要求（要件定義書 MSCB-REQ-001、AI機能詳細設計書 MSCB-AI-001）ごとに、リスク、試験、自動化、関門、最新の証拠を対応づける。
+要求（要件定義書 MSCB-REQ-001 と 2026-11-17 の追補、AI機能詳細設計書 MSCB-AI-001）ごとに、リスク、試験、自動化、関門、最新の証拠を対応づける。
 **計画だけの試験と、実装・実行済みの試験を分けて書く。** 状態の言葉: 実行済み（PASS）／未実施（NOT_RUN）／BLOCKED／対象外（NOT_APPLICABLE、理由つき）／計画。
 
 - 段: U=単体、D=データ品質、I=結合（API と DB）、E=E2E、S=静的・依存・秘密、M=手動、AE=AI の評価（規則）、LA=実API の評価
@@ -30,6 +30,15 @@
 | FR-AD-03 操作ログ | H / 拒否が記録に残らない・連鎖が切れる | `test_audit_chain_*`、`test_denied_is_logged_even_with_nan`、`test_denied_target_is_bounded` | I | PASS | R | 5・6 | EV-F1 |
 | FR-AD-04 AI の停止 | M / 止めても AI が動く | `test_tc15_*`、`test_switch_off_uses_rule_and_logs`、`test_global_switch_off`、e2e ④ | I・U・E | PASS | R | 6・7 | EV-CI |
 | FR-AD-05 誤りの報告 | L | `test_reports` | I | PASS | — | 4 | EV-CI |
+| FR-BD-06 本部タブと領域の切替 | M / タブと盤の領域が食い違う・技のない本部で壊れる | `test_sections_payload`、e2e「本部タブを切り替えると、盤の領域も切り替わる」 | I・E | PASS | R | 4 | EV-CI |
+| FR-BD-07 技術段階と前提の表示 | M / 段階と半径が食い違う・前提線が読めない | `web/tests/layout.test.ts`（段階の半径）、画面の目視 | U・M | PASS（配置）、見た目は NOT_RUN | R | 4 | EV-CI |
+| FR-BD-08 技術段階と前提を版に持つ | H / 版ごとに段階・前提が残らない・版1と公開版が混ざる | `test_stage_pilot.py` | I | PASS | R | 2 | EV-CI |
+| FR-BT-09 前提の灯による挑戦の制限 | H / 前提を飛ばして挑める・理由が出ない | `test_battle_prereq.py` | I | PASS | R | 2 | EV-CI |
+| FR-BT-10 本部ごとの戦いの規則 | M / 別の本部の規則で認定する | `test_battle_profile.py` | I | PASS | R | 2 | EV-CI |
+| FR-MP-04 本部×段階と所属本部×段階 | H / 個人が分かる・所属本部と技の本部を取り違える | `test_map_matrix.py`、`test_tc14_map_hides_individuals`（仮データ時は出さない） | I | PASS | R | 5 | EV-CI |
+| FR-AD-07 人の所属本部 | M / 所属本部の設定が効かない・不正な本部を受け付ける | `test_ops_grant_access.py` | I | PASS | R | 5 | EV-CI |
+
+2026-11-17 の追補（FR-BD-06〜08、FR-BT-09・10、FR-MP-04、FR-AD-07）を追加した。要件定義書 V1.0 の追補に対応する。
 
 ## 2. セキュリティ（SEC）
 
