@@ -28,13 +28,14 @@ def _iso(v: datetime | None) -> str | None:
 
 
 def me(conn: Connection, person_id: str, roles: frozenset[str], consent_ok: bool) -> dict[str, Any]:
-    p = row(conn, "SELECT display_name, dept FROM person WHERE id = :i", i=person_id)
+    p = row(conn, "SELECT display_name, dept, section_id FROM person WHERE id = :i", i=person_id)
     st = row(conn, "SELECT sound, reduce_motion, use_focus FROM user_settings WHERE person_id = :i", i=person_id)
     latest = scalar(conn, "SELECT max(version) FROM consent_text")
     out: dict[str, Any] = {
         "id": person_id,
         "display_name": p["display_name"] if p else "",
         "dept": p["dept"] if p else None,
+        "section_id": p["section_id"] if p else None,
         "roles": sorted(roles),
         "consent_required": not consent_ok,
         "consent_version": latest,
@@ -159,6 +160,59 @@ def risk_of(ex: int, lr: int) -> str:
     return "lack" if ex == 0 else "solo" if ex == 1 else "flow" if lr >= 2 else "ok"
 
 
+STAGE_LABELS = {1: "Lv1 基本", 2: "Lv2 専門", 3: "Lv3 高度", 4: "Lv4 深層"}
+
+
+def _section_stage_matrix(conn: Connection) -> dict[str, Any] | None:
+    """本部（技の主たる本部）× 段階の人数。個人は出さず、灯が 1 つ以上ある人を数える。"""
+    no = latest_published(conn)
+    crystals = {
+        (str(r["section_id"]), int(r["stage"])): int(r["crystals"])
+        for r in rows(
+            conn,
+            "SELECT fs.section_id AS section_id, bvi.stage AS stage, count(*)::int AS crystals "
+            "FROM board_version_item bvi "
+            "JOIN crystal c ON c.id = bvi.crystal_id "
+            "JOIN field_section fs ON fs.field_id = c.field_id AND fs.is_primary "
+            "WHERE bvi.version_no = :v AND bvi.stage IS NOT NULL GROUP BY 1, 2",
+            v=no,
+        )
+    }
+    if not crystals:
+        return None
+    people = {
+        (str(r["section_id"]), int(r["stage"])): int(r["people"])
+        for r in rows(
+            conn,
+            "SELECT fs.section_id AS section_id, bvi.stage AS stage, count(DISTINCT l.learner_id)::int AS people "
+            "FROM board_version_item bvi "
+            "JOIN crystal c ON c.id = bvi.crystal_id "
+            "JOIN field_section fs ON fs.field_id = c.field_id AND fs.is_primary "
+            "JOIN v_light_level l ON l.crystal_id = bvi.crystal_id AND l.level >= 1 "
+            "WHERE bvi.version_no = :v AND bvi.stage IS NOT NULL "
+            "AND l.learner_id IN (SELECT person_id FROM v_map_population) GROUP BY 1, 2",
+            v=no,
+        )
+    }
+    sections = rows(conn, "SELECT id, name, color, sort FROM section ORDER BY sort, id")
+    cells = [
+        {
+            "section_id": s["id"],
+            "stage": stage,
+            "people": people.get((str(s["id"]), stage), 0),
+            "crystals": crystals[(str(s["id"]), stage)],
+        }
+        for s in sections
+        for stage in (1, 2, 3, 4)
+        if (str(s["id"]), stage) in crystals
+    ]
+    return {
+        "stages": [{"stage": k, "label": v} for k, v in STAGE_LABELS.items()],
+        "sections": sections,
+        "cells": cells,
+    }
+
+
 def map_view(conn: Connection) -> dict[str, Any]:
     s = get_settings()
     snap, _ = snapshot(conn, latest_published(conn))
@@ -181,6 +235,15 @@ def map_view(conn: Connection) -> dict[str, Any]:
         }
     else:
         merged = {cid: {"ex": counts.get(cid, {"ex": 0})["ex"], "lr": counts.get(cid, {"lr": 0})["lr"]} for cid in visible}
+    # 本部×段階。仮データのときは人数を出さない（個人を特定できない形で数えるため）
+    matrix = None
+    matrix_note = ""
+    if includes_dummy:
+        matrix_note = "仮データを含むときは、本部×段階の人数は出しません。"
+    else:
+        matrix = _section_stage_matrix(conn)
+        if matrix is None:
+            matrix_note = "段階を持つ版が公開されると、本部×段階の人数が出ます。"
     names = {
         r["id"]: r
         for r in rows(conn, "SELECT c.id, c.name, f.name AS field_name FROM crystal c JOIN field f ON f.id = c.field_id")
@@ -207,6 +270,8 @@ def map_view(conn: Connection) -> dict[str, Any]:
         "labels": RISK,
         "summary": summary,
         "items": items,
+        "matrix": matrix,
+        "matrix_note": matrix_note,
     }
 
 

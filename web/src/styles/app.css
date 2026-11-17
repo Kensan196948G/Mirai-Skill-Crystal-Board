@@ -53,6 +53,7 @@ button { cursor: pointer; }
 .sections-note { font-size: 13px; color: var(--mist); }
 /* 外周の本部色の帯（面） */
 .section-band { fill: none; stroke-width: 10; opacity: .32; }
+.tb .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
 /* 前提の辺。常時は淡く、選んだ結晶の前後 1 段だけ濃くする */
 .pre-edge { fill: none; stroke: #f3d9a0; stroke-width: 1.4; opacity: .16; }
 .pre-edge.on { stroke: #ffd98a; stroke-width: 2.4; opacity: .9; }
