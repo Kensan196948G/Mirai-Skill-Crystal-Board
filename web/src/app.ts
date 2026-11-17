@@ -5,6 +5,8 @@
 import { ApiError, del, get, newKey, post, put } from './api';
 import type { BattleItem, Board, CertReq, Crystal, Me, WishResult } from './api';
 import { openBattle } from './battle';
+import { viewRectFor } from './board/frame';
+import { cellAria, cellText } from './board/matrix';
 import { areasForSection, filterFields, defaultSection } from './board/sections';
 import { BoardView } from './board/view';
 import { $, clear, h } from './dom';
@@ -62,10 +64,14 @@ export async function start(): Promise<void> {
     const hud = document.getElementById('hud');
     const top = (hud?.offsetHeight ?? 54) + 24;
     const panel = document.body.classList.contains('panel-open');
-    if (innerWidth <= 900) {
-      return { x: 0, y: top, w: innerWidth, h: Math.max(120, (panel ? innerHeight * 0.5 : innerHeight - 70) - top) };
-    }
-    return { x: 0, y: top, w: innerWidth - (panel ? 430 : 0), h: Math.max(160, innerHeight - top - 80) };
+    const panelEl = document.getElementById('panel');
+    return viewRectFor({
+      width: innerWidth,
+      height: innerHeight,
+      top,
+      panelOpen: panel,
+      panelTop: panel && panelEl ? panelEl.getBoundingClientRect().top : null,
+    });
   };
   $('#zin').addEventListener('click', () => view.zoom(1.25));
   $('#zout').addEventListener('click', () => view.zoom(0.8));
@@ -326,7 +332,7 @@ function panelBody(header: HTMLElement): HTMLElement {
 }
 
 function loading(pb: HTMLElement): void {
-  clear(pb, h('div', { class: 'sk' }), h('div', { class: 'sk' }), h('div', { class: 'sk' }), h('p', { class: 'sr' }, '読み込み中'));
+  clear(pb, h('div', { class: 'sk' }), h('div', { class: 'sk' }), h('div', { class: 'sk' }), h('p', { class: 'sr', role: 'status' }, '読み込み中'));
 }
 
 export async function go(mode: Mode, focus = true): Promise<void> {
@@ -635,10 +641,10 @@ async function pMap(): Promise<void> {
   const m = await get<{ available: boolean; message?: string; notice: string; labels: Record<string, string>; summary: Record<string, number>;
     items: { crystal_id: string; name: string; field_name: string; ex: number; lr: number; risk: string }[];
     matrix: { stages: { stage: number; label: string }[]; sections: { id: string; name: string; color: string }[];
-      cells: { section_id: string; stage: number; people: number; crystals: number }[] } | null;
+      cells: { section_id: string; stage: number; people: number | null; suppressed: boolean; crystals: number }[] } | null;
     matrix_note: string;
     person_matrix: { stages: { stage: number; label: string }[]; sections: { id: string; name: string; color: string }[];
-      cells: { section_id: string; stage: number; people: number }[] } | null;
+      cells: { section_id: string; stage: number; people: number | null; suppressed: boolean }[] } | null;
     person_matrix_note: string }>('/map');
   if (!m.available) { clear(pb, h('div', { class: 'card warn' }, m.message ?? '')); S.risk = null; drawBoard(); return; }
   S.risk = Object.fromEntries(m.items.map((i) => [i.crystal_id, i.risk]));
@@ -647,9 +653,16 @@ async function pMap(): Promise<void> {
   const table = h('div');
   const draw = (): void => {
     const items = m.items.filter((i) => filter === 'all' || i.risk === filter);
-    clear(table, h('table', { class: 'tb' }, h('tr', {}, h('th', {}, '技'), h('th', {}, '灯3つ以上'), h('th', {}, '学習中'), h('th', {}, '状態')),
-      ...items.map((i) => h('tr', {}, h('td', {}, i.name, h('br'), h('span', { class: 'note' }, i.field_name)), h('td', { class: 'n' }, `${i.ex}名`),
-        h('td', { class: 'n' }, `${i.lr}名`), h('td', {}, h('span', { class: `tag ${i.risk === 'ok' ? '' : i.risk === 'flow' ? 'k' : 'c'}` }, m.labels[i.risk] ?? i.risk))))));
+    const rows = items.map((i) => h('tr', {},
+      h('td', {}, i.name, h('br'), h('span', { class: 'note' }, i.field_name)),
+      h('td', { class: 'n' }, `${i.ex}名`),
+      h('td', { class: 'n' }, `${i.lr}名`),
+      h('td', {}, h('span', { class: `tag ${i.risk === 'ok' ? '' : i.risk === 'flow' ? 'k' : 'c'}` }, m.labels[i.risk] ?? i.risk))));
+    const tbl = h('table', { class: 'tb' },
+      h('caption', { class: 'sr' }, '技ごとの人数'),
+      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, '技'), h('th', { scope: 'col' }, '灯3つ以上'), h('th', { scope: 'col' }, '学習中'), h('th', { scope: 'col' }, '状態'))),
+      h('tbody', {}, ...rows));
+    clear(table, h('div', { class: 'tw', role: 'region', 'aria-label': '技ごとの人数', tabindex: 0 }, tbl));
   };
   const chips = h('div', { class: 'chips', role: 'group', 'aria-label': '区分で絞る' },
     ...[['all', 'すべて'], ...Object.entries(m.labels)].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === filter),
@@ -657,27 +670,45 @@ async function pMap(): Promise<void> {
     k === 'all' ? l! : `${l}（${m.summary[k!] ?? 0}）`)));
   draw();
   const mx = m.matrix;
-  const matrix = mx
-    ? h('div', {}, h('h3', {}, '本部 × 段階'),
-        h('p', { class: 'note' }, '技の主たる本部で集計しています（個人は出しません）。'),
-        h('table', { class: 'tb' },
-          h('tr', {}, h('th', {}, '本部'), ...mx.stages.map((s) => h('th', {}, s.label))),
-          ...mx.sections.map((sec) => h('tr', {},
-            h('td', {}, h('span', { class: 'dot', style: `background:${sec.color}` }), sec.name),
-            ...mx.stages.map((st) => h('td', { class: 'n' },
-              `${mx.cells.find((c) => c.section_id === sec.id && c.stage === st.stage)?.people ?? 0}名`))))))
-    : m.matrix_note ? h('p', { class: 'note' }, m.matrix_note) : null;
+  let matrix: HTMLElement | null = null;
+  if (mx) {
+    const rows = mx.sections.map((sec) => h('tr', {},
+      h('th', { scope: 'row' }, h('span', { class: 'dot', style: `background:${sec.color}` }), sec.name),
+      ...mx.stages.map((st) => {
+        const cell = mx.cells.find((c) => c.section_id === sec.id && c.stage === st.stage);
+        return h('td', { class: 'n', title: cell?.suppressed ? '少人数のため非表示' : undefined, 'aria-label': cellAria(sec.name, st.label, cell) }, cellText(cell));
+      })));
+    const tbl = h('table', { class: 'tb' },
+      h('caption', { class: 'sr' }, '本部 × 段階の人数'),
+      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, '本部'), ...mx.stages.map((s) => h('th', { scope: 'col' }, s.label)))),
+      h('tbody', {}, ...rows));
+    matrix = h('div', {}, h('h3', {}, '本部 × 段階'),
+      h('p', { class: 'note' }, '技の主たる本部で集計しています（個人は出しません）。'),
+      h('div', { class: 'tw', role: 'region', 'aria-label': '本部 × 段階の集計', tabindex: 0 }, tbl),
+      m.matrix_note ? h('p', { class: 'note' }, m.matrix_note) : null);
+  } else if (m.matrix_note) {
+    matrix = h('p', { class: 'note' }, m.matrix_note);
+  }
   const pmx = m.person_matrix;
-  const personMatrix = pmx
-    ? h('div', {}, h('h3', {}, '所属本部 × 段階'),
-        h('p', { class: 'note' }, '人の所属（名簿の割当）で数えています。技の本部ではありません。個人は出しません。'),
-        h('table', { class: 'tb' },
-          h('tr', {}, h('th', {}, '所属本部'), ...pmx.stages.map((s) => h('th', {}, s.label))),
-          ...pmx.sections.map((sec) => h('tr', {},
-            h('td', {}, h('span', { class: 'dot', style: `background:${sec.color}` }), sec.name),
-            ...pmx.stages.map((st) => h('td', { class: 'n' },
-              `${pmx.cells.find((c) => c.section_id === sec.id && c.stage === st.stage)?.people ?? 0}名`))))))
-    : m.person_matrix_note ? h('p', { class: 'note' }, m.person_matrix_note) : null;
+  let personMatrix: HTMLElement | null = null;
+  if (pmx) {
+    const rows = pmx.sections.map((sec) => h('tr', {},
+      h('th', { scope: 'row' }, h('span', { class: 'dot', style: `background:${sec.color}` }), sec.name),
+      ...pmx.stages.map((st) => {
+        const cell = pmx.cells.find((c) => c.section_id === sec.id && c.stage === st.stage);
+        return h('td', { class: 'n', title: cell?.suppressed ? '少人数のため非表示' : undefined, 'aria-label': cellAria(sec.name, st.label, cell) }, cellText(cell));
+      })));
+    const tbl = h('table', { class: 'tb' },
+      h('caption', { class: 'sr' }, '所属本部 × 段階の人数'),
+      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, '所属本部'), ...pmx.stages.map((s) => h('th', { scope: 'col' }, s.label)))),
+      h('tbody', {}, ...rows));
+    personMatrix = h('div', {}, h('h3', {}, '所属本部 × 段階'),
+      h('p', { class: 'note' }, '人の所属（名簿の割当）で数えています。技の本部ではありません。個人は出しません。'),
+      h('div', { class: 'tw', role: 'region', 'aria-label': '所属本部 × 段階の集計', tabindex: 0 }, tbl),
+      m.person_matrix_note ? h('p', { class: 'note' }, m.person_matrix_note) : null);
+  } else if (m.person_matrix_note) {
+    personMatrix = h('p', { class: 'note' }, m.person_matrix_note);
+  }
   clear(pb, m.notice ? h('p', {}, h('span', { class: 'tag g' }, m.notice)) : null, chips, table, matrix, personMatrix,
     h('p', { class: 'note' }, '人数だけを集計しています。個人名と個人の灯は、この視点では見えません。'));
 }
