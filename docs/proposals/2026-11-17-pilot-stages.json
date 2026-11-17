@@ -1,0 +1,166 @@
+{
+  "note": "面と深度のパイロット用データ（提案。まだ DB に入れない）。型枠・支保工 11 件とコンクリート施工 10 件の、段階と前提の辺。段階は 1=基本(Lv1)、2=専門(Lv2)、3=高度(Lv3)、4=深層(Lv4)。",
+  "based_on": "data/board/board.json（版1）",
+  "decisions": "docs/proposals/2026-11-17-section-depth-design.md §12",
+  "stage_names": {
+    "1": "基本（Lv1）",
+    "2": "専門（Lv2）",
+    "3": "高度（Lv3）",
+    "4": "深層（Lv4）"
+  },
+  "crystals": [
+    {
+      "id": "katawaku-0",
+      "field_id": "katawaku",
+      "name": "型枠の構成と部材名称",
+      "stage": 1,
+      "requires": [],
+      "note": "分野の入口。前提なし"
+    },
+    {
+      "id": "katawaku-3",
+      "field_id": "katawaku",
+      "name": "コンクリート側圧の考え方",
+      "stage": 1,
+      "requires": ["katawaku-0"],
+      "note": "要望の Lv1「側圧が計算できる」"
+    },
+    {
+      "id": "katawaku-4",
+      "field_id": "katawaku",
+      "name": "支保工の荷重の流れ",
+      "stage": 2,
+      "requires": ["katawaku-0"]
+    },
+    {
+      "id": "katawaku-1",
+      "field_id": "katawaku",
+      "name": "せき板と締付け金物の選定",
+      "stage": 2,
+      "requires": ["katawaku-0", "katawaku-3"],
+      "note": "要望の Lv2「型枠を設計できる」の入口"
+    },
+    {
+      "id": "katawaku-2",
+      "field_id": "katawaku",
+      "name": "型枠の組立と精度管理",
+      "stage": 2,
+      "requires": ["katawaku-0"]
+    },
+    {
+      "id": "katawaku-8",
+      "field_id": "katawaku",
+      "name": "脱型時期の判断",
+      "stage": 2,
+      "requires": ["katawaku-2"]
+    },
+    {
+      "id": "katawaku-5",
+      "field_id": "katawaku",
+      "name": "支保工設計計算書の読解",
+      "stage": 3,
+      "requires": ["katawaku-4"],
+      "note": "要望の Lv2「型枠を設計できる」の中心"
+    },
+    {
+      "id": "katawaku-7",
+      "field_id": "katawaku",
+      "name": "支柱の座屈と水平つなぎ",
+      "stage": 3,
+      "requires": ["katawaku-4"]
+    },
+    {
+      "id": "katawaku-6",
+      "field_id": "katawaku",
+      "name": "主桁・大引の照査",
+      "stage": 3,
+      "requires": ["katawaku-5"]
+    },
+    {
+      "id": "katawaku-9",
+      "field_id": "katawaku",
+      "name": "特殊支保工（張出し・高所）",
+      "stage": 3,
+      "requires": ["katawaku-6", "katawaku-7"]
+    },
+    {
+      "id": "katawaku-d0",
+      "field_id": "katawaku",
+      "name": "支保工の「鳴き」で沈下の兆候をつかむ",
+      "stage": 4,
+      "requires": ["katawaku-9"],
+      "note": "版1では休眠（まだ生まれていない結晶）"
+    },
+    {
+      "id": "concrete-0",
+      "field_id": "concrete",
+      "name": "配合と材料の基礎",
+      "stage": 1,
+      "requires": [],
+      "note": "分野の入口。前提なし"
+    },
+    {
+      "id": "concrete-1",
+      "field_id": "concrete",
+      "name": "受入れ検査",
+      "stage": 1,
+      "requires": ["concrete-0"]
+    },
+    {
+      "id": "concrete-2",
+      "field_id": "concrete",
+      "name": "運搬・打込み計画",
+      "stage": 2,
+      "requires": ["concrete-0", "concrete-1"]
+    },
+    {
+      "id": "concrete-3",
+      "field_id": "concrete",
+      "name": "締固め",
+      "stage": 2,
+      "requires": ["concrete-0"]
+    },
+    {
+      "id": "concrete-4",
+      "field_id": "concrete",
+      "name": "打重ね・打継ぎ管理",
+      "stage": 2,
+      "requires": ["concrete-2", "concrete-3"]
+    },
+    {
+      "id": "concrete-5",
+      "field_id": "concrete",
+      "name": "養生計画",
+      "stage": 2,
+      "requires": ["concrete-0"]
+    },
+    {
+      "id": "concrete-8",
+      "field_id": "concrete",
+      "name": "品質記録と出来形管理",
+      "stage": 2,
+      "requires": ["concrete-1"]
+    },
+    {
+      "id": "concrete-6",
+      "field_id": "concrete",
+      "name": "暑中・寒中コンクリート",
+      "stage": 3,
+      "requires": ["concrete-5"]
+    },
+    {
+      "id": "concrete-7",
+      "field_id": "concrete",
+      "name": "ひび割れ抑制",
+      "stage": 3,
+      "requires": ["concrete-4", "concrete-5"]
+    },
+    {
+      "id": "concrete-9",
+      "field_id": "concrete",
+      "name": "マスコンクリートの温度管理",
+      "stage": 3,
+      "requires": ["concrete-6", "concrete-7"]
+    }
+  ]
+}
