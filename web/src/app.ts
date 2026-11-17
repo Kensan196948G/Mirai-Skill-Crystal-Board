@@ -5,7 +5,7 @@
 import { ApiError, del, get, newKey, post, put } from './api';
 import type { BattleItem, Board, CertReq, Crystal, Me, WishResult } from './api';
 import { openBattle } from './battle';
-import { filterFields, defaultSection } from './board/sections';
+import { areasForSection, filterFields, defaultSection } from './board/sections';
 import { BoardView } from './board/view';
 import { $, clear, h } from './dom';
 import { LIGHTS, titleOf, viewsFor, type View } from './rules';
@@ -189,7 +189,11 @@ const visible = (): Crystal[] => allCrystals().filter((c) => c.state !== 'dorman
 
 function drawBoard(): void {
   if (!S.board) return;
-  const b: Board = { ...S.board, fields: filterFields(S.board, S.section) };
+  const b: Board = {
+    ...S.board,
+    areas: areasForSection(S.board, S.section),
+    fields: filterFields(S.board, S.section),
+  };
   const sec = S.board.sections?.find((s) => s.id === S.section) ?? null;
   view.render(b, { selected: S.selected, guide: S.view === 'young' ? S.guide : [], risk: S.view === 'exec' ? S.risk : null,
     band: sec?.color ?? null, onSelect: (id) => { S.selected = id; drawBoard(); void go('crystal'); } });
@@ -443,8 +447,12 @@ function practiceForm(crystalId: string, light: number): HTMLElement {
 }
 
 function battleCard(b: BattleItem): HTMLElement {
+  // 前提の灯で止まっているときは、どの技の何番目の灯が要るかを出す（§4.2 の決定）
+  const lockedLabel = b.locked_by
+    ? `前提「${b.locked_by.name}」の${LIGHTS[b.locked_by.need - 1]}の灯がともると挑める`
+    : '実践経験の灯のあとに挑める';
   const st: Record<BattleItem['status'], [string, string]> = {
-    open: ['挑める', ''], won: ['勝利・未申請', 'g'], pending: ['◇ 認定待ち', 'g'], done: ['✓ 認定済み', 'k'], locked: ['実践経験の灯のあとに挑める', ''],
+    open: ['挑める', ''], won: ['勝利・未申請', 'g'], pending: ['◇ 認定待ち', 'g'], done: ['✓ 認定済み', 'k'], locked: [lockedLabel, ''],
   };
   const [label, cls] = st[b.status];
   return h('div', { class: `card${b.status === 'pending' ? ' hl' : ''}` },
@@ -628,7 +636,10 @@ async function pMap(): Promise<void> {
     items: { crystal_id: string; name: string; field_name: string; ex: number; lr: number; risk: string }[];
     matrix: { stages: { stage: number; label: string }[]; sections: { id: string; name: string; color: string }[];
       cells: { section_id: string; stage: number; people: number; crystals: number }[] } | null;
-    matrix_note: string }>('/map');
+    matrix_note: string;
+    person_matrix: { stages: { stage: number; label: string }[]; sections: { id: string; name: string; color: string }[];
+      cells: { section_id: string; stage: number; people: number }[] } | null;
+    person_matrix_note: string }>('/map');
   if (!m.available) { clear(pb, h('div', { class: 'card warn' }, m.message ?? '')); S.risk = null; drawBoard(); return; }
   S.risk = Object.fromEntries(m.items.map((i) => [i.crystal_id, i.risk]));
   drawBoard();
@@ -656,7 +667,18 @@ async function pMap(): Promise<void> {
             ...mx.stages.map((st) => h('td', { class: 'n' },
               `${mx.cells.find((c) => c.section_id === sec.id && c.stage === st.stage)?.people ?? 0}名`))))))
     : m.matrix_note ? h('p', { class: 'note' }, m.matrix_note) : null;
-  clear(pb, m.notice ? h('p', {}, h('span', { class: 'tag g' }, m.notice)) : null, chips, table, matrix,
+  const pmx = m.person_matrix;
+  const personMatrix = pmx
+    ? h('div', {}, h('h3', {}, '所属本部 × 段階'),
+        h('p', { class: 'note' }, '人の所属（名簿の割当）で数えています。技の本部ではありません。個人は出しません。'),
+        h('table', { class: 'tb' },
+          h('tr', {}, h('th', {}, '所属本部'), ...pmx.stages.map((s) => h('th', {}, s.label))),
+          ...pmx.sections.map((sec) => h('tr', {},
+            h('td', {}, h('span', { class: 'dot', style: `background:${sec.color}` }), sec.name),
+            ...pmx.stages.map((st) => h('td', { class: 'n' },
+              `${pmx.cells.find((c) => c.section_id === sec.id && c.stage === st.stage)?.people ?? 0}名`))))))
+    : m.person_matrix_note ? h('p', { class: 'note' }, m.person_matrix_note) : null;
+  clear(pb, m.notice ? h('p', {}, h('span', { class: 'tag g' }, m.notice)) : null, chips, table, matrix, personMatrix,
     h('p', { class: 'note' }, '人数だけを集計しています。個人名と個人の灯は、この視点では見えません。'));
 }
 

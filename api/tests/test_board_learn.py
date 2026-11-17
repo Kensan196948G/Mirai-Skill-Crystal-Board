@@ -127,6 +127,7 @@ def test_tc14_map_hides_individuals(as_: Any, consented_all: None) -> None:
     assert all(set(i) == {"crystal_id", "name", "field_name", "ex", "lr", "risk"} for i in m["items"])
     assert m["matrix"] is None  # 仮データのときは、本部×段階の人数を出さない
     assert m["matrix_note"] == "仮データを含むときは、本部×段階の人数は出しません。"
+    assert m["person_matrix"] is None  # 仮データのときは、所属本部×段階の人数も出さない
     from mscb import config
 
     os.environ["MSCB_MAP_DUMMY_ENABLED"] = "false"

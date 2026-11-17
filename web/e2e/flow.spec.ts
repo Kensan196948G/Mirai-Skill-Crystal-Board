@@ -273,3 +273,47 @@ test('本部タブは2段目、右側の操作は1段目に揃う（HUD）', asy
   expect(sections!.y).toBeGreaterThan(mid(views!));
   await ctx.close();
 });
+
+test('狭い画面でも、盤の領域名が画面とパネルに収まる', async ({ browser }) => {
+  // 文字は画面上の大きさを保つため、外周の円だけを基準にすると、狭い画面で領域名が画面外・パネル下にはみ出す。
+  // 実際の外接矩形でフィットしていることを固定する（2026-11-17 の指摘）。
+  const { ctx, page } = await as(browser, 'learner', { width: 950, height: 720 });
+  await page.goto('/');
+  await expect(page.locator('#board .cr').first()).toBeVisible();
+  const info = await page.evaluate(() => {
+    const panel = document.querySelector('#panel') as HTMLElement;
+    const pr = getComputedStyle(panel).display !== 'none' ? panel.getBoundingClientRect() : null;
+    const labels = [...document.querySelectorAll('#board .area-label')].map((e) => {
+      const r = e.getBoundingClientRect();
+      return { l: r.left, r: r.right, t: r.top, b: r.bottom };
+    });
+    const hud = document.querySelector('#hud')!.getBoundingClientRect();
+    return { vw: innerWidth, vh: innerHeight, panelLeft: pr ? pr.left : innerWidth, hudBottom: hud.bottom, labels };
+  });
+  expect(info.labels.length).toBeGreaterThan(0);
+  for (const l of info.labels) {
+    expect(l.l).toBeGreaterThanOrEqual(-1);
+    expect(l.r).toBeLessThanOrEqual(info.panelLeft + 1);
+    expect(l.t).toBeGreaterThanOrEqual(info.hudBottom - 1);
+    expect(l.b).toBeLessThanOrEqual(info.vh);
+  }
+  await ctx.close();
+});
+
+test('本部タブを切り替えると、盤の領域も切り替わる', async ({ browser }) => {
+  // 本部タブは分野だけでなく領域（角度）も切り替える。管理・営業の領域を後から足せるようにするため。
+  const { ctx, page } = await as(browser, 'learner');
+  await page.goto('/');
+  await expect(page.locator('#board .cr').first()).toBeVisible();
+  const labels = (): Promise<string[]> => page.locator('#board .area-label').allTextContents();
+  expect(await labels()).toHaveLength(1);
+  expect((await labels())[0]).toContain('施工管理');
+  await page.getByRole('navigation', { name: '本部' }).getByRole('button', { name: '技術本部' }).click();
+  await expect.poll(async () => (await labels()).length).toBe(2);
+  expect((await labels()).join(' ')).toContain('設計・解析');
+  expect((await labels()).join(' ')).toContain('専門技術');
+  await page.getByRole('navigation', { name: '本部' }).getByRole('button', { name: '管理本部' }).click();
+  await expect.poll(async () => (await labels()).length).toBe(0);
+  await expect(page.getByText('この本部の技はまだ盤にありません')).toBeVisible();
+  await ctx.close();
+});
