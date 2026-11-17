@@ -190,11 +190,25 @@ export class BoardView {
   }
 
   fit(): void {
-    const R = RING[4] + 200; // 外側の領域名まで収める
+    const R = RING[4] + 200;
     const v = this.viewRect();
-    const k = Math.max(0.12, Math.min(v.w / (2 * R), v.h / (2 * R)));
+    let k = Math.max(0.12, Math.min(v.w / (2 * R), v.h / (2 * R)));
     this.cam = { k, x: v.x + v.w / 2 - CX * k, y: v.y + v.h / 2 - CY * k };
     this.apply();
+    // 文字は画面上の大きさを保つ（--k で逆に拡大）ため、外周の円だけでは収まらないことがある。
+    // 実際の外接矩形（領域名を含む）で、はみ出さない倍率まで下げる。中心は動かさない。
+    for (let i = 0; i < 3; i++) {
+      const b = this.world.getBBox();
+      const w = Math.max(1, v.w - 16);
+      const h = Math.max(1, v.h - 16);
+      const dx = Math.max(Math.abs(b.x - CX), Math.abs(b.x + b.width - CX));
+      const dy = Math.max(Math.abs(b.y - CY), Math.abs(b.y + b.height - CY));
+      const need = Math.max(0.12, Math.min(w / (2 * dx), h / (2 * dy)));
+      if (need >= k * 0.995) break;
+      k = need;
+      this.cam = { k, x: v.x + v.w / 2 - CX * k, y: v.y + v.h / 2 - CY * k };
+      this.apply();
+    }
   }
 
   focus(id: string): void {
