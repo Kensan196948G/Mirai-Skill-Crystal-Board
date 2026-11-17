@@ -2,6 +2,8 @@
 
 すべての手順で、接続先が想定の環境であることを先に確かめる（`MSCB_ENV` と DB 名）。値は画面に出さない。
 
+読みやすく組み直した版と、2026-11-17 の変更（本部・段階・前提の線、DB 0003〜0005）の反映手順は [運用・管理手順書 V1.0](%E3%81%BF%E3%82%89%E3%81%84%E5%BB%BA%E8%A8%AD%E3%82%B9%E3%82%AD%E3%83%AB%E3%83%84%E3%83%AA%E3%83%BC%E3%80%8C%E6%8A%80%E6%99%B6%E7%9B%A4%E3%80%8D%E9%81%8B%E7%94%A8%E3%83%BB%E7%AE%A1%E7%90%86%E6%89%8B%E9%A0%86%E6%9B%B8%20V1.0.html) にある（2026-11-17）。
+
 ## 起動・停止・状態
 ```bash
 systemctl --user status mscb-api.service mscb-worker.timer
@@ -16,6 +18,7 @@ deploy/native/deploy.sh <commit-sha>   # commit を固定して反映する。al
 deploy/native/deploy.sh --rollback     # アプリだけ直前の commit に戻す
 ```
 - はじめて反映した preview の DB は空。盤とエージェントは人が登録する（`mscb_ops.py bootstrap-admin` → `load-rules` → `load-board` → `add-agent --client-id …`）。エージェントが未登録のあいだ、worker は失敗せずに見送る（`{"skipped": "agent_account_missing"}`）。
+- 0004 以降の版では、反映のあとに `mscb_ops.py load-sections` で本部を登録する（実行するまで本部のタブは出ず、盤はすべての分野を1枚に描くこれまでの表示のまま。何度実行しても同じ結果）。段階を盤に出すときは `load-stage-pilot` で下書きをつくり、画面で承認・公開する。
 - 0001 の migration は追加だけ。preview・本番では downgrade しない（downgrade はスキーマを消す。開発・試験専用）。
 - 将来の migration は、追加と後方互換だけにする。破壊的な変更は Approval の対象。
 
