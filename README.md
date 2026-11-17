@@ -69,7 +69,7 @@
 > **状態（2026-11-17）本番リリース** 表記を「PoC」から「本番リリース」に改めました（持ち主の指示）。稼働しているのは `skill-crystal.mirai-dx-platform.com`（`MSCB_ENV=preview`）の1つで、ログインは Cloudflare Access の One-time PIN、許可するメールは一覧で管理します。
 > 2026-11-17 の main（`d5a4368`）で、**本部のタブ、Lv1〜Lv4 の段階、前提の線、人の所属本部、見取り図の本部×段階**を加えました（DB の版 0003〜0005、すべて追加だけ）。その後 `b030b7a`〜`bfbec3b` で、**前提の灯による挑戦の制限、所属本部×段階、本部タブごとの領域の切替**、管理・営業の内容提案（専門者確認待ち）を加えました。稼働環境への反映の手順は [運用・管理手順書](docs/runbook/) の5章にあります。
 > リリースの判断の記録（[RELEASE_CRITERIA](docs/quality/RELEASE_CRITERIA.md)）は 2026-11-15 の **NOT READY** のままです。人の受入 HA-01〜05 が残っており、READY・条件付きの受け入れは人が記録します。
-> 承認の記録は [docs/approvals/](docs/approvals/)、要件ごとの状況は [docs/poc-status.md](docs/poc-status.md)、本部と段階の設計と申し送りは [docs/proposals/2026-11-17-section-depth-design.md](docs/proposals/2026-11-17-section-depth-design.md) にあります。
+> 承認の記録は [docs/approvals/](docs/approvals/)、要件ごとの状況は [docs/poc-status.md](docs/poc-status.md)、本部と段階の設計と申し送りは [docs/proposals/2026-11-17-section-depth-design.md](docs/proposals/2026-11-17-section-depth-design.md) に、管理・営業の戦いと認定者・上司の提案は [docs/proposals/2026-11-17-kanri-eigyo-battles.md](docs/proposals/2026-11-17-kanri-eigyo-battles.md) にあります。
 
 <p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
