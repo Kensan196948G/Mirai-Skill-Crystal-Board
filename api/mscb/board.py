@@ -122,6 +122,16 @@ def payload(conn: Connection, no: int, learner_id: str | None) -> dict[str, Any]
     snap, v = snapshot(conn, no)
     areas = rows(conn, "SELECT id, name, alias, color, center_deg FROM area ORDER BY center_deg")
     fields = rows(conn, "SELECT id, area_id, name, sort FROM field ORDER BY sort")
+    sections = rows(conn, "SELECT id, name, color, sort FROM section ORDER BY sort, id")
+    sec_order = {s["id"]: i for i, s in enumerate(sections)}
+    field_sections: dict[str, list[str]] = {}
+    primary_section: dict[str, str] = {}
+    for r in rows(conn, "SELECT field_id, section_id, is_primary FROM field_section"):
+        field_sections.setdefault(r["field_id"], []).append(r["section_id"])
+        if r["is_primary"]:
+            primary_section[r["field_id"]] = r["section_id"]
+    for ids in field_sections.values():
+        ids.sort(key=lambda sid: sec_order.get(sid, 0))
     crystals = {c["id"]: c for c in rows(conn, "SELECT id, field_id, sort, name, learn, origin, deep FROM crystal")}
     for cid, p in snap.new_crystals.items():
         crystals[cid] = {
@@ -164,6 +174,8 @@ def payload(conn: Connection, no: int, learner_id: str | None) -> dict[str, Any]
                 "area_id": f["area_id"],
                 "name": f["name"],
                 "sort": f["sort"],
+                "section_ids": field_sections.get(f["id"], []),
+                "primary_section_id": primary_section.get(f["id"]),
                 "crystals": [
                     {
                         "id": c["id"],
@@ -190,6 +202,7 @@ def payload(conn: Connection, no: int, learner_id: str | None) -> dict[str, Any]
             "published_at": v["published_at"].isoformat() if v["published_at"] else None,
         },
         "areas": [a for a in areas if a["id"] in snap.areas],
+        "sections": sections,
         "fields": out_fields,
     }
 

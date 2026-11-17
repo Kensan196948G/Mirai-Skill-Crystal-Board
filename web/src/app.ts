@@ -5,6 +5,7 @@
 import { ApiError, del, get, newKey, post, put } from './api';
 import type { BattleItem, Board, CertReq, Crystal, Me, WishResult } from './api';
 import { openBattle } from './battle';
+import { filterFields, defaultSection } from './board/sections';
 import { BoardView } from './board/view';
 import { $, clear, h } from './dom';
 import { LIGHTS, titleOf, viewsFor, type View } from './rules';
@@ -28,6 +29,7 @@ interface State {
   view: View;
   mode: Mode;
   board: Board | null;
+  section: string | null;
   version: number | null; // 経営・WG・管理者が過去の版・案の版を見ているとき
   selected: string | null;
   guide: string[];
@@ -57,8 +59,8 @@ export async function start(): Promise<void> {
   view = new BoardView($('#board') as unknown as SVGSVGElement);
   view.viewRect = () => {
     const panel = document.body.classList.contains('panel-open');
-    if (innerWidth <= 900) return { x: 0, y: 130, w: innerWidth, h: panel ? innerHeight * 0.5 - 140 : innerHeight - 210 };
-    return { x: 0, y: 70, w: innerWidth - (panel ? 430 : 0), h: innerHeight - 150 };
+    if (innerWidth <= 900) return { x: 0, y: 170, w: innerWidth, h: panel ? innerHeight * 0.5 - 180 : innerHeight - 250 };
+    return { x: 0, y: 110, w: innerWidth - (panel ? 430 : 0), h: innerHeight - 190 };
   };
   $('#zin').addEventListener('click', () => view.zoom(1.25));
   $('#zout').addEventListener('click', () => view.zoom(0.8));
@@ -71,7 +73,7 @@ export async function start(): Promise<void> {
     return fatal(e);
   }
   const vs0 = viewsFor(me.roles);
-  S = { me, view: vs0[0] ?? 'young', mode: 'book', board: null, version: null, selected: null, guide: [], risk: null, todo: 0 };
+  S = { me, view: vs0[0] ?? 'young', mode: 'book', board: null, section: null, version: null, selected: null, guide: [], risk: null, todo: 0 };
   S.mode = VIEWS[S.view].home;
   applySettings();
   if (me.consent_required) return consent();
@@ -144,6 +146,7 @@ async function loadBoard(): Promise<void> {
   } catch (e) {
     return fail(e);
   }
+  if (!S.board.sections?.some((s) => s.id === S.section)) S.section = defaultSection(S.board.sections);
   drawBoard();
   drawHud();
   if (has('learner') && !S.version) celebrate();
@@ -181,8 +184,10 @@ const visible = (): Crystal[] => allCrystals().filter((c) => c.state !== 'dorman
 
 function drawBoard(): void {
   if (!S.board) return;
-  view.render(S.board, { selected: S.selected, guide: S.view === 'young' ? S.guide : [], risk: S.view === 'exec' ? S.risk : null,
-    onSelect: (id) => { S.selected = id; drawBoard(); void go('crystal'); } });
+  const b: Board = { ...S.board, fields: filterFields(S.board, S.section) };
+  const sec = S.board.sections?.find((s) => s.id === S.section) ?? null;
+  view.render(b, { selected: S.selected, guide: S.view === 'young' ? S.guide : [], risk: S.view === 'exec' ? S.risk : null,
+    band: sec?.color ?? null, onSelect: (id) => { S.selected = id; drawBoard(); void go('crystal'); } });
 }
 
 // ===== HUD・ドック =====
@@ -195,6 +200,10 @@ function drawHud(): void {
     h('div', { class: 'brand' }, h('b', {}, '技晶盤'), h('span', {}, 'みらい建設スキルツリー')),
     h('nav', { class: 'views', 'aria-label': '視点' }, ...vs.map((v) => h('button', {
       type: 'button', 'aria-pressed': String(S.view === v), onclick: () => setView(v) }, narrow ? VIEWS[v].short : VIEWS[v].label))),
+    S.board?.sections?.length ? h('nav', { class: 'sections', 'aria-label': '本部' },
+      ...S.board.sections.map((s) => h('button', { type: 'button', 'aria-pressed': String(S.section === s.id), style: `--c:${s.color}`,
+        onclick: () => { S.section = s.id; drawHud(); drawBoard(); view.fit(); } }, s.name)),
+      filterFields(S.board, S.section).length === 0 ? h('span', { class: 'sections-note' }, 'この本部の技はまだ盤にありません') : null) : null,
     h('span', { class: 'sp' }),
     S.version ? h('span', { class: 'tag g' }, `版 ${S.version} を表示中`) : null,
     has('learner') ? h('button', { type: 'button', class: 'ib lamp', onclick: () => go('book') }, '灯った結晶 ', h('b', {}, lit), ` / ${visible().length}`)

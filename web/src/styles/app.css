@@ -44,6 +44,15 @@ button { cursor: pointer; }
 /* 層の名前（Lv1 基本 〜 Lv4 深層）。左の水平は分野の切れ目なので、結晶と重ならない */
 .ring-label { font-size: calc(12px / var(--k, 1)); fill: #b9b2d8; opacity: .7; paint-order: stroke;
   stroke: #070618; stroke-width: calc(4px / var(--k, 1)); }
+/* 本部（面）の切替。HUD の二段目に並べる */
+.sections { flex-basis: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-top: 2px; }
+.sections button { border: 1px solid var(--edge); background: transparent; padding: 6px 12px; font-size: 14px;
+  min-height: 36px; display: inline-flex; align-items: center; gap: 7px; }
+.sections button::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--c, #888); }
+.sections button[aria-pressed="true"] { border-color: var(--c, var(--gold)); background: var(--plum2); color: var(--gold2); }
+.sections-note { font-size: 13px; color: var(--mist); }
+/* 外周の本部色の帯（面） */
+.section-band { fill: none; stroke-width: 10; opacity: .32; }
 .cr-label { display: none; font-size: calc(13px / var(--k, 1)); fill: var(--ivory); text-anchor: middle; pointer-events: none;
   paint-order: stroke; stroke: #070618; stroke-width: calc(3.5px / var(--k, 1)); }
 /* 結晶の名前: 選んだ・指した・フォーカスした結晶と、十分に近づいたとき（×2 以上）だけ出す（重なりを避ける） */
