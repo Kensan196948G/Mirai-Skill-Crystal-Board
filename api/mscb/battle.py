@@ -23,6 +23,28 @@ def level(conn: Connection, learner_id: str, crystal_id: str) -> int:
     return int(v or 0)
 
 
+def battle_profile(conn: Connection, crystal_id: str) -> str | None:
+    """結晶の分野の主たる本部の戦いの規則（battle_profile）。無ければ None。"""
+    v = scalar(
+        conn,
+        "SELECT s.battle_profile FROM crystal c "
+        "JOIN field_section fs ON fs.field_id = c.field_id AND fs.is_primary "
+        "JOIN section s ON s.id = fs.section_id WHERE c.id = :c",
+        c=crystal_id,
+    )
+    return str(v) if v else None
+
+
+def battle_rule(conn: Connection, crystal_id: str) -> tuple[dict[str, Any], str | None]:
+    """本部ごとの戦いの規則を選ぶ。専用の規則が無ければ、現場（battle）に戻す。"""
+    profile = battle_profile(conn, crystal_id)
+    if profile:
+        v = scalar(conn, "SELECT value FROM rule_set WHERE key = :k", k=f"battle.{profile}")
+        if v is not None:
+            return v, profile
+    return rule(conn, "battle"), profile
+
+
 def focus_of(stop_pos: float | None, r: dict[str, Any]) -> float:
     if stop_pos is None:
         return 1.0
@@ -133,7 +155,7 @@ def start(conn: Connection, learner_id: str, battle_id: str) -> dict[str, Any]:
     st = status_for(conn, learner_id, d)
     if st == "locked":
         raise forbidden("battle_locked")
-    r = rule(conn, "battle")
+    r, profile = battle_rule(conn, d["crystal_id"])
     use_focus = scalar(conn, "SELECT use_focus FROM user_settings WHERE person_id = :p", p=learner_id)
     s0 = r["start"]
     state = {
@@ -172,6 +194,7 @@ def start(conn: Connection, learner_id: str, battle_id: str) -> dict[str, Any]:
     return {
         "run_id": str(run_id),
         "battle": {k: d[k] for k in ("id", "version", "foe_name", "art", "intro", "hp", "light", "crystal_id", "ally_label")},
+        "profile": profile,
         "techs": techs,
         "no_focus": use_focus is False,
         "state": _public_state(state),
@@ -190,9 +213,9 @@ def act(conn: Connection, learner_id: str, run_id: str, action: dict[str, Any]) 
         raise not_found()
     if run["status"] != "playing":
         raise conflict(message="この戦いは、もう終わっています。")
-    r = rule(conn, "battle")
     d = row(conn, "SELECT * FROM battle_def WHERE id = :b AND version = :v", b=run["battle_id"], v=run["battle_version"])
     assert d is not None
+    r, _ = battle_rule(conn, d["crystal_id"])
     sts = stances(conn, d["id"], d["version"])
     s: dict[str, Any] = dict(run["state"])
     stance = sts[s["turn"] % len(sts)]
