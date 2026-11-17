@@ -11,7 +11,7 @@ from typing import Any
 from sqlalchemy import Connection
 
 from . import audit
-from .board import rule, visible_state
+from .board import latest_published, rule, snapshot, visible_state
 from .db import execute, row, rows, scalar
 from .errors import conflict, forbidden, invalid, not_found
 
@@ -97,6 +97,22 @@ def unused_win(conn: Connection, learner_id: str, d: dict[str, Any]) -> str | No
     return str(v) if v else None
 
 
+def prerequisite_gap(conn: Connection, learner_id: str, crystal_id: str) -> dict[str, Any] | None:
+    """前提の技の灯が足りないとき、その技と必要な灯を返す（§4.2 の決定）。
+
+    前提 P の段階 N に対して、P の灯が N 以上ともっていることを要る。
+    """
+    snap, _ = snapshot(conn, latest_published(conn))
+    for p in snap.requires.get(crystal_id, []):
+        need = snap.stages.get(p)
+        if need is None:
+            continue
+        if level(conn, learner_id, p) < need:
+            name = scalar(conn, "SELECT name FROM crystal WHERE id = :c", c=p)
+            return {"crystal_id": p, "name": str(name or p), "need": need}
+    return None
+
+
 def status_for(conn: Connection, learner_id: str, d: dict[str, Any]) -> str:
     lv = level(conn, learner_id, d["crystal_id"])
     if lv >= d["light"]:
@@ -112,6 +128,8 @@ def status_for(conn: Connection, learner_id: str, d: dict[str, Any]) -> str:
         return "pending"
     if lv < d["light"] - 1:
         return "locked"  # 3つめ向けの戦いは、2つめの灯があるときだけ挑める（SP-LT-01）
+    if prerequisite_gap(conn, learner_id, d["crystal_id"]):  # 前提の灯（§4.2 の決定）
+        return "locked"
     if unused_win(conn, learner_id, d):
         return "won"
     return "open"
@@ -127,6 +145,12 @@ def list_for(conn: Connection, learner_id: str) -> list[dict[str, Any]]:
         status = status_for(conn, learner_id, d)
         # 勝って未申請の戦いは、申請に添える記録（最新の勝ち）を返す。画面の「認定を申請する」で使う
         won_run = unused_win(conn, learner_id, d) if status == "won" else None
+        # 灯の段数は足りているのに挑めないときは、前提の灯が理由（画面に理由を出す）
+        gap = (
+            prerequisite_gap(conn, learner_id, d["crystal_id"])
+            if status == "locked" and level(conn, learner_id, d["crystal_id"]) >= d["light"] - 1
+            else None
+        )
         out.append(
             {
                 "id": d["id"],
@@ -138,6 +162,7 @@ def list_for(conn: Connection, learner_id: str) -> list[dict[str, Any]]:
                 "crystal_name": crystal["name"] if crystal else "",
                 "light": d["light"],
                 "status": status,
+                "locked_by": gap,
                 "won_run_id": str(won_run) if won_run else None,
             }
         )
