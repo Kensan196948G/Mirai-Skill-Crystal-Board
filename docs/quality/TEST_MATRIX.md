@@ -24,7 +24,7 @@
 | FR-RT-01〜05 認定の儀 | H / 担当でない人・本人・エージェントが灯をともす、二重にともる | `test_m4_only_assigned_people_can_certify`、`test_tc07_*`、`test_tc04_agent_forbidden_operations`、`test_practice_request_goes_to_supervisor`、`test_return_and_reapply`、Idempotency（`test_idempotency.py`）、e2e ① | I・E | PASS | R | 2・5 | EV-CI、EV-F6 |
 | FR-RT 認定票の時間切れ | M / 認定票がないまま止まる | `test_sheet_timeout_moves_to_waiting_without_sheet`（10分） | I | PASS | R | 6 | EV-CI |
 | FR-RT 確認待ちの風化の印 | L / 長く放置された申請に気づけない | `test_mark_stale_boundary`（14日の前後、操作ログ、付け直さない） | I | PASS | — | 6 | EV-CI |
-| FR-MP-01〜03 見取り図 | H / 5名未満で個人が分かる | `test_tc14_map_hides_individuals`、`test_agent_map_respects_min_people` | I | PASS | R | 5 | EV-CI |
+| FR-MP-01〜03 見取り図 | H / 5名未満や少人数のセルで個人が分かる | `test_tc14_map_hides_individuals`、`test_agent_map_respects_min_people`、`test_map_matrix.py`（少人数のセルは人数を出さない） | I | PASS | R | 5 | EV-CI |
 | FR-AD-01 役割の付与 | H / 役割の型違いで 500、権限のない人が付与できる | `test_admin_shapes_are_422`、`test_role_limits_hide_functions` | I | PASS | R | 5 | EV-F4 |
 | FR-AD-02 同意 | H / 同意の前に盤が使える | `test_consent_required_before_board` | I | PASS | R | 5 | EV-CI |
 | FR-AD-03 操作ログ | H / 拒否が記録に残らない・連鎖が切れる | `test_audit_chain_*`、`test_denied_is_logged_even_with_nan`、`test_denied_target_is_bounded` | I | PASS | R | 5・6 | EV-F1 |

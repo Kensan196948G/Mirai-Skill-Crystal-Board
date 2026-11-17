@@ -35,19 +35,22 @@ def test_person_section_and_map_matrix(as_: Any, consented_all: None) -> None:
         cells = {(c["section_id"], c["stage"]): c for c in matrix["cells"]}
         assert {c["section_id"] for c in matrix["cells"]} == {"seko"}  # 技術本部の技はまだ段階を持たない
         assert cells[("seko", 1)]["crystals"] >= 1
-        assert cells[("seko", 1)]["people"] == 1  # 同意した学習者は1名
-        assert cells[("seko", 4)]["people"] == 0  # 深層はまだ灯がない
+        # 同意した学習者は1名。少人数（3名未満）なので人数は出さない
+        assert cells[("seko", 1)]["people"] is None and cells[("seko", 1)]["suppressed"] is True
+        assert cells[("seko", 4)]["people"] == 0 and cells[("seko", 4)]["suppressed"] is False  # 深層はまだ灯がない
+        assert "3名未満" in m["matrix_note"]
         # 個人は出さない（名前・IDは応答に無い）
-        assert all(set(c) == {"section_id", "stage", "people", "crystals"} for c in matrix["cells"])
+        assert all(set(c) == {"section_id", "stage", "people", "crystals", "suppressed"} for c in matrix["cells"])
 
         # 所属本部（人の所属）× 段階。学習者は施工本部
         pm = m["person_matrix"]
         assert pm is not None
-        pcells = {(c["section_id"], c["stage"]): c["people"] for c in pm["cells"]}
-        assert pcells[("seko", 1)] == 1
-        assert pcells[("seko", 4)] == 0
-        assert pcells[("gijutsu", 1)] == 0
-        assert all(set(c) == {"section_id", "stage", "people"} for c in pm["cells"])
+        pcells = {(c["section_id"], c["stage"]): c for c in pm["cells"]}
+        assert pcells[("seko", 1)]["people"] is None and pcells[("seko", 1)]["suppressed"] is True
+        assert pcells[("seko", 4)]["people"] == 0 and pcells[("seko", 4)]["suppressed"] is False
+        assert pcells[("gijutsu", 1)]["people"] == 0 and pcells[("gijutsu", 1)]["suppressed"] is False
+        assert "3名未満" in m["person_matrix_note"]
+        assert all(set(c) == {"section_id", "stage", "people", "suppressed"} for c in pm["cells"])
     finally:
         os.environ.pop("MSCB_MAP_MIN_PEOPLE", None)
         os.environ.pop("MSCB_MAP_DUMMY_ENABLED", None)
