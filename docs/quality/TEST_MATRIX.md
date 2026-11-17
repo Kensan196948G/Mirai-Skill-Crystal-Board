@@ -103,6 +103,9 @@
 | 盤・戦い・規則・導きの線の対応表・試験用の人物 | `tests/data_quality/test_seed_data.py`（13件） | PASS | 番号のつながり、値の範囲、架空の人物（`.example.invalid`） |
 | 「学ぶこと」の欠け | `test_empty_learn_does_not_grow` | PASS（Warning 33件） | 元のサンプルに文がない。AI-08 の下書き→専門者の承認で埋める予定 |
 | 見取り図の仮データ | `test_demo_lights_and_map_reference_board` | PASS | 盤にない結晶はサンプル由来で、取り込みで読み飛ばす |
+| 管理・営業の技の内容（提案） | `tests/data_quality/test_proposal_content.py` | PASS | 提案。まだ盤・DB に入れない。番号・段階・前提を検査 |
+| 全69件の段階と前提（提案） | `tests/data_quality/test_all_stages_proposal.py` | PASS | 21件のパイロットと48件の提案を合わせて69件。専門者確認待ち |
+| 管理・営業の戦いと認定者・上司（提案） | `tests/data_quality/test_proposal_battles.py`（7件） | PASS | 提案。技6・構え3・4分野の認定者を検査。まだ盤・DB に入れない |
 
 ## 6. 高リスクで未検証のもの（見える化）
 
