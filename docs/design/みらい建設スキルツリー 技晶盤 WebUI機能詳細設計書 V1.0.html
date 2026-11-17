@@ -67,10 +67,11 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:12px;font-si
 </style></head><body>
 <header class="cover"><div class="in"><p class="pj">みらい建設スキルツリー「技晶盤」　Mirai-Skill-Crystal-Board</p>
 <h1>WebUI機能詳細設計書<small>V1.0</small></h1><p class="sub">技晶盤 ファンタジー版 オフラインサンプル V2.0 の画面を100％適用する前提で、画面の区画、見た目の決まり、画面ごとの表示と操作、戦いの画面、演出と音、通信の状態を設計する。</p>
-<dl><div><dt>プロジェクト</dt><dd>みらい建設スキルツリー「技晶盤」</dd></div><div><dt>レポジトリ</dt><dd>Mirai-Skill-Crystal-Board（MSCB）</dd></div><div><dt>文書番号</dt><dd>MSCB-UI-001</dd></div><div><dt>版・日付</dt><dd>V1.0　2026年11月12日</dd></div><div><dt>読み手</dt><dd>AX WG（技術者、経営企画、システム開発）</dd></div><div><dt>前の工程</dt><dd>詳細仕様書 MSCB-SPC-001、詳細設計書 MSCB-DD-001</dd></div><div><dt>次の工程</dt><dd>画面の実装（web）</dd></div></dl>
+<dl><div><dt>プロジェクト</dt><dd>みらい建設スキルツリー「技晶盤」</dd></div><div><dt>レポジトリ</dt><dd>Mirai-Skill-Crystal-Board（MSCB）</dd></div><div><dt>文書番号</dt><dd>MSCB-UI-001</dd></div><div><dt>版・日付</dt><dd>V1.0　2026年11月12日（追補 2026-11-17）</dd></div><div><dt>読み手</dt><dd>AX WG（技術者、経営企画、システム開発）</dd></div><div><dt>前の工程</dt><dd>詳細仕様書 MSCB-SPC-001、詳細設計書 MSCB-DD-001</dd></div><div><dt>次の工程</dt><dd>画面の実装（web）</dd></div></dl>
 <div class="set" aria-label="文書の一覧"><a href="みらい建設スキルツリー 技晶盤 要件定義書 V1.0.html">要件定義書</a><a href="みらい建設スキルツリー 技晶盤 詳細仕様書 V1.0.html">詳細仕様書</a><a href="みらい建設スキルツリー 技晶盤 詳細設計書 V1.0.html">詳細設計書</a><a href="みらい建設スキルツリー 技晶盤 AI機能詳細設計書 V1.0.html">AI機能詳細設計書</a><span>WebUI機能詳細設計書</span></div></div></header>
-<div class="wrap"><nav class="toc" aria-label="目次"><button class="tocbtn" aria-expanded="false">開く</button><b>目次</b><ol><li><a href="#c1"><i>1</i><span>方針</span></a></li><li><a href="#c2"><i>2</i><span>画面の構成</span></a></li><li><a href="#c3"><i>3</i><span>見た目の決まり</span></a></li><li><a href="#c4"><i>4</i><span>役割と視点</span></a></li><li><a href="#c5"><i>5</i><span>盤</span></a></li><li><a href="#c6"><i>6</i><span>書（パネル）</span></a></li><li><a href="#c7"><i>7</i><span>画面ごとの設計</span></a></li><li><a href="#c8"><i>8</i><span>戦いの画面</span></a></li><li><a href="#c9"><i>9</i><span>追加する画面</span></a></li><li><a href="#c10"><i>10</i><span>演出と音</span></a></li><li><a href="#c11"><i>11</i><span>状態と通信</span></a></li><li><a href="#c12"><i>12</i><span>端末に残すもの</span></a></li><li><a href="#c13"><i>13</i><span>使いやすさへの配慮</span></a></li><li><a href="#c14"><i>14</i><span>サンプルとの対応</span></a></li><li><a href="#c15"><i>15</i><span>確かめ方</span></a></li><li><a href="#c16"><i>16</i><span>未決事項</span></a></li></ol></nav>
+<div class="wrap"><nav class="toc" aria-label="目次"><button class="tocbtn" aria-expanded="false">開く</button><b>目次</b><ol><li><a href="#c1"><i>1</i><span>方針</span></a></li><li><a href="#c2"><i>2</i><span>画面の構成</span></a></li><li><a href="#c3"><i>3</i><span>見た目の決まり</span></a></li><li><a href="#c4"><i>4</i><span>役割と視点</span></a></li><li><a href="#c5"><i>5</i><span>盤</span></a></li><li><a href="#c6"><i>6</i><span>書（パネル）</span></a></li><li><a href="#c7"><i>7</i><span>画面ごとの設計</span></a></li><li><a href="#c8"><i>8</i><span>戦いの画面</span></a></li><li><a href="#c9"><i>9</i><span>追加する画面</span></a></li><li><a href="#c10"><i>10</i><span>演出と音</span></a></li><li><a href="#c11"><i>11</i><span>状態と通信</span></a></li><li><a href="#c12"><i>12</i><span>端末に残すもの</span></a></li><li><a href="#c13"><i>13</i><span>使いやすさへの配慮</span></a></li><li><a href="#c14"><i>14</i><span>サンプルとの対応</span></a></li><li><a href="#c15"><i>15</i><span>確かめ方</span></a></li><li><a href="#c16"><i>16</i><span>未決事項</span></a></li><li><a href="#sup"><i>追</i><span>追補（2026-11-17）</span></a></li></ol></nav>
 <main><div class="lead"><h2>この文書の要点</h2><ul><li><b>サンプル V2.0 の画面が正</b>。配置、色、書体、部品の形、言葉、動き、音を、そのまま使う。値は、この文書の3章と10章に写した。</li><li>「100％適用」は、<b>サンプルにある14の画面（盤と、13の書・戦いの画面）と部品を、1つも落とさず、見た目を変えずに使う</b>こと。変えるのは、データの出どころ（端末の中 → api）だけ。</li><li>サンプルが1人で3役を体験するために省いた手順は、本番の規則に<b>置き換える（6か所）</b>。見た目は変えない。14章に一覧がある。</li><li>サンプルにない画面（同意、実績の申請、案の確認、管理、誤りの報告、設定）は、<b>サンプルと同じ部品だけ</b>でつくる（6画面）。</li><li>実装は、サンプルの描画の処理を部品に分けて移す。<b>同じデータを入れたとき、サンプルと同じ絵になること</b>を、重ねて比べて確かめる。</li></ul></div>
+<div class="call note"><b>2026-11-17 の追補</b><p>本部タブ・技術段階・見取り図の画面を、末尾の <a href="#sup">追補</a> にまとめた。本文と追補が食い違うときは、追補を正とする。</p></div>
 <section id="c1"><h2><span class="no">1</span>方針</h2>
 <h3><span class="no">1.1</span>100％適用の意味</h3>
 <div class="tw"><table><thead><tr><th>区分</th><th>内容</th><th>数</th></tr></thead><tbody><tr><td class=""><span class="pill ok">同じ</span> そのまま使う</td><td class="">画面の区画、色、書体、部品の形、言葉づかい、盤の並べ方、結晶の見た目、動き、音、キー操作、幅ごとの配置</td><td class="">サンプルの14画面すべて（盤と、7章の13画面）</td></tr><tr><td class=""><span class="pill tmp">置換</span> 規則だけ置き換える</td><td class="">1人で3役を体験するための近道。見た目は変えず、動きを本番の規則にする</td><td class="">6か所</td></tr><tr><td class=""><span class="pill ap">追加</span> 同じ部品で足す</td><td class="">サンプルにない手続きの画面</td><td class="">6画面</td></tr><tr><td class=""><span class="pill open">廃止</span> 出さない</td><td class="">「はじめに戻す」。試験用の環境にだけ残す</td><td class="">1つ</td></tr></tbody></table></div>
@@ -171,7 +172,44 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:12px;font-si
 <div class="tw"><table><thead><tr><th>番号</th><th>確かめること</th><th>方法</th></tr></thead><tbody><tr><td class="id">UT-01</td><td class="">盤の絵が、サンプルと同じ</td><td class="">サンプルと同じ盤のデータと灯を入れ、幅1320pxと390pxで画面を写し、サンプルの画面と重ねて比べる。差は、文字のにじみの範囲に収める</td></tr><tr><td class="id">UT-02</td><td class="">14の画面が、すべてある</td><td class="">盤と、画面の一覧（7章）の13画面を、1つずつ開いて写す</td></tr><tr><td class="id">UT-03</td><td class="">色と書体が、3章の値と同じ</td><td class="">画面から値を読み取り、表と比べる</td></tr><tr><td class="id">UT-04</td><td class="">置き換えた6か所が、本番の規則で動く</td><td class="">役割ごとに、通しの試験で確かめる</td></tr><tr><td class="id">UT-05</td><td class="">勝っただけでは、灯の演出が出ない</td><td class="">勝ったあと、結晶の見た目が変わらないこと。認定のあとに変わること</td></tr><tr><td class="id">UT-06</td><td class="">幅390pxで、横にはみ出さない。書が下半分に重なる</td><td class="">画面を写して確かめる</td></tr><tr><td class="id">UT-07</td><td class="">キーボードだけで、戦いから申請まで進める</td><td class="">通しの試験</td></tr><tr><td class="id">UT-08</td><td class="">動きを抑える設定で、明滅と揺れが止まる</td><td class="">設定を変えて、画面を写す</td></tr><tr><td class="id">UT-09</td><td class="">画面が、外部から何も読み込まない</td><td class="">通信を記録し、入口以外への要求がないこと</td></tr><tr><td class="id">UT-10</td><td class="">つながらないとき、入力が消えない</td><td class="">通信を切って、申請と入力を試す</td></tr><tr><td class="id">UT-11</td><td class="">3名に使ってもらう</td><td class="">実証実験で、迷った場所と、続けて使いたいかを聞く</td></tr></tbody></table></div>
 </section><section id="c16"><h2><span class="no">16</span>未決事項</h2>
 <div class="tw"><table><thead><tr><th>番号</th><th>項目</th><th>決める人</th></tr></thead><tbody><tr><td class="id">O-31</td><td class="">音のはじめの値（入か、切か）（O-07）</td><td class="">AX WG</td></tr><tr><td class="id">O-32</td><td class="">称号を、数ではなく割合で区切るか</td><td class="">AX WG</td></tr><tr><td class="id">O-33</td><td class="">絵と音を、図形と合成音のまま進めるか、作り込むか</td><td class="">AX WG</td></tr><tr><td class="id">O-34</td><td class="">案の確認（S-22）を、ドックに足すか、認定の儀の中にまとめるか</td><td class="">専門者</td></tr><tr><td class="id">O-35</td><td class="">確認待ちの知らせを、画面の印だけにするか</td><td class="">システム開発</td></tr><tr><td class="id">O-36</td><td class="">魔物の絵の種類を、どこまで増やすか</td><td class="">専門者、AX WG</td></tr></tbody></table></div></section>
-<footer><p>みらい建設スキルツリー「技晶盤」 WebUI機能詳細設計書 V1.0（MSCB-UI-001）　AX WG 検討用　2026年11月12日</p>
+<section id="sup"><h2>追補（2026-11-17）本部タブ・技術段階・見取り図</h2>
+<p>本文 V1.0（2026-11-12）に対する追補。本文と食い違うときは、この追補を正とする。決定は <a href="../adr/0006-sections-and-person-section.md">ADR-0006</a>・<a href="../adr/0007-stage-and-prerequisite.md">ADR-0007</a>、検討は <a href="../proposals/2026-11-17-section-depth-design.md">設計メモ</a> にある。</p>
+<h3>5.5 本部タブと領域の切替</h3>
+<ul>
+<li>ヘッダーの2段目に、本部のタブを4つ置く（管理・営業・施工・技術）。</li>
+<li>選んだ本部の分野だけを盤に出す。分野がない本部を選ぶと「この本部の技はまだ盤にありません」と示す。</li>
+<li>本部タブごとに、その本部の分野がある領域（角度）だけを描く。外周の帯は、選んだ本部の色にする。</li>
+<li>既定は、分野を持つ最初の本部。タブを選ばない応答（旧い版）では、すべての分野と領域を出す。</li>
+<li>選択中の本部は、色だけでなく <code>aria-selected</code> と言葉でも示す。Tab でタブに移り、Enter か Space で切り替える。幅390pxでも、タブは隠さず押せる大きさ（44px四方を目安）にする。</li>
+</ul>
+<h3>5.6 技術段階と前提の線</h3>
+<ul>
+<li>層の名前として Lv1 基本、Lv2 専門、Lv3 高度、Lv4 深層を出す。凡例に「Lv2 専門＝一人で実施できる」を添える。</li>
+<li>技術段階がある版では、半径を段階で決める（1→210、2→330、3→450、4→570）。段階が無い版は、本文の件数按分のまま。</li>
+<li>前提の辺は常時、淡い細線で出す。結晶を選ぶと、その前後1段を濃く、ほかを減光する。色だけでなく、線の濃さと、選んだ結晶の書の文でも示す。</li>
+<li>戦いの一覧で挑めないときは、理由を文で出す（「前提「〈技名〉」の〈灯名〉の灯がともると挑める」）。</li>
+</ul>
+<h3>7.2 見取り図と戦いの追補</h3>
+<ul>
+<li>S-08 技術の見取り図に、「本部 × 段階」と「所属本部 × 段階」の2つの表を足す。セルは人数だけ。個人の名前・灯は出さない。</li>
+<li>仮データを含むときは、どちらの表も出さず、「仮データを含むときは、集計を出しません」と示す。所属本部×段階は、人に所属本部が設定されている必要がある。</li>
+<li>S-03 現場の戦いの「挑めない」に、前提の灯が足りない理由を出す（5.6）。</li>
+</ul>
+<h3>13.1 使いやすさの追補</h3>
+<ul>
+<li>本部タブはキーボードで操作でき、選択中の本部を読み上げでも示す。</li>
+<li>技術段階と前提は、色だけでなく、ラベル・線の濃淡・理由の文でも示す。</li>
+<li>見取り図の2つの表は、表の見出しと行の見出しを読み上げる。個人を特定できる形にしない。</li>
+</ul>
+<h3>15.1 確かめ方の追補</h3>
+<div class="tw"><table><thead><tr><th>番号</th><th>確かめること</th><th>方法</th></tr></thead><tbody>
+<tr><td class="id">UT-12</td><td>本部タブで、分野と領域が切り替わる</td><td>e2e「本部タブを切り替えると、盤の領域も切り替わる」、HUD の位置の e2e</td></tr>
+<tr><td class="id">UT-13</td><td>技術段階の層の名前と、前提線の濃淡</td><td><code>web/tests/layout.test.ts</code>（段階の半径）、画面を写して確認。前提線は選択の前後で写す</td></tr>
+<tr><td class="id">UT-14</td><td>見取り図の2つの集計</td><td><code>api/tests/test_map_matrix.py</code>、仮データ時の非表示を画面で確認</td></tr>
+<tr><td class="id">UT-15</td><td>挑めない理由</td><td><code>api/tests/test_battle_prereq.py</code>、画面で理由の文を確認</td></tr>
+</tbody></table></div>
+</section>
+<footer><p>みらい建設スキルツリー「技晶盤」 WebUI機能詳細設計書 V1.0（MSCB-UI-001）　AX WG 検討用　2026年11月12日（追補 2026-11-17）</p>
 <p>本書は構想段階の設計案です。<b>仮</b>と記した箇所は、判断シート V1.1 の回答で差し替えます。数値の目標は、実証実験の結果で見直します。サンプルに含まれるデータ、人物、資料名はすべて架空のものです。</p>
 <p>ほかの4つの文書へのリンクは、5つのファイルを同じフォルダーに置いたときに開けます。本資料は生成AIを活用して作成した草案です。この資料は通信を行いません。</p></footer>
 </main></div><script>
