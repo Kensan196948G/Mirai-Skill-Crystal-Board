@@ -75,7 +75,7 @@ HUD の **「反映」** は公開版を取り直します（画面を開いた�
 > 2026-11-17 の main（`d5a4368`）で、**本部のタブ、Lv1〜Lv4 の段階、前提の線、人の所属本部、見取り図の本部×段階**を加えました（DB の版 0003〜0005、すべて追加だけ）。その後 `b030b7a`〜`bfbec3b` で、**前提の灯による挑戦の制限、所属本部×段階、本部タブごとの領域の切替**、管理・営業の内容提案（専門者確認待ち）を加えました。稼働環境への反映の手順は [運用・管理手順書](docs/runbook/) の5章にあります。
 > リリースの判断の記録（[RELEASE_CRITERIA](docs/quality/RELEASE_CRITERIA.md)）は 2026-11-15 の **NOT READY** のままです。人の受入 HA-01〜05 が残っており、READY・条件付きの受け入れは人が記録します。
 > 承認の記録は [docs/approvals/](docs/approvals/)、要件ごとの状況は [docs/poc-status.md](docs/poc-status.md)、本部と段階の設計と申し送りは [docs/proposals/2026-11-17-section-depth-design.md](docs/proposals/2026-11-17-section-depth-design.md) に、管理・営業の戦いと認定者・上司の提案は [docs/proposals/2026-11-17-kanri-eigyo-battles.md](docs/proposals/2026-11-17-kanri-eigyo-battles.md) にあります。
-> 2026-11-18 に、**スフィア盤（部門＝角度・深さ＝下の層）、技の複数部門への共有、前提の灯による点灯の制限、技術継承（あと何年で途絶えるか）、スフィアシート（個人のスキル管理台帳）、「反映」**を加えました（DB の版 0006、追加だけ）。設計と未決は [docs/proposals/2026-11-18-sphere-and-succession.md](docs/proposals/2026-11-18-sphere-and-succession.md) にあります。**評価への利用は未決**（§5 の1）で、いまは本人の成長と人数の集計までです。
+> 2026-11-18 に、**スフィア盤（部門＝角度・深さ＝下の層）、技の複数部門への共有、前提の灯による点灯の制限、技術継承（あと何年で途絶えるか）、スフィアシート（個人のスキル管理台帳）、「反映」**を加えました（DB の版 0006、追加だけ）。設計と未決は [docs/proposals/2026-11-18-sphere-and-succession.md](docs/proposals/2026-11-18-sphere-and-succession.md) にあります。**評価への利用はしないと決定**（2026-11-18、§5.1）。本人の成長と人数の集計までで、上司・経営が個人のシートを見る機能はありません。
 
 <p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
