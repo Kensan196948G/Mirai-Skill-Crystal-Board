@@ -135,3 +135,23 @@ PR ごとの CI と独立レビュー（pr-verifier）の判定は、各 PR の�
 - 観測したのは配備後の約2分で、継続的な健全性を保証するものではない。
 - 戻し方: `deploy/native/deploy.sh --rollback`（`0a53288` へ。DB は `0005` のままで戻せる）。
 - リリースの判断（6章）は **NOT READY** のまま。今回の配備は試用環境の更新であって、判定を変えるものではない。
+
+## 10. 配備と段階の版の公開（2026-11-18・スフィア盤、視点の回転）
+
+対象: main `5f25797`（#49 スフィア盤・共有技・点灯の前提ゲート・技術継承・スフィアシート）と `1dbf830`（#50 スフィアの視点の回転）。環境: 試用環境（`MSCB_ENV=preview`、`skill-crystal.mirai-dx-platform.com`）。配備は持ち主が `deploy/native/deploy.sh` を実行（2回）。
+
+| ID | 確認 | 結果 | 時点（JST） |
+|---|---|---|---|
+| EV-DEPLOY-4 | `deploy/native/deploy.sh 5f25797` → `deploy/native/deploy.sh 1dbf830` | どちらも `deployed <sha>…`。`current` は `1dbf830`、`previous` は `5f25797`（戻し先） | 16:20 |
+| EV-DB-3 | 試用環境の DB | migration `0006`（`crystal_section` と `person.career_horizon_years`。追加だけ）が、配備時の `alembic upgrade head` で適用 | 16:20 |
+| EV-HEALTH-3 | 内側の `GET /healthz` | 200、`{"status":"ok","board_version":3}`（公開前は 2） | 16:29 |
+| EV-UNIT-3 | `systemctl --user` | `mscb-api` active（起動 16:20:37、NRestarts 0）、`mscb-worker.timer`・`mscb-backup.timer` active | 16:29 |
+| EV-ASSET-2 | 配信中の `index.html` と JS の束 | `assets/index-Bbi55pj0.js`（sha256 の先頭 `376b9929c2a3400b`）。束の中に「視点を戻す」「矢印キーでも回せます」「スフィアシート」「技術継承」「専門性の深まり」を含む | 16:29 |
+| EV-PUBLISH-1 | 段階の版 3 の公開 | 持ち主の指示により、Access にログインした持ち主の画面を Agent が Playwright で操作。版 3 は draft → pending → approved → published、`board_version` が 3 に | 16:27〜16:28 |
+| EV-UI-1 | 公開後の実画面（同じセッション） | Lv1「型枠の構成と部材名称」を選ぶと、Lv2「支保工の荷重の流れ」「せき板と締付け金物の選定」「型枠の組立と精度管理」が下の層に出る。Lv2 を選ぶと結晶の書に「前提の技」（Lv1 基本・灯 3 / 4・✓ 満たしている）が出る | 16:28 |
+
+- **方針からの例外（記録）**: これまで「Agent は人のアカウントを借りない」としてきた。今回は持ち主が「Playwright で対応」と明示し、ワンタイム PIN を持ち主から受け取って、持ち主のアカウントの画面を Agent が操作した。**公開するという判断は持ち主のもの**で、操作だけを代行した。同じ扱いを既定にしない（次回も、持ち主の明示の指示と PIN の受け渡しを要する）。
+- ログインは Cloudflare Access の One-time PIN。Agent は持ち主のメールを受け取れないため、PIN は持ち主から聞いた。セッションは Agent の Playwright の中だけにあり、持ち主のブラウザには残していない。
+- 戻し方: 画面は `deploy/native/deploy.sh --rollback`（`5f25797` へ）。**版 3 の公開は DB の状態**なので配備の戻しでは戻らない。盤を前の版に戻すときは「管理」→「盤の版」→「版 2 に戻す」（新しい版として記録される）。
+- 段階を持つのは 21 技（型枠・支保工 11＋コンクリート施工 10）。残り 48 技は Lv1 に置かれる（専門者確認待ち）。
+- 観測したのは配備後の約9分で、継続的な健全性を保証するものではない。

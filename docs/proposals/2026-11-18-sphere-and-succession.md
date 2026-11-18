@@ -130,6 +130,7 @@ ALTER TABLE person ADD COLUMN career_horizon_years smallint
 
 ## 8. 申し送り
 
+- 2026-11-18 に、試用環境へ `5f25797`→`1dbf830` を配備し、**段階の版 3（21技）を公開**した（公開は持ち主の指示により、持ち主の画面を Playwright で操作して代行。記録は `docs/quality/TEST_EVIDENCE.md` §10）。
 - 試用環境への反映は人の操作（`deploy/native/deploy.sh <commit>` で alembic 0006 が当たる）。反映後、`load-shared-skills` は任意（共有の指定を入れるとき）、段階の版は下書きのままなので、見たい場合は画面で承認・公開する。
 - 新規の結晶（ビジネスマナー等）は作っていない。共有の仕組みだけを入れ、技の内容は専門者の確認後に足す。
 - 管理・営業の技、残り48件の段階、評価への利用は未決（§5）。
