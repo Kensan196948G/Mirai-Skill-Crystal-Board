@@ -1,8 +1,9 @@
-"""自分（同意・登録項目・設定・公開の設定）、師匠を探す、技術の見取り図、管理（役割・認定者・操作ログ・AIの停止・誤りの報告）。"""
+"""自分（同意・登録項目・設定・公開の設定）、師匠を探す、技術の見取り図、スフィアシート、技術継承、管理（役割・認定者・操作ログ・AIの停止・誤りの報告）。"""
 
 from __future__ import annotations
 
 import unicodedata
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
@@ -10,6 +11,7 @@ from sqlalchemy import Connection
 
 from . import audit
 from .board import latest_published, rule, snapshot
+from .cert import KIND_FOR_LIGHT, LIGHT_NAMES
 from .config import get_settings
 from .db import execute, row, rows, scalar
 from .errors import conflict, invalid, not_found
@@ -28,7 +30,11 @@ def _iso(v: datetime | None) -> str | None:
 
 
 def me(conn: Connection, person_id: str, roles: frozenset[str], consent_ok: bool) -> dict[str, Any]:
-    p = row(conn, "SELECT display_name, dept, section_id FROM person WHERE id = :i", i=person_id)
+    p = row(
+        conn,
+        "SELECT display_name, dept, section_id, career_horizon_years FROM person WHERE id = :i",
+        i=person_id,
+    )
     st = row(conn, "SELECT sound, reduce_motion, use_focus FROM user_settings WHERE person_id = :i", i=person_id)
     latest = scalar(conn, "SELECT max(version) FROM consent_text")
     out: dict[str, Any] = {
@@ -42,7 +48,13 @@ def me(conn: Connection, person_id: str, roles: frozenset[str], consent_ok: bool
         "settings": st or {"sound": rule(conn, "defaults")["sound"], "reduce_motion": False, "use_focus": True},
     }
     if "learner" in roles and consent_ok:
-        out["profile"] = row(conn, "SELECT major, sites, years FROM self_profile WHERE person_id = :i", i=person_id)
+        prof = row(conn, "SELECT major, sites, years FROM self_profile WHERE person_id = :i", i=person_id)
+        # あと何年この仕事を続けるかは、本人の申告として person に持つ（決定 2026-11-18）。
+        # 未入力でも profile の形は変えない（null を返す）
+        out["profile"] = {
+            **(prof or {"major": None, "sites": None, "years": None}),
+            "horizon_years": (p["career_horizon_years"] if p else None),
+        }
     return out
 
 
@@ -71,10 +83,13 @@ def put_profile(conn: Connection, person_id: str, body: dict[str, Any]) -> None:
     major = str(body.get("major") or "").strip() or None
     sites = as_int(body["sites"], -1_000_000, 1_000_000) if body.get("sites") not in (None, "") else None
     years = as_int(body["years"], -1_000_000, 1_000_000) if body.get("years") not in (None, "") else None
+    # あと何年この仕事を続けるか（0〜60。決めていなければ null）。本人の申告として person に書く
+    horizon = as_int(body["horizon_years"], -1_000_000, 1_000_000) if body.get("horizon_years") not in (None, "") else None
     if (
         (major and len(major) > 100)
         or (sites is not None and not 0 <= sites <= 1000)
         or (years is not None and not 0 <= years <= 80)
+        or (horizon is not None and not 0 <= horizon <= 60)
     ):
         raise invalid()
     execute(
@@ -86,7 +101,10 @@ def put_profile(conn: Connection, person_id: str, body: dict[str, Any]) -> None:
         s=sites,
         y=years,
     )
-    audit.write(conn, "person", person_id, "profile.write", {})
+    # horizon_years を送らなかったときは、いまの申告を消さない（古い画面からの保存で消えないように）
+    if "horizon_years" in body:
+        execute(conn, "UPDATE person SET career_horizon_years = :h WHERE id = :p", h=horizon, p=person_id)
+    audit.write(conn, "person", person_id, "profile.write", {"horizon_years": horizon} if "horizon_years" in body else {})
 
 
 def put_settings(conn: Connection, person_id: str, body: dict[str, Any]) -> dict[str, Any]:
@@ -356,6 +374,329 @@ def map_view(conn: Connection) -> dict[str, Any]:
         "matrix_note": matrix_note,
         "person_matrix": person_matrix,
         "person_matrix_note": person_matrix_note,
+    }
+
+
+# ===== スフィアシート（個人のノウハウブック）と技術継承（決定 2026-11-18） =====
+
+# 継承の区分の言葉と、並べる順（重い順）。画面の絞り込みにも同じ言葉を使う
+SUCCESSION_LABELS = {
+    "none": "すでに途絶",
+    "solo": "特定の1名に依存",
+    "no_teacher": "教えられる人がいない",
+    "soon": "5年以内に途絶",
+    "ok": "保有",
+}
+RISK_ORDER = {"none": 0, "solo": 1, "no_teacher": 2, "soon": 3, "ok": 4}
+SOLO_NOTE = "1名だけが持っています。年数は出しません。"
+HORIZON_MISSING_NOTE = "引退までの年数が未入力です。"
+STAGE_NOTICE = "段階（Lv）と前提は、まだ公開されていません。公開されると、前提の充足と次に取る灯が出ます。"
+
+
+@dataclass(frozen=True)
+class SectionMap:
+    """本部の並びと、分野・技の所属。技の所属は「分野の所属」に「技そのものの所属」を足したもの。"""
+
+    sections: list[dict[str, Any]]
+    order: dict[str, int]
+    by_field: dict[str, list[str]]
+    primary: dict[str, str]
+    extra: dict[str, list[str]]
+
+    def of(self, crystal_id: str, field_id: str | None) -> list[str]:
+        ids = list(self.by_field.get(field_id or "", []))
+        ids += [sid for sid in self.extra.get(crystal_id, []) if sid not in ids]
+        return sorted(ids, key=lambda sid: self.order.get(sid, 0))
+
+
+def _section_map(conn: Connection) -> SectionMap:
+    sections = rows(conn, "SELECT id, name, color, sort FROM section ORDER BY sort, id")
+    order = {str(s["id"]): i for i, s in enumerate(sections)}
+    by_field: dict[str, list[str]] = {}
+    primary: dict[str, str] = {}
+    for r in rows(conn, "SELECT field_id, section_id, is_primary FROM field_section"):
+        by_field.setdefault(str(r["field_id"]), []).append(str(r["section_id"]))
+        if r["is_primary"]:
+            primary[str(r["field_id"])] = str(r["section_id"])
+    extra: dict[str, list[str]] = {}
+    for r in rows(conn, "SELECT crystal_id, section_id FROM crystal_section"):
+        extra.setdefault(str(r["crystal_id"]), []).append(str(r["section_id"]))
+    for ids in (*by_field.values(), *extra.values()):
+        ids.sort(key=lambda sid: order.get(sid, 0))
+    return SectionMap(sections=sections, order=order, by_field=by_field, primary=primary, extra=extra)
+
+
+def _light_stats(conn: Connection, crystal_ids: list[str]) -> dict[str, dict[str, Any]]:
+    """技ごとの人数と、一人でできる人の引退までの年数（v_map_population の実データだけ。個人は返さない）。
+
+    保有者（holders）は灯 1 以上、一人でできる人（doers）は灯 2 以上、教えられる人（teachers）は灯 4。
+    horizons は doers の申告（未入力は None）。仮データ（map_dummy）は数えない。
+    """
+    out: dict[str, dict[str, Any]] = {}
+    if not crystal_ids:
+        return out
+    for r in rows(
+        conn,
+        "SELECT l.crystal_id AS crystal_id, l.learner_id AS person_id, l.level AS level, "
+        "p.career_horizon_years AS horizon FROM v_light_level l "
+        "JOIN v_map_population pop ON pop.person_id = l.learner_id "
+        "JOIN person p ON p.id = l.learner_id WHERE l.crystal_id = ANY(:ids)",
+        ids=crystal_ids,
+    ):
+        d = out.setdefault(str(r["crystal_id"]), {"holders": 0, "doers": 0, "teachers": 0, "horizons": [], "people": set()})
+        lv = int(r["level"] or 0)
+        if lv >= 1:
+            d["holders"] += 1
+            d["people"].add(str(r["person_id"]))
+        if lv >= 2:
+            d["doers"] += 1
+            d["horizons"].append(None if r["horizon"] is None else int(r["horizon"]))
+        if lv == 4:
+            d["teachers"] += 1
+    return out
+
+
+def succession_risk(holders: int, teachers: int, horizons: list[int | None]) -> dict[str, Any]:
+    """あと何年で途絶えるかと区分を、決められた規則だけで決める（推測で埋めない）。
+
+    - 保有者 0 名 → すでに途絶（0 年）
+    - 保有者 1 名 → 特定の1名に依存。年数は出さない（個人が分かるため）
+    - 教えられる人 0 名 → 教えられる人がいない（一人でできる人の申告があれば年数は出す）
+    - それ以外 → 5 年以内なら「5年以内に途絶」、それより先なら「保有」
+    一人でできる人の申告に未入力が 1 つでもあれば、年数は出さない（全員が入力済みのときだけ出す）。
+    """
+    if holders <= 0:
+        return {"years": 0, "risk": "none", "note": ""}
+    if holders == 1:
+        return {"years": None, "risk": "solo", "note": SOLO_NOTE}
+    missing = any(h is None for h in horizons)
+    years = None if missing or not horizons else min(h for h in horizons if h is not None)
+    note = HORIZON_MISSING_NOTE if missing else ""
+    if teachers <= 0:
+        return {"years": years, "risk": "no_teacher", "note": note}
+    return {"years": years, "risk": ("soon" if years is not None and years <= 5 else "ok"), "note": note}
+
+
+def _crystal_meta(conn: Connection) -> dict[str, dict[str, Any]]:
+    """結晶の名前・分野（と並び順）。分野の並びは、スフィアシートの行の順に使う。"""
+    return {
+        str(r["id"]): r
+        for r in rows(
+            conn,
+            "SELECT c.id, c.name, c.sort, c.field_id, f.name AS field_name, f.sort AS field_sort "
+            "FROM crystal c JOIN field f ON f.id = c.field_id",
+        )
+    }
+
+
+def succession_view(conn: Connection) -> dict[str, Any]:
+    """技術継承。人数だけを返し、個人の名前・灯は返さない（仮データを含むときは年数を出さない）。"""
+    s = get_settings()
+    snap, _ = snapshot(conn, latest_published(conn))
+    sm = _section_map(conn)
+    meta = _crystal_meta(conn)
+    visible = sorted(cid for cid, state in snap.items.items() if state in ("normal", "fading") and cid in meta)
+    population = int(scalar(conn, "SELECT count(*) FROM v_map_population") or 0)
+    # 人数が下限に満たないときの扱いは、既存の見取り図（map_view）と同じ流儀にする
+    if population < max(s.map_min_people, 1) and not s.map_dummy_enabled:
+        return {
+            "available": False,
+            "includes_dummy": False,
+            "notice": "集計できる人数に達していません。",
+            "labels": SUCCESSION_LABELS,
+            "summary": {k: 0 for k in (*SUCCESSION_LABELS, "within_5y")},
+            "items": [],
+        }
+    includes_dummy = population < max(s.map_min_people, 1)
+    prereq_ids = sorted({p for cid in visible for p in snap.requires.get(cid, [])})
+    stats = _light_stats(conn, sorted(set(visible) | set(prereq_ids)))
+    empty: dict[str, Any] = {"holders": 0, "doers": 0, "teachers": 0, "horizons": [], "people": set()}
+    items = []
+    for cid in visible:
+        st = stats.get(cid) or empty
+        risk = succession_risk(int(st["holders"]), int(st["teachers"]), list(st["horizons"]))
+        # 後継: 前提のどれかに灯 1 以上があり、本人はこの技の灯が 0 の人（重複なし）
+        inheritors: set[str] = set()
+        for p in snap.requires.get(cid, []):
+            ahead: set[str] = (stats.get(p) or empty)["people"]
+            inheritors |= ahead - st["people"]
+        items.append(
+            {
+                "crystal_id": cid,
+                "name": meta[cid]["name"],
+                "field_name": meta[cid]["field_name"],
+                "section_ids": sm.of(cid, str(meta[cid]["field_id"])),
+                "holders": int(st["holders"]),
+                "doers": int(st["doers"]),
+                "teachers": int(st["teachers"]),
+                "successors": len(inheritors),
+                "with_horizon": sum(1 for h in st["horizons"] if h is not None),
+                # 仮の人生の年数を作らない（仮データを含むときは年数を出さない）
+                "years_to_extinction": None if includes_dummy else risk["years"],
+                "years_note": risk["note"],
+                "risk": risk["risk"],
+            }
+        )
+    items.sort(
+        key=lambda x: (
+            RISK_ORDER.get(x["risk"], 99),
+            x["years_to_extinction"] if x["years_to_extinction"] is not None else 10**6,
+            x["field_name"],
+            x["name"],
+        )
+    )
+    summary: dict[str, int] = {k: sum(1 for i in items if i["risk"] == k) for k in SUCCESSION_LABELS}
+    # 危険度を問わず、あと 5 年以内に途絶える技の数（「5年以内に途絶」の区分より広い）
+    summary["within_5y"] = sum(1 for i in items if i["years_to_extinction"] is not None and i["years_to_extinction"] <= 5)
+    return {
+        "available": True,
+        "includes_dummy": includes_dummy,
+        "notice": "仮データを含むため、年数は出しません。" if includes_dummy else "",
+        "labels": SUCCESSION_LABELS,
+        "summary": summary,
+        "items": items,
+    }
+
+
+def sphere(conn: Connection, person_id: str) -> dict[str, Any]:
+    """スフィアシート（個人のノウハウブック）。本人の灯と履歴だけを返す（他の人の灯・名前は出さない）。"""
+    p = row(conn, "SELECT display_name, section_id, career_horizon_years FROM person WHERE id = :i", i=person_id)
+    snap, _ = snapshot(conn, latest_published(conn))
+    sm = _section_map(conn)
+    meta = _crystal_meta(conn)
+    levels = {
+        str(r["crystal_id"]): int(r["level"])
+        for r in rows(conn, "SELECT crystal_id, level FROM v_light_level WHERE learner_id = :p", p=person_id)
+    }
+    pending = {
+        str(r["crystal_id"])
+        for r in rows(
+            conn,
+            "SELECT crystal_id FROM cert_request WHERE learner_id = :p AND status IN ('submitted','waiting')",
+            p=person_id,
+        )
+    }
+    history: dict[str, list[dict[str, Any]]] = {}
+    for r in rows(
+        conn,
+        "SELECT l.crystal_id AS crystal_id, l.light AS light, l.kind AS kind, l.certified_at AS certified_at, "
+        "q.display_name AS certified_by FROM light_record l JOIN person q ON q.id = l.certified_by "
+        "WHERE l.learner_id = :p ORDER BY l.certified_at DESC, l.id DESC",
+        p=person_id,
+    ):
+        bucket = history.setdefault(str(r["crystal_id"]), [])
+        if len(bucket) < 5:  # 1つの技は、新しい順に 5 件まで
+            bucket.append(
+                {
+                    "light": int(r["light"]),
+                    "kind": str(r["kind"]),
+                    "certified_at": _iso(r["certified_at"]) or "",
+                    "certified_by": str(r["certified_by"] or ""),
+                }
+            )
+    visible = [cid for cid, state in snap.items.items() if state in ("normal", "fading") and cid in meta]
+    prereq_ids = {p0 for cid in visible for p0 in snap.requires.get(cid, [])}
+    stats = _light_stats(conn, sorted(set(visible) | prereq_ids))
+    entries: list[dict[str, Any]] = []
+    lit = lights = solo = 0
+    staged = False
+    for cid in visible:
+        m = meta[cid]
+        light = levels.get(cid, 0)
+        stage = snap.stages.get(cid)
+        staged = staged or stage is not None
+        requires = []
+        for pid in snap.requires.get(cid, []):
+            need = snap.stages.get(pid)
+            have = levels.get(pid, 0)
+            requires.append(
+                {
+                    "id": pid,
+                    "name": str(meta[pid]["name"]) if pid in meta else pid,
+                    "stage": need,
+                    "need": need,  # 前提の段階の番号の灯が要る
+                    "have": have,
+                    "met": need is None or have >= need,
+                }
+            )
+        st = stats.get(cid) or {}
+        only_me = int(st.get("holders", 0)) == 1 and person_id in st.get("people", set())
+        years: int | None = None
+        inherit_note = ""
+        if st:
+            inheritance = succession_risk(int(st["holders"]), int(st["teachers"]), list(st["horizons"]))
+            years, inherit_note = inheritance["years"], inheritance["note"]
+        entries.append(
+            {
+                "crystal": {
+                    "id": cid,
+                    "name": m["name"],
+                    "field_id": m["field_id"],
+                    "field_name": m["field_name"],
+                    "stage": stage,
+                    "light": light,
+                    "locked": any(not r["met"] for r in requires),
+                    "requires": requires,
+                    "pending": cid in pending,
+                    "next": (
+                        None
+                        if light >= 4
+                        else {
+                            "light": light + 1,
+                            "kind": KIND_FOR_LIGHT[light + 1],
+                            "light_name": LIGHT_NAMES[light],
+                        }
+                    ),
+                    "history": history.get(cid, []),
+                    "only_me": only_me,
+                    "years_to_extinction": years,
+                    "inherit_note": inherit_note,
+                },
+                "sections": sm.of(cid, str(m["field_id"])),
+                "sort": (int(m["field_sort"]), int(m["sort"]), str(m["name"])),
+            }
+        )
+        if light >= 1:
+            lit += 1
+        lights += light
+        if only_me:
+            solo += 1
+    groups: list[dict[str, Any]] = []
+    for sec in sm.sections:
+        cs = [e for e in entries if str(sec["id"]) in e["sections"]]
+        if not cs:
+            continue  # その本部に技が無ければ、空の表は出さない
+        cs.sort(key=lambda e: e["sort"])
+        groups.append({"id": sec["id"], "name": sec["name"], "color": sec["color"], "crystals": [e["crystal"] for e in cs]})
+    # 次に取る候補: 前提がそろっていて、まだ灯が残っている技。段階→分野→名前の順（比べるための順位ではない）
+    steps = [
+        {
+            "crystal_id": e["crystal"]["id"],
+            "name": e["crystal"]["name"],
+            "light": e["crystal"]["next"]["light"],
+            "kind": e["crystal"]["next"]["kind"],
+            "light_name": e["crystal"]["next"]["light_name"],
+            "field_name": e["crystal"]["field_name"],
+            "section_id": sm.primary.get(str(e["crystal"]["field_id"])) or (e["sections"][0] if e["sections"] else ""),
+            "sort": (e["crystal"]["stage"] or 0, e["crystal"]["field_name"], e["crystal"]["name"]),
+        }
+        for e in entries
+        if not e["crystal"]["locked"] and e["crystal"]["next"] is not None
+    ]
+    steps.sort(key=lambda x: x["sort"])
+    horizon: int | None = None
+    if p is not None and p["career_horizon_years"] is not None:
+        horizon = int(p["career_horizon_years"])
+    return {
+        "person": {
+            "display_name": p["display_name"] if p else "",
+            "section_id": p["section_id"] if p else None,
+            "horizon_years": horizon,
+        },
+        "summary": {"crystals": lit, "lights": lights, "solo": solo, "sections": len(groups)},
+        "sections": groups,
+        "next_steps": [{k: v for k, v in step.items() if k != "sort"} for step in steps[:6]],
+        "notice": "" if staged else STAGE_NOTICE,
     }
 
 

@@ -184,6 +184,45 @@ def load_stage_pilot(conn: Connection, data: dict[str, Any]) -> int:
     return no
 
 
+def load_shared_skills(conn: Connection, data: dict[str, Any]) -> int:
+    """技を、分野の所属に足して別の本部にも共有する（決定 2026-11-18。既存の所属は置き換えない）。
+
+    新規の結晶は作らない。盤にない結晶・本部が指定されていたら、1件も入れずに止める
+    （番号の打ち間違いを、黙って読み飛ばさない）。同じ組は増やさない（何度実行しても同じ）。
+    """
+    pairs: list[tuple[str, str]] = []
+    raw = data.get("crystal_sections")
+    if not isinstance(raw, list) or not raw:
+        raise invalid("共有する技の指定（crystal_sections）を確かめてください。")
+    for it in raw:
+        if not isinstance(it, dict):
+            raise invalid("共有する技の指定（crystal_sections）の形を確かめてください。")
+        cid, sid = str(it.get("crystal_id") or ""), str(it.get("section_id") or "")
+        if not cid or not sid:
+            raise invalid("共有する技の指定に、結晶の番号と本部の番号を書いてください。")
+        pairs.append((cid, sid))
+    # 同じ組が並んでいても1つにする（順番は指定のまま）
+    pairs = list(dict.fromkeys(pairs))
+    missing_crystals = sorted({c for c, _ in pairs if not scalar(conn, "SELECT 1 FROM crystal WHERE id = :c", c=c)})
+    missing_sections = sorted({s for _, s in pairs if not scalar(conn, "SELECT 1 FROM section WHERE id = :s", s=s)})
+    if missing_crystals or missing_sections:
+        why = []
+        if missing_crystals:
+            why.append("技: " + ", ".join(missing_crystals))
+        if missing_sections:
+            why.append("本部: " + ", ".join(missing_sections))
+        raise invalid("盤にない技・本部が指定されています（" + " / ".join(why) + "）。")
+    for cid, sid in pairs:
+        execute(
+            conn,
+            "INSERT INTO crystal_section (crystal_id, section_id) VALUES (:c, :s) ON CONFLICT DO NOTHING",
+            c=cid,
+            s=sid,
+        )
+    audit.write(conn, "system", "mscb_ops", "board.shared_skills", {"pairs": len(pairs)})
+    return len(pairs)
+
+
 def insert_battle_def(
     conn: Connection, b: dict[str, Any], status: str, created_kind: str, confirmed_by: str | None = None
 ) -> tuple[str, int]:

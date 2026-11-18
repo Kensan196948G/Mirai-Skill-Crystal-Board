@@ -1,3 +1,4 @@
+@import './sphere.css';
 /* 色・書体・部品はサンプル V2.0 の値（WebUI機能詳細設計書 3章）。設計システムは使わない（承認 2026-11-14） */
 :root {
   --night: #070618; --deep: #0e0b2a; --plum: #17123c; --plum2: #211a52; --edge: #3a3470;
@@ -30,6 +31,10 @@ button { cursor: pointer; }
 .views button, .ib { border: 1px solid var(--edge); background: transparent; padding: 7px 13px; font-size: 14.5px; min-height: 40px; }
 .views button[aria-pressed="true"] { border-color: var(--gold); background: var(--plum2); color: var(--gold2); }
 .hud .sp { flex: 1; }
+/* 盤の見え方（スフィア / 平面）の切替 */
+.mode { display: flex; gap: 2px; }
+.mode button { border: 1px solid var(--edge); background: transparent; padding: 7px 13px; font-size: 14.5px; min-height: 40px; }
+.mode button[aria-pressed="true"] { border-color: var(--gold); background: var(--plum2); color: var(--gold2); }
 .lamp b { color: var(--gold2); }
 
 /* ===== 盤 ===== */
@@ -225,7 +230,10 @@ table.tb caption { caption-side: top; }
   .brand span, .hud .opt, .legend .lg { display: none; }
   .hud { gap: 6px; padding: 6px 8px; top: 8px; left: 8px; right: 8px; }
   .views { order: 3; width: 100%; }
-  #panel { top: auto; left: 0; right: 0; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); width: auto; height: 50vh; height: 50dvh; }
+  /* 書は画面の下半分に重ねる。ただし HUD が高くなったとき（狭い画面で操作が増えたとき）は、
+     HUD とドックのあいだに収まる高さまで縮める（縦が短い横向きでも、閉じるボタンが HUD の下に潜らない） */
+  #panel { top: auto; left: 0; right: 0; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); width: auto;
+    height: 50vh; height: min(50dvh, calc(100dvh - var(--hud-h, 56px) - 96px)); min-height: 160px; }
   .ph .x { width: 44px; height: 44px; }
   .views button, .sections button { min-height: 44px; }
   .zb button { width: 44px; height: 44px; }

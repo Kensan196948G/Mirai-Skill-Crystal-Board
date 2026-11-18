@@ -132,6 +132,12 @@ def payload(conn: Connection, no: int, learner_id: str | None) -> dict[str, Any]
             primary_section[r["field_id"]] = r["section_id"]
     for ids in field_sections.values():
         ids.sort(key=lambda sid: sec_order.get(sid, 0))
+    # 技そのものを足した本部（決定 2026-11-18）。分野の所属に追加するだけで、置き換えない
+    crystal_sections: dict[str, list[str]] = {}
+    for r in rows(conn, "SELECT crystal_id, section_id FROM crystal_section"):
+        crystal_sections.setdefault(str(r["crystal_id"]), []).append(str(r["section_id"]))
+    for ids in crystal_sections.values():
+        ids.sort(key=lambda sid: sec_order.get(sid, 0))
     crystals = {c["id"]: c for c in rows(conn, "SELECT id, field_id, sort, name, learn, origin, deep FROM crystal")}
     for cid, p in snap.new_crystals.items():
         crystals[cid] = {
@@ -187,6 +193,7 @@ def payload(conn: Connection, no: int, learner_id: str | None) -> dict[str, Any]
                         "sort": c["sort"],
                         "stage": snap.stages.get(c["id"]),
                         "requires": snap.requires.get(c["id"], []),
+                        "section_ids": crystal_sections.get(c["id"], []),
                         "light": levels.get(c["id"], 0) if learner_id else None,
                         "pending": c["id"] in pending,
                     }

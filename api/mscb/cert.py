@@ -12,7 +12,7 @@ from typing import Any
 from sqlalchemy import Connection
 
 from . import audit
-from .battle import level
+from .battle import level, prerequisite_gap
 from .board import rule, visible_state
 from .db import execute, row, rows, scalar
 from .errors import AppError, conflict, forbidden, invalid, not_found
@@ -64,6 +64,13 @@ def create(conn: Connection, learner_id: str, body: dict[str, Any]) -> dict[str,
         raise conflict("already_lit")
     if lv != light - 1:
         raise conflict("not_next_light")
+    # 前提の灯（§4.2 の決定）: 段階と前提を持つ技は、前提 P の「P の段階と同じ番号の灯」がそろうまで申請できない
+    # （決定 2026-11-18。戦いの挑戦ロックと同じ規則を、申請にも広げた）。段階・前提の無い結晶は従来どおり通す
+    gap = prerequisite_gap(conn, learner_id, crystal_id)
+    if gap is not None:
+        need = int(gap["need"])
+        light_name = LIGHT_NAMES[need - 1] if 1 <= need <= 4 else "灯"
+        raise AppError(409, "prerequisite_missing", f"前提「{gap['name']}」の{light_name}の灯がともると申請できます。")
     evidence: dict[str, Any]
     if kind == "battle":
         run_ids = body.get("run_ids") or []

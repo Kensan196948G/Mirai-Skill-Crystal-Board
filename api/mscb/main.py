@@ -170,6 +170,14 @@ def put_mentor_profile(body: dict[str, Any] = Body(...), ctx: Ctx = Depends(cons
         return people.put_mentor_profile(conn, ctx.person_id or "", body)
 
 
+@api.get("/me/sphere")
+def get_sphere(ctx: Ctx = Depends(consented)) -> dict[str, Any]:
+    """スフィアシート（自分の技の台帳）。本人の分だけを返す（決定 2026-11-18）。"""
+    ctx.require("board.read")
+    with tx() as conn:
+        return people.sphere(conn, ctx.person_id or "")
+
+
 # ===== 盤 =====
 
 
@@ -378,6 +386,14 @@ def get_map(ctx: Ctx = Depends(consented)) -> dict[str, Any]:
     ctx.require("map.read")
     with tx() as conn:
         return people.map_view(conn)
+
+
+@api.get("/map/succession")
+def get_succession(ctx: Ctx = Depends(consented)) -> dict[str, Any]:
+    """技術継承（技ごとに、あと何年で途絶えるか）。人数だけを返し、個人は出さない（決定 2026-11-18）。"""
+    ctx.require("map.read")
+    with tx() as conn:
+        return people.succession_view(conn)
 
 
 # ===== 戦いの定義の確認（AI-06 の人の確認） =====

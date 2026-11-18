@@ -9,7 +9,8 @@
    "roles": [
     "learner"
    ],
-   "section": "seko"
+   "section": "seko",
+   "horizon_years": 35
   },
   {
    "key": "m1",
@@ -34,7 +35,8 @@
      "足場"
     ]
    },
-   "section": "gijutsu"
+   "section": "gijutsu",
+   "horizon_years": 4
   },
   {
    "key": "exec",
@@ -44,7 +46,8 @@
    "roles": [
     "exec"
    ],
-   "section": "kanri"
+   "section": "kanri",
+   "horizon_years": 6
   },
   {
    "key": "m2",
@@ -66,7 +69,8 @@
     ]
    },
    "roles": [],
-   "section": "seko"
+   "section": "seko",
+   "horizon_years": 7
   },
   {
    "key": "m3",
@@ -85,7 +89,8 @@
     ]
    },
    "roles": [],
-   "section": "gijutsu"
+   "section": "gijutsu",
+   "horizon_years": 3
   },
   {
    "key": "m4",
@@ -106,7 +111,8 @@
     ]
    },
    "roles": [],
-   "section": "gijutsu"
+   "section": "gijutsu",
+   "horizon_years": 11
   },
   {
    "key": "m5",
@@ -126,7 +132,8 @@
     ]
    },
    "roles": [],
-   "section": "gijutsu"
+   "section": "gijutsu",
+   "horizon_years": 19
   },
   {
    "key": "m6",
@@ -147,7 +154,8 @@
     ]
    },
    "roles": [],
-   "section": "seko"
+   "section": "seko",
+   "horizon_years": 9
   },
   {
    "key": "m7",
@@ -167,7 +175,8 @@
     ]
    },
    "roles": [],
-   "section": "seko"
+   "section": "seko",
+   "horizon_years": 6
   }
  ],
  "certifiers": [

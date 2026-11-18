@@ -15,9 +15,24 @@ const token = (who: string): string => {
 };
 const shots = process.env.MSCB_E2E_SHOTS;
 
-async function as(browser: Browser, who: string, viewport = { width: 1320, height: 820 }): Promise<{ ctx: BrowserContext; page: Page }> {
+/** 盤の見え方は端末に残す（既定はスフィア）。2次元の盤を見る試験は、平面に固定してから開く */
+type BoardMode = 'sphere' | 'flat';
+
+async function as(
+  browser: Browser,
+  who: string,
+  viewport = { width: 1320, height: 820 },
+  mode: BoardMode = 'flat',
+): Promise<{ ctx: BrowserContext; page: Page }> {
   const ctx = await browser.newContext({ extraHTTPHeaders: { 'Cf-Access-Jwt-Assertion': token(who) }, viewport });
   const page = await ctx.newPage();
+  await page.addInitScript((m: string) => {
+    try {
+      localStorage.setItem('mscb-board-mode', m);
+    } catch {
+      /* 端末に残せないときは、既定の見え方で動く */
+    }
+  }, mode);
   return { ctx, page };
 }
 
@@ -26,6 +41,14 @@ async function consent(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: '技晶盤を使う前に' })).toBeVisible();
   await expect(page.getByText('順位づけや人事評価には使いません。')).toBeVisible();
   await page.getByRole('button', { name: '同意して、盤をひらく' }).click();
+  await expect(page.locator('#board .cr').first()).toBeVisible();
+}
+
+/** 盤を開く。同意がまだなら同意する（前の試験で同意済みのこともある） */
+async function openBoard(page: Page): Promise<void> {
+  await page.goto('/');
+  const agree = page.getByRole('button', { name: '同意して、盤をひらく' });
+  if (await agree.isVisible().catch(() => false)) await agree.click();
   await expect(page.locator('#board .cr').first()).toBeVisible();
 }
 
@@ -398,4 +421,101 @@ test('本部タブを切り替えると、盤の領域も切り替わる', async
   await expect.poll(async () => (await labels()).length).toBe(0);
   await expect(page.getByText('この本部の技はまだ盤にありません')).toBeVisible();
   await ctx.close();
+});
+
+test('スフィア盤は4つの部門を出し、同じ技が2つの部門に出る（共有）', async ({ browser }) => {
+  // 面＝部門（角度）、深さ＝下の層。同じ技を複数の部門が持ってよい（2026-11-18 の要件）。
+  // data/board/shared_skills.json が kotei-* を施工本部の技として管理本部にも足している。
+  const { ctx, page } = await as(browser, 'learner', undefined, 'sphere');
+  await openBoard(page);
+  await expect(page.getByRole('group', { name: '盤の見え方' }).getByRole('button', { name: 'スフィア' }))
+    .toHaveAttribute('aria-pressed', 'true');
+  const labels = await page.locator('#board .sector-label').allTextContents();
+  expect([...labels].sort()).toEqual(['管理本部', '技術本部', '施工本部', '営業本部'].sort());
+  // 共有された技は、施工本部と管理本部の両方の扇形に出る（同じ data-id が 2 つ）
+  await expect(page.locator('#board .cr[data-id="kotei-1"]')).toHaveCount(2);
+  await expect(page.locator('#board .depth-arrow-label')).toContainText('専門性の深まり');
+  // 層の名前（Lv1 基本〜）
+  await expect(page.locator('#board .layer-label').first()).toContainText('Lv1 基本');
+  // 平面の盤に戻せる（同じ結晶が 1 つになる）
+  await page.getByRole('group', { name: '盤の見え方' }).getByRole('button', { name: '平面' }).click();
+  await expect(page.locator('#board .sector-label')).toHaveCount(0);
+  await expect(page.locator('#board .area-label').first()).toBeVisible();
+  await expect(page.locator('#board .cr[data-id="kotei-1"]')).toHaveCount(1); // 施工本部のタブでは 1 つ
+  await ctx.close();
+});
+
+test('「反映」で最新の盤を読み直せる', async ({ browser }) => {
+  // リアルタイムの代わり。押すと公開版を取り直す（2026-11-18 の決定 7）
+  const { ctx, page } = await as(browser, 'learner');
+  await openBoard(page);
+  await page.getByRole('button', { name: '反映' }).click();
+  await expect(page.locator('#toast')).toContainText('にしました');
+  await expect(page.locator('#board .cr').first()).toBeVisible();
+  await ctx.close();
+});
+
+test('スフィア盤: 段階の版を公開すると、選んだ Lv1 の技から Lv2 の枝が開く', async ({ browser }) => {
+  // 段階と前提は下書きとして入る（load-stage-pilot）。承認・公開は人の役割で行う（AIは公開しない）。
+  // ここは受入試験の前提づくりとして、専門者・経営・管理者のトークンで、画面と同じ順に公開する。
+  const M = await as(browser, 'm1'); // 専門者・管理者
+  const E = await as(browser, 'exec'); // 経営・WG
+  const write = { headers: { 'X-MSCB-Request': '1', 'Content-Type': 'application/json' } };
+  const versions = (await (await M.page.request.get('/api/v1/board/versions')).json()) as
+    { no: number; status: string }[];
+  const draft = versions.find((v) => v.status === 'draft');
+  expect(draft, '段階の下書き（load-stage-pilot）があること').toBeTruthy();
+  const no = draft!.no;
+  expect((await M.page.request.post(`/api/v1/board/changes/${no}/submit`, write)).ok()).toBeTruthy();
+  expect((await E.page.request.post(`/api/v1/board/versions/${no}/approve`, write)).ok()).toBeTruthy();
+  expect((await M.page.request.post(`/api/v1/board/versions/${no}/publish`, write)).ok()).toBeTruthy();
+  await M.ctx.close();
+  await E.ctx.close();
+
+  const { ctx, page } = await as(browser, 'learner', undefined, 'sphere');
+  await openBoard(page);
+  // 「型枠の構成と部材名称」（Lv1）を選ぶと、前提にこれを置く Lv2 の技が下の層に出る。
+  // 灯の後光がゆっくり動くため、クリックではなくキーボード（Tab で届く）で選ぶ
+  const root = page.locator('#board .cr[data-id="katawaku-0"]');
+  await expect(root).toHaveCount(1);
+  await root.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#board .cr[data-id="katawaku-4"]')).toHaveCount(1);
+  await expect(page.locator('#board .cr[data-id="katawaku-1"]')).toHaveCount(1);
+  // 深さは、上の層より下にある
+  const yOf = async (id: string): Promise<number> =>
+    ((await page.locator(`#board .cr[data-id="${id}"]`).boundingBox()) ?? { y: 0 }).y;
+  expect(await yOf('katawaku-4')).toBeGreaterThan(await yOf('katawaku-0'));
+  // Lv2 の技を選ぶと、結晶の書に「前提の技」と充足が出る（前提の灯がそろうと点灯できる）
+  await page.locator('#board .cr[data-id="katawaku-4"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: '前提の技' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: '✓ 満たしている' }).first()).toBeVisible();
+  if (shots) await page.screenshot({ path: `${shots}/sphere.png` });
+  await ctx.close();
+});
+
+test('スフィアシートと技術継承のパネルが開く（段階の版を公開したあと）', async ({ browser }) => {
+  // スフィアシートは本人の台帳。技術継承は人数だけの集計（2026-11-18）
+  const L = await as(browser, 'learner', undefined, 'sphere');
+  await openBoard(L.page);
+  await L.page.getByRole('navigation', { name: '機能' }).getByRole('button', { name: 'スフィアシート' }).click();
+  await expect(L.page.getByRole('heading', { name: 'スフィアシート' })).toBeVisible();
+  // 本部ごとの表と、あと何年この仕事を続けるかの申告欄
+  await expect(L.page.getByRole('table').first()).toBeVisible();
+  await expect(L.page.getByLabel(/あと何年/)).toBeVisible();
+  await expect(L.page.getByText('個人の評価や順位には使いません')).toBeVisible();
+  if (shots) await L.page.screenshot({ path: `${shots}/sheet.png` });
+  await L.ctx.close();
+
+  const E = await as(browser, 'exec');
+  await openBoard(E.page);
+  await E.page.getByRole('navigation', { name: '機能' }).getByRole('button', { name: '技術継承' }).click();
+  await expect(E.page.getByRole('heading', { name: '技術継承' })).toBeVisible();
+  // 区分（すでに途絶〜保有）で絞れる。個人名は出さない
+  await expect(E.page.getByRole('button', { name: /すでに途絶/ })).toBeVisible();
+  await expect(E.page.getByRole('table').first()).toBeVisible();
+  await expect(E.page.getByText('個人は出しません')).toBeVisible();
+  if (shots) await E.page.screenshot({ path: `${shots}/succession.png` });
+  await E.ctx.close();
 });

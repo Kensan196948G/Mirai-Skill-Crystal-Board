@@ -1,0 +1,108 @@
+/*
+ * スフィア盤（面＝角度、深さ＝下の層）の見た目。
+ * 平面盤の .cr（結晶・後光・切り子・星）はそのまま使う。上書きは .sphere の中だけに限り、
+ * 平面盤の見た目を変えない。文字は app.css と同じ流儀で、拡大率（--k）で割って画面上の大きさを保つ。
+ */
+
+/* ===== 層の薄い楕円（Lv1〜Lv4 の盤。奥ほど淡い）===== */
+.sphere .layer-disc {
+  fill: #b9b2d8;
+  fill-opacity: .035;
+  stroke: var(--edge);
+  stroke-width: 1;
+  stroke-opacity: .85;
+}
+/* 一番上の盤（部門の扇形がのる面）だけ、少しだけ濃く */
+.sphere .layer-disc.top { fill-opacity: .055; }
+/* 深層は破線（平面盤の .ring.deep と揃える）*/
+.sphere .layer-disc.deep { stroke-dasharray: 3 5; stroke-opacity: .7; }
+
+/* ===== 部門の扇形と部門名 ===== */
+/* 塗りは色の 8%、線は 35%。色は polygon の fill/stroke 属性で入れる（本部ごとに違う）*/
+.sphere .sector { fill-opacity: .08; stroke-opacity: .35; stroke-width: 1.2; }
+.sphere .sector-label {
+  font-family: var(--serif);
+  font-size: calc(21px / var(--k, 1));
+  letter-spacing: .12em;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: #070618;
+  stroke-width: calc(5px / var(--k, 1));
+  stroke-linejoin: round;
+}
+/* 枝を開いているときは淡く（枝を読む邪魔をしない）*/
+.sphere .sector-label.quiet { opacity: .45; }
+/* 選んでいない本部はさらに淡く（消さない）*/
+.sphere .sector-label.dim-other { opacity: .35; }
+
+/* ===== 層の名前（左端: Lv1 基本 〜 Lv4 深層）===== */
+.sphere .layer-label {
+  font-size: calc(12px / var(--k, 1));
+  fill: #b9b2d8;
+  opacity: .78;
+  paint-order: stroke;
+  stroke: #070618;
+  stroke-width: calc(4px / var(--k, 1));
+  white-space: nowrap;
+}
+
+/* ===== 前提の金線（親から子へ、木の枝のように）===== */
+.sphere .s-link {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.8;
+  stroke-opacity: .9;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px rgba(216, 185, 106, .35));
+}
+
+/* ===== 結晶: 前提の灯が足りない（色だけに頼らず aria-label でも伝える）===== */
+.sphere .cr.locked .body {
+  fill-opacity: .28;
+  stroke-opacity: .55;
+  stroke-dasharray: 3 3;
+}
+
+/* ===== 結晶: 共有技（2 つの本部に出る）。縁を強め、二重丸の印を付ける ===== */
+.sphere .cr.shared .body { stroke-width: 2; stroke-opacity: .95; }
+.sphere .cr .shared-mark circle { fill: none; stroke: var(--gold2); stroke-width: 1; }
+.sphere .cr .shared-mark circle + circle { fill: var(--gold2); stroke: none; }
+
+/* ===== 選んだ本部以外は薄く（消さない。読み上げの文言は変えない）===== */
+.sphere .dim-other { opacity: .35; }
+
+/* ===== 兄弟が多いときの「ほか N 件」===== */
+.sphere .more-label {
+  font-size: calc(12px / var(--k, 1));
+  fill: var(--mist);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #070618;
+  stroke-width: calc(4px / var(--k, 1));
+  opacity: .85;
+}
+
+/* ===== 右下の「専門性の深まり」と下向きの矢印 ===== */
+.sphere .depth-arrow .line {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.6;
+  stroke-opacity: .55;
+  stroke-dasharray: 3 5;
+}
+.sphere .depth-arrow .head { fill: var(--gold); fill-opacity: .8; }
+.sphere .depth-arrow-label {
+  font-family: var(--serif);
+  font-size: calc(15px / var(--k, 1));
+  fill: var(--gold2);
+  letter-spacing: .16em;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  paint-order: stroke;
+  stroke: #070618;
+  stroke-width: calc(4px / var(--k, 1));
+}
+
+/* かなり縮小したときは、細かな文字を止めて重なりを避ける（平面盤の tiny と同じ扱い）*/
+#board.tiny .sphere .more-label,
+#board.tiny .sphere .layer-label { display: none; }

@@ -27,6 +27,21 @@
 | FR-MP-04 本部×段階と所属本部×段階 | 実装・試験済み | `test_map_matrix.py`。仮データ時は出さない |
 | FR-AD-07 人の所属本部 | 実装・試験済み（設定と不正） | `test_ops_grant_access.py`（`--section` の設定と不正な本部の拒否）。未指定は既存値を保つ実装（coalesce） |
 
+## 2026-11-18 の追補（スフィア盤・共有技・技術継承・スフィアシート）
+
+持ち主の要望（3D 階層イメージ）に対する追加。設計と未決は [proposals/2026-11-18-sphere-and-succession.md](proposals/2026-11-18-sphere-and-succession.md)。
+
+| 番号 | 状態 | メモ |
+|---|---|---|
+| FR-BD-09 スフィア盤（部門＝角度、深さ＝下の層） | 実装・試験済み | `web/tests/sphere.test.ts`（31件）、e2e「スフィア盤は4つの部門を出し…」「段階の版を公開すると、選んだ Lv1 の技から Lv2 の枝が開く」 |
+| FR-BD-10 技の複数部門への共有 | 実装・試験済み | migration 0006 `crystal_section`（分野の所属に追加）、`test_sphere_api.py::test_board_crystal_sections`、e2e で同じ技が 2 部門に 2 つ出る |
+| FR-BD-11 「反映」と公開版の見張り | 実装・試験済み（反映）／目視（30秒の見張り） | e2e「「反映」で最新の盤を読み直せる」。30秒ごとの版の確認は画面の目視で確かめる |
+| FR-LT-05 前提の灯による点灯の制限 | 実装・試験済み | `test_battle_prereq.py::test_prerequisite_light_locks_cert_request`（409 `prerequisite_missing`）。段階・前提の無い版は従来どおり |
+| FR-MP-05 技術継承（あと何年で途絶えるか） | 実装・試験済み | `test_succession.py`（区分の規則・未入力・仮データ・人数だけ）、e2e の技術継承パネル |
+| FR-BK-05 スフィアシート（個人のスキル管理台帳） | 実装・試験済み | `test_sphere_api.py`（形・前提の充足・履歴・ひとりだけ・次に取る候補）、e2e のスフィアシートパネル |
+| FR-BK-06 あと何年この仕事を続けるかの申告 | 実装・試験済み | `test_sphere_api.py::test_horizon_declaration`（0〜60・不正は 422）。未入力なら年数を出さない |
+| — 評価への利用 | **決定（広げない）** | 既存の約束（順位づけや人事評価に使わない）を維持する。スフィアシートは本人だけ、技術継承は人数だけ。上司・経営が個人のシートを見る機能は作らない（proposals §5.1） |
+
 ## 機能要件（FR）
 
 | 番号 | 状態 | メモ |
