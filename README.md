@@ -32,15 +32,20 @@
 
 | | 機能 | できること |
 |:-:|---|---|
-| <img src="docs/readme/icons/board.svg" width="44" alt=""> | **盤** | 領域を角度、層を半径とした星空の盤。**本部のタブ**（管理・営業・施工・技術）と外周の色帯。中心から外へ **Lv1 基本〜Lv4 深層**。**前提の線**はいつも淡く、選んだ結晶の前後1段を濃く。本部タブごとに領域（角度）も切り替わる。灯の明るさ、認定待ちの印、風化中、眠っている種。移動・拡大縮小・ピンチ |
+| <img src="docs/readme/icons/board.svg" width="44" alt=""> | **スフィア盤** | 部門を角度、深さを下の層にした3D風の盤。**4つの部門**（管理・営業・施工・技術）の扇形に技が並ぶ。技を選ぶと、前提の枝が **Lv2 → Lv3 → Lv4** と下の層に開き、金の線でつながる。同じ技が複数の部門に出てよい（共有の印）。**前提の灯が足りない技は灰色**。右下に「専門性の深まり」。HUD の「スフィア / 平面」で切り替え（既定はスフィア） |
+| <img src="docs/readme/icons/board.svg" width="44" alt=""> | **平面の盤** | 領域を角度、層を半径とした星空の盤。**本部のタブ**と外周の色帯。中心から外へ **Lv1 基本〜Lv4 深層**。**前提の線**はいつも淡く、選んだ結晶の前後1段を濃く。灯の明るさ、認定待ちの印、風化中、眠っている種。移動・拡大縮小・ピンチ |
 | <img src="docs/readme/icons/book.svg" width="44" alt=""> | **技師の書** | 灯った結晶、灯の合計、称号、歩んできた分野、次の戦い（自分だけに見える） |
+| <img src="docs/readme/icons/book.svg" width="44" alt=""> | **スフィアシート** | 個人のノウハウブック（スキル管理台帳）。本部ごとに、灯・段階・**前提の充足**・次に取る灯・灯の履歴・**自分だけが持っている技**。あと何年この仕事を続ける見込みかを本人が申告できる（継承の集計にだけ使う。本人以外は見られない） |
 | <img src="docs/readme/icons/wish.svg" width="44" alt=""> | **こうなりたい** | なりたい姿から、取る技と順番を、盤の上の金色の線で示す（AIが使えないときは、決められた規則で提案） |
 | <img src="docs/readme/icons/battle.svg" width="44" alt=""> | **現場の戦い** | 魔物は構えを変えて攻めてくる。基準書・助太刀・集中の輪。計算はすべてサーバーで行う。本部ごとの戦いの規則（`battle_profile`）を選ぶ。前提の灯が足りない技は挑めない |
 | <img src="docs/readme/icons/mentor.svg" width="44" alt=""> | **師匠を探す** | 技の言葉から、公開を承諾した相談先を最大3名 |
-| <img src="docs/readme/icons/rite.svg" width="44" alt=""> | **認定の儀** | 自分が確かめる申請と認定票。妥当と認める／理由を添えて差し戻す |
+| <img src="docs/readme/icons/rite.svg" width="44" alt=""> | **認定の儀** | 自分が確かめる申請と認定票。妥当と認める／理由を添えて差し戻す。前提の灯が足りない申請は受け付けない（API も 409 で止める） |
 | <img src="docs/readme/icons/map.svg" width="44" alt=""> | **技術の見取り図** | 技ごとの人数。不足・特定の1名に依存・継承が進行中・保有（個人は出さない）。本部×段階と所属本部×段階の人数（仮データを含むあいだは出さない） |
+| <img src="docs/readme/icons/map.svg" width="44" alt=""> | **技術継承** | 技ごとに、保有・一人でできる人・教えられる人・後継・**あと何年で途絶えるか**。すでに途絶／特定の1名に依存／教えられる人がいない／5年以内に途絶／保有 で絞り込む。年数は本人の申告から出し、未入力なら出さない（推測で埋めない）。人数だけを返す |
 | <img src="docs/readme/icons/version.svg" width="44" alt=""> | **盤の版** | 更新案 → 承認 → 公開。前の版に戻しても、灯の履歴は消えない |
 | <img src="docs/readme/icons/admin.svg" width="44" alt=""> | **管理** | 役割と認定者、AIの停止スイッチ、操作ログ（hash の連鎖）、兼務の確認 |
+
+HUD の **「反映」** は公開版を取り直します（画面を開いたまま30秒ごとに版だけを見て、変わっていれば知らせます）。
 
 <details>
 <summary>🖼️ 実際の画面（試験用の架空データ）</summary>
@@ -61,7 +66,7 @@
 | | 約束 | どう守っているか |
 |:-:|---|---|
 | <img src="docs/readme/icons/human.svg" width="44" alt=""> | **灯をともせるのは人だけ** | 戦いに勝っても、AIが推奨しても、灯は自動ではともらない。認めるのは担当の専門者・上司だけ。自分の申請は自分で認められない（API と DB の制約の両方） |
-| <img src="docs/readme/icons/norank.svg" width="44" alt=""> | **順位づけや人事評価に使わない** | 他人の盤・比較・順位は表示しない。経営・WG には人数の集計だけ。少人数の実データは出さない |
+| <img src="docs/readme/icons/norank.svg" width="44" alt=""> | **順位づけや人事評価に使わない** | 他人の盤・比較・順位は表示しない。経営・WG には人数の集計だけ。少人数の実データは出さない。**スフィアシートは本人だけ**が見られ、**技術継承は人数だけ**を返す（個人の年数から作るが、個人名・個人の灯は出さない） |
 | <img src="docs/readme/icons/guard.svg" width="44" alt=""> | **AIエージェントは、人に残す操作をできない** | 灯の確定、役割・同意・公開設定の変更、削除を、API の権限表と DB の権限の両方で止める |
 | <img src="docs/readme/icons/chain.svg" width="44" alt=""> | **記録は書き換えられない** | 灯の履歴と操作ログは追記だけ。持ち主でも UPDATE・DELETE・TRUNCATE を引き金が拒否する。操作ログは hash の連鎖で改ざんを検出する |
 
@@ -70,6 +75,7 @@
 > 2026-11-17 の main（`d5a4368`）で、**本部のタブ、Lv1〜Lv4 の段階、前提の線、人の所属本部、見取り図の本部×段階**を加えました（DB の版 0003〜0005、すべて追加だけ）。その後 `b030b7a`〜`bfbec3b` で、**前提の灯による挑戦の制限、所属本部×段階、本部タブごとの領域の切替**、管理・営業の内容提案（専門者確認待ち）を加えました。稼働環境への反映の手順は [運用・管理手順書](docs/runbook/) の5章にあります。
 > リリースの判断の記録（[RELEASE_CRITERIA](docs/quality/RELEASE_CRITERIA.md)）は 2026-11-15 の **NOT READY** のままです。人の受入 HA-01〜05 が残っており、READY・条件付きの受け入れは人が記録します。
 > 承認の記録は [docs/approvals/](docs/approvals/)、要件ごとの状況は [docs/poc-status.md](docs/poc-status.md)、本部と段階の設計と申し送りは [docs/proposals/2026-11-17-section-depth-design.md](docs/proposals/2026-11-17-section-depth-design.md) に、管理・営業の戦いと認定者・上司の提案は [docs/proposals/2026-11-17-kanri-eigyo-battles.md](docs/proposals/2026-11-17-kanri-eigyo-battles.md) にあります。
+> 2026-11-18 に、**スフィア盤（部門＝角度・深さ＝下の層）、技の複数部門への共有、前提の灯による点灯の制限、技術継承（あと何年で途絶えるか）、スフィアシート（個人のスキル管理台帳）、「反映」**を加えました（DB の版 0006、追加だけ）。設計と未決は [docs/proposals/2026-11-18-sphere-and-succession.md](docs/proposals/2026-11-18-sphere-and-succession.md) にあります。**評価への利用は未決**（§5 の1）で、いまは本人の成長と人数の集計までです。
 
 <p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
@@ -98,13 +104,13 @@
 <summary>🏗️ 構成</summary>
 
 ```
-api/mscb/        FastAPI。トークン検証（auth/）、権限の表（policy.py）、盤と版、戦い、認定、導きの線、師匠、見取り図、管理
-api/migrations/  Alembic 0001〜0005（SQL は api/migrations/sql/）。接続の役 mscb_ops / mscb_person / mscb_agent / mscb_audit
+api/mscb/        FastAPI。トークン検証（auth/）、権限の表（policy.py）、盤と版、戦い、認定、導きの線、師匠、見取り図、技術継承、スフィアシート、管理
+api/migrations/  Alembic 0001〜0006（SQL は api/migrations/sql/）。接続の役 mscb_ops / mscb_person / mscb_agent / mscb_audit
 worker/          認定票の作成（規則）、確認待ちの見回り、操作ログの確認。エージェント用の接続だけを使う
 ai_port/         生成AIへの唯一の接続口。入力の検査とマスキング、停止スイッチ、規則への切り替え、記録
-web/             画面（TypeScript・Vite・素の SVG/DOM）。盤、書、戦い、認定の儀、見取り図、版、管理、同意。e2e/ は Playwright
+web/             画面（TypeScript・Vite・素の SVG/DOM）。board/ は平面盤（layout・view・edges）とスフィア盤（sphere・sphere-view）、sphere-sheet.ts はスフィアシートと技術継承。書、戦い、認定の儀、見取り図、版、管理、同意。e2e/ は Playwright
 data/            盤・戦い・規則・同意文面・試験用データ（JSON）。サンプル V2.0 から scripts/ で生成
-                 board/sections.json（本部と分野の所属）、board/stages_pilot.json（段階と前提の試行 21 件）
+                 board/sections.json（本部と分野の所属）、board/shared_skills.json（技を別の本部にも共有する指定）、board/stages_pilot.json（段階と前提の試行 21 件）
 deploy/native/   systemd ユーザーユニットと preview への反映スクリプト（Docker は使わない）
 deploy/cloudflare/ Access・Tunnel・DNS の公開キット（publish.sh / verify.sh）
 docs/readme/     この README の絵（動く SVG。「視差効果を減らす」設定では止まる）
@@ -137,6 +143,7 @@ uv run python scripts/mscb_ops.py bootstrap-admin --email m1@mscb.example.invali
 uv run python scripts/mscb_ops.py load-rules
 uv run python scripts/mscb_ops.py load-board --approver m1@mscb.example.invalid
 uv run python scripts/mscb_ops.py load-sections    # 本部（seed-demo より先に）
+uv run python scripts/mscb_ops.py load-shared-skills # 任意。技を別の本部にも共有する（crystal_section）
 uv run python scripts/mscb_ops.py seed-demo        # dev/test/preview だけ
 uv run python scripts/mscb_ops.py load-stage-pilot # 任意。段階の試行を下書きの版にする（公開は画面で人が行う）
 
@@ -164,9 +171,9 @@ PYTHONPATH=api:worker:. uv run python -m mscb_worker run-once
 
 | 種類 | コマンド | 内容 |
 |---|---|---|
-| api・DB・データ・AI の評価 | `uv run pytest -q` | 214件。トークン（TC-02）、未登録（TC-03）、エージェントの禁止操作（TC-04）、DB の権限と引き金（TC-05〜08）、手ごたえの式（TC-09）、戦い→申請→認定→点灯（TC-10・11）、版を進めて戻す（TC-13）、見取り図（TC-14）、AIの停止（TC-15）、師匠の取り下げ（TC-16）、入力の検査（形の正しくない本文は 422、拒否は必ず記録）、Idempotency-Key、種データの品質（`tests/data_quality`）、AI の評価セット（`ai_port/evals`、規則で判定） |
-| 画面の部品 | `cd web && npm test` | 94件。TC-12（66個の結晶の座標がサンプルと小数第1位まで一致）、称号、役割ごとの視点、api の呼び出し |
-| 画面の通し | `scripts/e2e_web.sh` | Playwright 11件。試験用 DB を作り直して確かめる項目は次のとおり。3つの役割での 戦い→申請→認定→点灯、役割にない機能を出さないこと、キーボードだけでの戦い、登録なし、AIの停止、幅390、HEAD の問い合わせ、別のタブで変えた集中の輪の設定、HUD の整列、狭い画面の領域名、本部タブごとの領域切替 |
+| api・DB・データ・AI の評価 | `uv run pytest -q` | 233件。トークン（TC-02）、未登録（TC-03）、エージェントの禁止操作（TC-04）、DB の権限と引き金（TC-05〜08）、手ごたえの式（TC-09）、戦い→申請→認定→点灯（TC-10・11）、版を進めて戻す（TC-13）、見取り図（TC-14）、AIの停止（TC-15）、師匠の取り下げ（TC-16）、入力の検査（形の正しくない本文は 422、拒否は必ず記録）、Idempotency-Key、種データの品質（`tests/data_quality`）、AI の評価セット（`ai_port/evals`、規則で判定） |
+| 画面の部品 | `cd web && npm test` | 154件。TC-12（66個の結晶の座標がサンプルと小数第1位まで一致）、称号、役割ごとの視点、api の呼び出し、スフィアの部門と階層（30件）、スフィアシートと技術継承の文面（22件） |
+| 画面の通し | `scripts/e2e_web.sh` | Playwright 16件。試験用 DB を作り直して確かめる項目は次のとおり。3つの役割での 戦い→申請→認定→点灯、役割にない機能を出さないこと、キーボードだけでの戦い、登録なし、AIの停止、幅390、HEAD の問い合わせ、別のタブで変えた集中の輪の設定、HUD の整列、狭い画面の領域名、本部タブごとの領域切替、スフィア盤の4部門と共有の技、段階の版を公開して Lv1→Lv2 の枝が開くこと、「反映」 |
 | 書き方 | `uv run ruff check …`、`uv run ruff format --check …`、`uv run mypy …`、`npm run typecheck` | |
 | 依存と秘密 | CI の `deps-audit`（pip-audit）、`npm audit`、`secret-scan`（gitleaks） | |
 

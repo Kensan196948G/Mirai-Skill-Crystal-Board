@@ -3,6 +3,8 @@
 uv run python scripts/mscb_ops.py bootstrap-admin --email a@example.com --name "名前"
 uv run python scripts/mscb_ops.py load-rules
 uv run python scripts/mscb_ops.py load-board --approver a@example.com
+uv run python scripts/mscb_ops.py load-sections            # 本部（分野の所属）。seed-demo より先に
+uv run python scripts/mscb_ops.py load-shared-skills       # 技を分野の所属に足して、別の本部にも共有する
 uv run python scripts/mscb_ops.py load-battles            # 下書きとして登録。確認は専門者が画面/API で行う
 uv run python scripts/mscb_ops.py add-agent --client-id <Access の Client ID>   # worker の業務エージェントを登録
 uv run python scripts/mscb_ops.py grant-trial-owner --email <Access のメール> --name "名前"   # 試用環境の持ち主に役割を付ける
@@ -29,6 +31,7 @@ sys.path.insert(0, str(ROOT / "api"))
 
 from mscb import audit, loader  # noqa: E402
 from mscb.db import execute, scalar  # noqa: E402
+from mscb.errors import AppError  # noqa: E402
 
 
 def data(rel: str) -> object:
@@ -78,13 +81,18 @@ def seed_demo(conn: Connection) -> None:
         ids[p["key"]] = str(
             scalar(
                 conn,
-                "INSERT INTO person (email, display_name, dept, section_id) VALUES (:e, :n, :d, :s) "
+                "INSERT INTO person (email, display_name, dept, section_id, career_horizon_years) "
+                "VALUES (:e, :n, :d, :s, :h) "
                 "ON CONFLICT (email) DO UPDATE SET display_name = EXCLUDED.display_name, "
-                "section_id = EXCLUDED.section_id RETURNING id",
+                "section_id = EXCLUDED.section_id, "
+                "career_horizon_years = coalesce(EXCLUDED.career_horizon_years, person.career_horizon_years) "
+                "RETURNING id",
                 e=p["email"],
                 n=p["display_name"],
                 d=p["dept"],
                 s=p.get("section"),
+                # あと何年この仕事を続ける見込みか（本人の申告の初期値。0〜60）
+                h=p.get("horizon_years"),
             )
         )
     admin = ids["m1"]
@@ -419,6 +427,7 @@ def main() -> None:
     ga.add_argument("--granted-by", default="m1@mscb.example.invalid")
     sub.add_parser("load-sections")
     sub.add_parser("load-stage-pilot")
+    sub.add_parser("load-shared-skills")
     sub.add_parser("seed-demo")
     sub.add_parser("verify-audit")
     a = ap.parse_args()
@@ -438,6 +447,13 @@ def main() -> None:
         elif a.cmd == "load-stage-pilot":
             no = loader.load_stage_pilot(conn, data("board/stages_pilot.json"))  # type: ignore[arg-type]
             print(f"stage pilot loaded: version={no}" if no else "stage pilot already drafted")
+        elif a.cmd == "load-shared-skills":
+            # 存在しない結晶・本部があれば、1件も入れずに非 0 で止める（番号の打ち間違いを読み飛ばさない）
+            try:
+                n = loader.load_shared_skills(conn, data("board/shared_skills.json"))  # type: ignore[arg-type]
+            except AppError as e:
+                raise SystemExit(e.message) from e
+            print(f"shared skills loaded: {n}")
         elif a.cmd == "load-battles":
             for bd in data("battles/battles.json"):  # type: ignore[attr-defined]
                 if not scalar(conn, "SELECT 1 FROM battle_def WHERE id = :i", i=bd["id"]):

@@ -26,7 +26,15 @@ uv run python scripts/mscb_ops.py bootstrap-admin --email m1@mscb.example.invali
 uv run python scripts/mscb_ops.py load-rules >/dev/null
 uv run python scripts/mscb_ops.py load-board --approver m1@mscb.example.invalid >/dev/null
 uv run python scripts/mscb_ops.py load-sections >/dev/null
+# 技を分野の所属に足して、別の本部にも共有する（指定のファイルがあるときだけ）
+if [ -f data/board/shared_skills.json ]; then
+  uv run python scripts/mscb_ops.py load-shared-skills >/dev/null
+fi
 uv run python scripts/mscb_ops.py seed-demo >/dev/null
+# 段階と前提の試行（21件）を下書きとして入れる。公開は画面の試験（スフィア盤の階層）で人が行う
+if [ -f data/board/stages_pilot.json ]; then
+  uv run python scripts/mscb_ops.py load-stage-pilot >/dev/null
+fi
 
 export MSCB_E2E_TOKEN_LEARNER="$(uv run python scripts/dev_token.py person --email learner@mscb.example.invalid)"
 export MSCB_E2E_TOKEN_M1="$(uv run python scripts/dev_token.py person --email m1@mscb.example.invalid)"
