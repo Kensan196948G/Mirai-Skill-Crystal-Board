@@ -5,6 +5,9 @@
  * 一番上の層（Lv1）に結晶を置く。選んだ技から下へ、前提の枝をたどって Lv2〜Lv4 の層に子を並べる。
  * 座標は保存せず、そのつど api の並びから決める（決定的。乱数は使わない）。
  *
+ * 視点（View: tilt=見下ろし角、yaw=盤の回転）は project と sphereLayout の引数で受け取る。
+ * 省略したときは既定（tilt 31°, yaw 0°）で、固定だったころと同じ座標になる。
+ *
  * depth の数え方は 2 つある。どちらも「Lv1〜Lv4」で、ここでは次のように使い分ける。
  * - SNode.depth … 1〜4（depthOf の値。そのまま層の番号）
  * - project の depth … 一番上の盤から何層ぶん下か（0 が Lv1 の盤）。sphereLayout は depth - 1 を渡す。
@@ -12,10 +15,28 @@
 
 export const CX = 700;
 export const CY = 360;
-export const SQUASH = 0.52; // 楕円の縦つぶし
 export const LAYER_GAP = 156; // 層の間隔（下向き）
 export const R_TOP = 560; // 一番上の盤の半径（world 座標）
 export const LAYER_R = [0, 560, 470, 380, 290]; // depth ごとの層の半径（薄い楕円を描くため）
+
+const DEG = Math.PI / 180;
+
+/** 視点。tilt＝見下ろし角（0=真横、90=真上）、yaw＝盤の回転（度）。*/
+export interface View {
+  tilt: number;
+  yaw: number;
+}
+
+/** 既定の視点。31°（sin 31° ≒ 0.515）は、固定だったころの SQUASH 0.52 とほぼ同じ */
+export const DEFAULT_VIEW: View = { tilt: 31, yaw: 0 };
+/** 真横・真上は潰れて読めないので、傾きはこの範囲に止める */
+export const TILT_MIN = 6;
+export const TILT_MAX = 80;
+/** 1px あたりの回し具合（度）。ドラッグの量から視点を決める */
+export const YAW_PER_PX = 0.4;
+export const TILT_PER_PX = 0.3;
+/** 楕円の縦つぶし（既定の視点の sin）。tilt=31° で 0.515 */
+export const SQUASH = Math.sin(DEFAULT_VIEW.tilt * DEG);
 
 export interface SphereSection {
   id: string;
@@ -108,15 +129,34 @@ export function depthOf(c: { stage: number | null }): number {
 const nodeDepth = (c: { stage: number | null }): number =>
   Math.max(1, Math.min(MAX_DEPTH, depthOf(c)));
 
+/** 視点の縦つぶし（sin(tilt)）。tilt=90° で 1（真円）、tilt=0° で 0（真横）*/
+export function squashOf(view: View = DEFAULT_VIEW): number {
+  return Math.sin(view.tilt * DEG);
+}
+
+/** 傾きを読める範囲（6°〜80°）に収める */
+export function clampTilt(tilt: number): number {
+  return Math.max(TILT_MIN, Math.min(TILT_MAX, tilt));
+}
+
+/**
+ * ドラッグ（dx, dy px）で視点を回す。dx は盤の回転（1px ≒ 0.4°）、dy は見下ろし角（1px ≒ 0.3°）。
+ * 右へ引くと手前の縁が右へ、下へ引くと盤が倒れて真横に近づく（回転盤を手で回す向き）。
+ */
+export function turn(view: View, dxPx: number, dyPx: number): View {
+  return { yaw: view.yaw - dxPx * YAW_PER_PX, tilt: clampTilt(view.tilt - dyPx * TILT_PER_PX) };
+}
+
 /**
  * 楕円の盤の上へ投影する。depth は「一番上の盤から何層ぶん下か」（0 が Lv1 の盤）。
- * y = CY + radius * sin(角度) * SQUASH + depth * LAYER_GAP。
+ * x = CX + r·cos(角度 + yaw)、y = CY + r·sin(角度 + yaw)·sin(tilt) + depth·LAYER_GAP。
+ * view を省略すると既定の視点（tilt 31°, yaw 0°）＝固定だったころと同じ座標。
  */
-export function project(radius: number, angleDeg: number, depth: number): { x: number; y: number } {
-  const a = rad(angleDeg);
+export function project(radius: number, angleDeg: number, depth: number, view: View = DEFAULT_VIEW): { x: number; y: number } {
+  const a = (angleDeg + view.yaw) * DEG;
   return {
     x: CX + radius * Math.cos(a),
-    y: CY + radius * Math.sin(a) * SQUASH + depth * LAYER_GAP,
+    y: CY + radius * Math.sin(a) * squashOf(view) + depth * LAYER_GAP,
   };
 }
 
@@ -153,6 +193,7 @@ export function lockBlocker(
 export function sphereLayout(
   board: SphereBoard,
   selected: string | null,
+  view: View = DEFAULT_VIEW,
 ): { nodes: Map<string, SNode>; links: SLink[]; sectors: Sector[]; layerY: number[] } {
   const nodes = new Map<string, SNode>();
   const links: SLink[] = [];
@@ -239,7 +280,7 @@ export function sphereLayout(
         // 同じ分野の中では角度を等分し、半径を 3 通りに繰り返して散らす
         const angle = a + (w * (i + 0.5)) / n;
         const radius = R_TOP * (LAYER_CYCLE[i % LAYER_CYCLE.length] ?? 1);
-        const p = project(radius, angle, 0);
+        const p = project(radius, angle, 0, view);
         const key = primary.get(c.id) === sec.sectionId ? c.id : `${c.id}@${sec.sectionId}`;
         if (nodes.has(key)) continue;
         nodes.set(key, {

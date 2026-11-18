@@ -110,6 +110,7 @@ export async function start(): Promise<void> {
   };
   view.viewRect = rect;
   sview.viewRect = rect;
+  document.body.classList.toggle('sphere-mode', boardMode === 'sphere');
   $('#zin').addEventListener('click', () => boardView().zoom(1.25));
   $('#zout').addEventListener('click', () => boardView().zoom(0.8));
   $('#zfit').addEventListener('click', () => fitBoard());
@@ -241,10 +242,11 @@ function setBoardMode(m: 'sphere' | 'flat'): void {
   if (boardMode === m) return;
   boardMode = m;
   writeBoardMode(m);
+  document.body.classList.toggle('sphere-mode', m === 'sphere');
   drawHud();
   drawBoard();
   fitBoard();
-  toast(m === 'sphere' ? 'スフィア盤にしました。技を選ぶと、深い段が開きます。' : '平面の盤にしました。');
+  toast(m === 'sphere' ? 'スフィア盤にしました。ドラッグで上下左右に回せます。' : '平面の盤にしました。');
 }
 
 // ===== 盤 =====
@@ -335,6 +337,10 @@ function drawHud(): void {
     h('div', { class: 'mode', role: 'group', 'aria-label': '盤の見え方' },
       h('button', { type: 'button', 'aria-pressed': String(boardMode === 'sphere'), onclick: () => setBoardMode('sphere') }, 'スフィア'),
       h('button', { type: 'button', 'aria-pressed': String(boardMode === 'flat'), onclick: () => setBoardMode('flat') }, '平面')),
+    // スフィアはドラッグ（または矢印キー）で上下左右に回せる。回しすぎたときの戻り道
+    boardMode === 'sphere'
+      ? h('button', { type: 'button', class: 'ib', 'aria-label': 'スフィアの視点を戻す', onclick: () => { sview.resetView(); fitBoard(); toast('視点を戻しました。'); } }, '視点を戻す')
+      : null,
     h('button', { type: 'button', class: 'ib', onclick: busyClick(renew), title: '最新の盤を読み直す' }, '反映'),
     has('learner') ? h('button', { type: 'button', class: 'ib lamp', onclick: () => go('book') }, '灯った結晶 ', h('b', {}, lit), ` / ${visible().length}`)
       : h('span', { class: 'ib lamp' }, `盤の結晶 ${visible().length}`),

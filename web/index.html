@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/src/styles/app.css">
 </head>
 <body>
-<svg id="board" role="group" aria-label="技晶盤。ドラッグで移動、ホイールとピンチで拡大縮小。結晶はタブで選べます"></svg>
+<svg id="board" role="group" aria-label="技晶盤。ドラッグで移動（スフィアはドラッグで回す）、ホイールとピンチで拡大縮小。結晶はタブで選べます"></svg>
 <header id="hud" class="hud"></header>
 <div class="legend" role="group" aria-label="凡例">
   <span class="lg">◆ 明るいほど灯が多い（0〜4）</span>
@@ -19,6 +19,7 @@
   <span class="lg">◍ スフィア＝部門（角度）と深さ（下の層）</span>
   <span class="lg">└ 金の線＝前提の枝（上の技から下の技へ）</span>
   <span class="lg">◆ 灰色の結晶＝前提の灯が足りない</span>
+  <span class="lg">↻ スフィアはドラッグ（または矢印キー）で上下左右に回せる</span>
   <div class="zb">
     <button type="button" id="zin" aria-label="拡大">＋</button>
     <button type="button" id="zout" aria-label="縮小">−</button>
