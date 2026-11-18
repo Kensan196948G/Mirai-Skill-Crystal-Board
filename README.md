@@ -71,11 +71,12 @@ HUD の **「反映」** は公開版を取り直します（画面を開いた�
 | <img src="docs/readme/icons/chain.svg" width="44" alt=""> | **記録は書き換えられない** | 灯の履歴と操作ログは追記だけ。持ち主でも UPDATE・DELETE・TRUNCATE を引き金が拒否する。操作ログは hash の連鎖で改ざんを検出する |
 
 > [!NOTE]
-> **状態（2026-11-17）本番リリース** 表記を「PoC」から「本番リリース」に改めました（持ち主の指示）。稼働しているのは `skill-crystal.mirai-dx-platform.com`（`MSCB_ENV=preview`）の1つで、ログインは Cloudflare Access の One-time PIN、許可するメールは一覧で管理します。
+> **状態（2026-11-18）本番リリース** 表記を「PoC」から「本番リリース」に改めました（持ち主の指示）。稼働しているのは `skill-crystal.mirai-dx-platform.com`（`MSCB_ENV=preview`）の1つで、2026-11-18 16:20 に `1dbf830`（#50 まで、DB 0006）を配備し、段階を付けた盤の版 3 を公開しています（[TEST_EVIDENCE](docs/quality/TEST_EVIDENCE.md) §10）。ログインは Cloudflare Access の One-time PIN、許可するメールは一覧で管理します。
 > 2026-11-17 の main（`d5a4368`）で、**本部のタブ、Lv1〜Lv4 の段階、前提の線、人の所属本部、見取り図の本部×段階**を加えました（DB の版 0003〜0005、すべて追加だけ）。その後 `b030b7a`〜`bfbec3b` で、**前提の灯による挑戦の制限、所属本部×段階、本部タブごとの領域の切替**、管理・営業の内容提案（専門者確認待ち）を加え、`9e5f468`（#44）で **スマホの盤と書の収まり、見取り図の少人数セル（3名未満は —）、表の読み上げ** を仕上げました。稼働環境への反映の手順は [運用・管理手順書](docs/runbook/) の5章にあります。
 > リリースの判断の記録（[RELEASE_CRITERIA](docs/quality/RELEASE_CRITERIA.md)）は 2026-11-15 の **NOT READY** のままです。人の受入 HA-01〜05 が残っており、READY・条件付きの受け入れは人が記録します。
 > 承認の記録は [docs/approvals/](docs/approvals/)、要件ごとの状況は [docs/poc-status.md](docs/poc-status.md)、本部と段階の設計と申し送りは [docs/proposals/2026-11-17-section-depth-design.md](docs/proposals/2026-11-17-section-depth-design.md) に、管理・営業の戦いと認定者・上司の提案は [docs/proposals/2026-11-17-kanri-eigyo-battles.md](docs/proposals/2026-11-17-kanri-eigyo-battles.md) にあります。
 > 2026-11-18 に、**スフィア盤（部門＝角度・深さ＝下の層）、技の複数部門への共有、前提の灯による点灯の制限、技術継承（あと何年で途絶えるか）、スフィアシート（個人のスキル管理台帳）、「反映」**を加えました（DB の版 0006、追加だけ）。設計と未決は [docs/proposals/2026-11-18-sphere-and-succession.md](docs/proposals/2026-11-18-sphere-and-succession.md) にあります。**評価への利用はしないと決定**（2026-11-18、§5.1）。本人の成長と人数の集計までで、上司・経営が個人のシートを見る機能はありません。
+> 既知の不具合: スフィア盤で、結晶をマウスや指で押しても選べない（キーボードでは選べる）。直しは PR #52。また、同じ段階の技を前提にする技（段階の試行21技のうち6技）は、スフィア盤の枝に出ません（スフィアシートや「平面」からは開けます。扱いは未決）。
 
 <p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
@@ -91,12 +92,12 @@ HUD の **「反映」** は公開版を取り直します（画面を開いた�
 | AI機能詳細設計書 V1.0 | MSCB-AI-001 |
 | WebUI機能詳細設計書 V1.0 | MSCB-UI-001 |
 | 企画構想案 V2.1 | — |
-| 運用・管理手順書 V1.1（最新版、2026-11-17） | MSCB-OPS-001 |
+| 運用・管理手順書 V1.1（最新版、2026-11-18） | MSCB-OPS-001 |
 
 - 2026-11-17 の追補: 上の設計書5冊（要件・仕様・設計・AI・WebUI）の V1.0 に、**面（本部）と技術段階**の追補を加えた（[ADR-0006](docs/adr/0006-sections-and-person-section.md)・[ADR-0007](docs/adr/0007-stage-and-prerequisite.md)）。
 
 - 画面の正: [docs/sample/](docs/sample/)（オフラインサンプル V2.0）。WebUI の設計案は [Claude Design](https://claude.ai/artifact/Gm1Lr9q8YQtUn1bsqCnpph)（2026-11-14 承認）
-- 使い方: [docs/guide/](docs/guide/) の **アルティマニア（クリスタルの啓示書）V2.1**（2026-11-17、main `12670e3`。本番と同じ版の画面を、架空のデータで操作した動画13本入り。スマホの幅の動画を含む）。V1.0 と利用手順書 V1.0 は、オフラインサンプル V2.0 の使い方
+- 使い方: [docs/guide/](docs/guide/) の **アルティマニア（クリスタルの啓示書）V2.1**（2026-11-18、main `1dbf830` と PR #52。スフィア盤・スフィアシート・技術継承を含む、本番と同じ版の画面を架空のデータで操作した動画15本入り。スマホの幅の動画を含む）。V1.0 と利用手順書 V1.0 は、オフラインサンプル V2.0 の使い方
 - 決めたことの記録: [docs/adr/](docs/adr/)
 - 運用の手順: [docs/runbook/](docs/runbook/)（Runbook と、それを読みやすく組み直した運用・管理手順書 V1.1）、公開の手順: [deploy/cloudflare/](deploy/cloudflare/)
 
