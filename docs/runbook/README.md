@@ -19,6 +19,8 @@ deploy/native/deploy.sh --rollback     # アプリだけ直前の commit に戻�
 ```
 - はじめて反映した preview の DB は空。盤とエージェントは人が登録する（`mscb_ops.py bootstrap-admin` → `load-rules` → `load-board` → `add-agent --client-id …`）。エージェントが未登録のあいだ、worker は失敗せずに見送る（`{"skipped": "agent_account_missing"}`）。
 - 0004 以降の版では、反映のあとに `mscb_ops.py load-sections` で本部を登録する（実行するまで本部のタブは出ず、盤はすべての分野を1枚に描くこれまでの表示のまま。何度実行しても同じ結果）。段階を盤に出すときは `load-stage-pilot` で下書きをつくり、画面で承認・公開する。
+- 0006 以降の版では、`load-shared-skills` で「技を別の本部にも出す」指定を入れられる（`data/board/shared_skills.json`。分野の所属は置き換えない。何度実行しても増えない）。`person.career_horizon_years`（あと何年この仕事を続ける見込みか）は本人がスフィアシートで入れる。未入力のあいだ、技術継承の年数は出ない（推測で埋めない）。
+- 画面は HUD の「スフィア / 平面」で見え方を切り替える（既定はスフィア、選んだ方は端末に残る）。「反映」は公開版を取り直す。開いたままなら30秒ごとに版だけを見て、変わっていれば知らせる（過去の版を見ているときは切り替えない）。
 - 0001 の migration は追加だけ。preview・本番では downgrade しない（downgrade はスキーマを消す。開発・試験専用）。
 - 将来の migration は、追加と後方互換だけにする。破壊的な変更は Approval の対象。
 

@@ -230,3 +230,12 @@ def test_agent_reads_map_only_as_aggregate(app_env: None) -> None:
     assert _fails("agent", "SELECT * FROM person LIMIT 1") == "42501"
     assert _fails("agent", "SELECT * FROM audit_log LIMIT 1") == "42501"
     assert q("agent", "SELECT count(*) AS n FROM v_map_counts")[0]["n"] > 0
+
+
+def test_crystal_section_is_readable_master_data(app_env: None) -> None:
+    """技の所属本部はマスタ（分野の所属と同じ）。人もエージェントも読めるが、書けるのは運用の役だけ。"""
+    shared = q("agent", "SELECT crystal_id, section_id FROM crystal_section")
+    assert len(shared) >= 4 and {"crystal_id": "kotei-1", "section_id": "kanri"} in shared
+    assert q("person", "SELECT count(*) AS n FROM crystal_section")[0]["n"] == len(shared)
+    for kind in ("person", "agent"):
+        assert _fails(kind, "INSERT INTO crystal_section (crystal_id, section_id) VALUES ('kotei-1', 'eigyo')") == "42501"

@@ -105,7 +105,25 @@ def reset_db() -> None:
     ops("load-rules")
     ops("load-board", "--approver", EMAIL["m1"])
     ops("load-sections")
+    ops("load-shared-skills")
     ops("seed-demo")
+
+
+def publish_stage_pilot(as_: Any) -> None:
+    """段階と前提の辺を持つ版を、公開版として用意する（試験用 DB の中だけ。人の承認・公開の代わりではない）。
+
+    すでに段階を持つ版が公開されていれば、何もしない。前提の灯の判定は公開版で行うため、
+    前提を見る試験は、これを呼んでから確かめる。
+    """
+    board = as_("m1").get("/api/v1/board").json()
+    if any(c["stage"] is not None for f in board["fields"] for c in f["crystals"]):
+        return
+    ops("load-stage-pilot")
+    changes = as_("m1").get("/api/v1/board/changes").json()
+    no = next(c["no"] for c in changes if c["note"].startswith("段階と前提の辺のパイロット"))
+    assert as_("m1").post(f"/api/v1/board/changes/{no}/submit").status_code == 200
+    assert as_("exec").post(f"/api/v1/board/versions/{no}/approve").status_code == 200
+    assert as_("m1").post(f"/api/v1/board/versions/{no}/publish").status_code == 200
 
 
 @pytest.fixture(scope="module")

@@ -8,20 +8,24 @@ import { openBattle } from './battle';
 import { viewRectFor } from './board/frame';
 import { cellAria, cellText } from './board/matrix';
 import { areasForSection, filterFields, defaultSection } from './board/sections';
+import type { SphereBoard } from './board/sphere';
+import { SphereView } from './board/sphere-view';
 import { BoardView } from './board/view';
 import { $, clear, h } from './dom';
 import { LIGHTS, titleOf, viewsFor, type View } from './rules';
 import { setMuted, sfx } from './sound';
+import { openSphereSheet, openSuccession, type PanelCtx } from './sphere-sheet';
 
-type Mode = 'book' | 'wish' | 'battles' | 'mentor' | 'rite' | 'changes' | 'map' | 'versions' | 'admin' | 'about' | 'crystal';
+type Mode = 'book' | 'wish' | 'battles' | 'mentor' | 'rite' | 'changes' | 'map' | 'versions' | 'admin' | 'about' | 'crystal'
+  | 'sheet' | 'succession';
 
 const VIEWS: Record<View, { label: string; short: string; roles: string[]; dock: [Mode, string][]; home: Mode }> = {
   young: { label: '若手技師', short: '若手', roles: ['learner'], home: 'book',
-    dock: [['book', '技師の書'], ['wish', 'こうなりたい'], ['battles', '現場の戦い'], ['mentor', '師匠を探す']] },
+    dock: [['book', '技師の書'], ['sheet', 'スフィアシート'], ['wish', 'こうなりたい'], ['battles', '現場の戦い'], ['mentor', '師匠を探す']] },
   vet: { label: 'ベテラン・専門者', short: 'ベテラン', roles: ['supervisor', 'expert'], home: 'rite',
     dock: [['rite', '認定の儀'], ['changes', '案の確認']] },
   exec: { label: '経営・WG', short: '経営・WG', roles: ['exec'], home: 'map',
-    dock: [['map', '技術の見取り図'], ['versions', '盤の版'], ['changes', '案の確認']] },
+    dock: [['map', '技術の見取り図'], ['succession', '技術継承'], ['versions', '盤の版'], ['changes', '案の確認']] },
   adm: { label: '管理', short: '管理', roles: ['admin'], home: 'admin',
     dock: [['admin', '管理'], ['versions', '盤の版'], ['changes', '案の確認']] },
 };
@@ -41,6 +45,35 @@ interface State {
 
 let S: State;
 let view: BoardView;
+let sview: SphereView;
+
+// 盤の見え方。スフィア＝部門（角度）と深さ（下の層）、平面＝これまでの盤。選んだ方は端末に残す
+const MODE_KEY = 'mscb-board-mode';
+function readBoardMode(): 'sphere' | 'flat' {
+  try {
+    const v = localStorage.getItem(MODE_KEY);
+    if (v === 'flat' || v === 'sphere') return v;
+  } catch {
+    /* 端末に残せないときは、既定の見え方で動く */
+  }
+  return 'sphere';
+}
+function writeBoardMode(m: 'sphere' | 'flat'): void {
+  try {
+    localStorage.setItem(MODE_KEY, m);
+  } catch {
+    /* 同上 */
+  }
+}
+let boardMode: 'sphere' | 'flat' = readBoardMode();
+
+/** いま見えている盤。拡大・移動・全体表示は、こちらへ渡す */
+function boardView(): BoardView | SphereView {
+  return boardMode === 'sphere' ? sview : view;
+}
+function fitBoard(): void {
+  boardView().fit();
+}
 
 export function toast(msg: string, btn?: string, act?: () => void): void {
   const t = $('#toast');
@@ -58,9 +91,11 @@ const views = (): View[] => viewsFor(S.me.roles);
 
 // ===== 起動 =====
 export async function start(): Promise<void> {
-  view = new BoardView($('#board') as unknown as SVGSVGElement);
+  const svg = $('#board') as unknown as SVGSVGElement;
+  view = new BoardView(svg);
+  sview = new SphereView(svg);
   // 盤を収める領域は、HUD の実際の高さから決める（本部タブで2段目が増え、狭い画面では折り返すため）
-  view.viewRect = () => {
+  const rect = (): { x: number; y: number; w: number; h: number } => {
     const hud = document.getElementById('hud');
     const top = (hud?.offsetHeight ?? 54) + 24;
     const panel = document.body.classList.contains('panel-open');
@@ -73,9 +108,12 @@ export async function start(): Promise<void> {
       panelTop: panel && panelEl ? panelEl.getBoundingClientRect().top : null,
     });
   };
-  $('#zin').addEventListener('click', () => view.zoom(1.25));
-  $('#zout').addEventListener('click', () => view.zoom(0.8));
-  $('#zfit').addEventListener('click', () => view.fit());
+  view.viewRect = rect;
+  sview.viewRect = rect;
+  document.body.classList.toggle('sphere-mode', boardMode === 'sphere');
+  $('#zin').addEventListener('click', () => boardView().zoom(1.25));
+  $('#zout').addEventListener('click', () => boardView().zoom(0.8));
+  $('#zfit').addEventListener('click', () => fitBoard());
   let me: Me;
   try {
     me = await get<Me>('/me');
@@ -139,13 +177,76 @@ async function consent(): Promise<void> {
 }
 
 async function enter(): Promise<void> {
+  watchHudHeight();
   drawHud();
   await loadBoard();
   await refreshCounts();
   drawDock();
   await go(S.mode, false);
-  view.fit();
-  addEventListener('resize', () => view.fit());
+  fitBoard();
+  addEventListener('resize', () => fitBoard());
+  startPolling();
+}
+
+// ===== 反映（最新の盤を読み直す） =====
+let pollTimer: number | undefined;
+
+/**
+ * HUD の高さは、書（パネル）の位置と高さの基準になる。中身の増減（本部タブ・見え方の切替）で
+ * 高さが変わるたびに測り直す（測り損ねると、狭い画面で書の閉じるボタンが HUD の下に潜る）
+ */
+let hudWatched = false;
+function watchHudHeight(): void {
+  if (hudWatched) return;
+  const hud = document.getElementById('hud');
+  if (!hud || typeof ResizeObserver === 'undefined') return;
+  hudWatched = true;
+  const set = (): void => document.documentElement.style.setProperty('--hud-h', `${hud.offsetHeight}px`);
+  new ResizeObserver(set).observe(hud);
+  set();
+}
+
+/** 30秒ごとに公開版の番号だけを見に行く。変わっていたら「反映」を促す（リアルタイムの代わり） */
+function startPolling(): void {
+  if (pollTimer !== undefined) return;
+  pollTimer = window.setInterval(() => {
+    void checkFresh();
+  }, 30_000);
+}
+
+async function checkFresh(): Promise<void> {
+  if (document.hidden || S.version) return; // 過去の版を見ているときは、勝手に新しい版へ切り替えない
+  try {
+    const latest = await get<Board>('/board');
+    if (S.board && latest.version.no !== S.board.version.no) {
+      toast(`盤が新しくなりました（版 ${latest.version.no}）。`, '反映', () => {
+        void renew();
+      });
+    }
+  } catch {
+    /* 届かないときは、次の機会に確かめる */
+  }
+}
+
+/** 「反映」ボタン。公開版を取り直して描き直す */
+async function renew(): Promise<void> {
+  const before = S.board?.version.no ?? null;
+  await loadBoard();
+  const after = S.board?.version.no ?? null;
+  if (after !== null && after !== before) toast(`版 ${after} にしました。`);
+  else toast(`最新にしました（版 ${after ?? '—'}）。`);
+}
+
+/** 見え方の切替（スフィア / 平面） */
+function setBoardMode(m: 'sphere' | 'flat'): void {
+  if (boardMode === m) return;
+  boardMode = m;
+  writeBoardMode(m);
+  document.body.classList.toggle('sphere-mode', m === 'sphere');
+  drawHud();
+  drawBoard();
+  fitBoard();
+  toast(m === 'sphere' ? 'スフィア盤にしました。ドラッグで上下左右に回せます。' : '平面の盤にしました。');
 }
 
 // ===== 盤 =====
@@ -183,8 +284,8 @@ function celebrate(): void {
   const first = up[0];
   if (!first) return;
   window.setTimeout(() => {
-    view.focus(first.id);
-    view.burst(first.id);
+    boardView().focus(first.id);
+    boardView().burst(first.id);
     sfx('chime');
     toast(`「${first.name}」に、${LIGHTS[(first.light ?? 1) - 1]}の灯がともった。`);
   }, 400);
@@ -195,6 +296,18 @@ const visible = (): Crystal[] => allCrystals().filter((c) => c.state !== 'dorman
 
 function drawBoard(): void {
   if (!S.board) return;
+  const select = (id: string): void => {
+    S.selected = id;
+    drawBoard();
+    void go('crystal');
+  };
+  if (boardMode === 'sphere') {
+    // スフィアは 4 つの本部をまとめて出す（同じ技が複数の部門に出てよい、が今回の要件）。
+    // 選んだ本部の外は淡くする（本部タブは、どの部門を強く見るかの切替になる）
+    const sb: SphereBoard = { sections: S.board.sections ?? [], fields: S.board.fields };
+    sview.render(sb, { selected: S.selected, section: S.section, onSelect: select });
+    return;
+  }
   const b: Board = {
     ...S.board,
     areas: areasForSection(S.board, S.section),
@@ -202,7 +315,7 @@ function drawBoard(): void {
   };
   const sec = S.board.sections?.find((s) => s.id === S.section) ?? null;
   view.render(b, { selected: S.selected, guide: S.view === 'young' ? S.guide : [], risk: S.view === 'exec' ? S.risk : null,
-    band: sec?.color ?? null, onSelect: (id) => { S.selected = id; drawBoard(); void go('crystal'); } });
+    band: sec?.color ?? null, onSelect: select });
 }
 
 // ===== HUD・ドック =====
@@ -221,6 +334,14 @@ function drawHud(): void {
       type: 'button', 'aria-pressed': String(S.view === v), onclick: () => setView(v) }, narrow ? VIEWS[v].short : VIEWS[v].label))),
     h('span', { class: 'sp' }),
     S.version ? h('span', { class: 'tag g' }, `版 ${S.version} を表示中`) : null,
+    h('div', { class: 'mode', role: 'group', 'aria-label': '盤の見え方' },
+      h('button', { type: 'button', 'aria-pressed': String(boardMode === 'sphere'), onclick: () => setBoardMode('sphere') }, 'スフィア'),
+      h('button', { type: 'button', 'aria-pressed': String(boardMode === 'flat'), onclick: () => setBoardMode('flat') }, '平面')),
+    // スフィアはドラッグ（または矢印キー）で上下左右に回せる。回しすぎたときの戻り道
+    boardMode === 'sphere'
+      ? h('button', { type: 'button', class: 'ib', 'aria-label': 'スフィアの視点を戻す', onclick: () => { sview.resetView(); fitBoard(); toast('視点を戻しました。'); } }, '視点を戻す')
+      : null,
+    h('button', { type: 'button', class: 'ib', onclick: busyClick(renew), title: '最新の盤を読み直す' }, '反映'),
     has('learner') ? h('button', { type: 'button', class: 'ib lamp', onclick: () => go('book') }, '灯った結晶 ', h('b', {}, lit), ` / ${visible().length}`)
       : h('span', { class: 'ib lamp' }, `盤の結晶 ${visible().length}`),
     h('button', { type: 'button', class: 'ib', 'aria-pressed': String(S.me.settings.sound), onclick: () => saveSettings({ sound: !S.me.settings.sound }) },
@@ -229,8 +350,9 @@ function drawHud(): void {
     h('button', { type: 'button', class: 'ib opt', onclick: () => go('about') }, 'この盤について'),
     S.board?.sections?.length ? h('nav', { class: 'sections', 'aria-label': '本部' },
       ...S.board.sections.map((s) => h('button', { type: 'button', 'aria-pressed': String(S.section === s.id), style: `--c:${s.color}`,
-        onclick: () => { S.section = s.id; drawHud(); drawBoard(); view.fit(); } }, s.name)),
-      filterFields(S.board, S.section).length === 0 ? h('span', { class: 'sections-note' }, 'この本部の技はまだ盤にありません') : null) : null);
+        onclick: () => { S.section = s.id; drawHud(); drawBoard(); fitBoard(); } }, s.name)),
+      boardMode === 'flat' && filterFields(S.board, S.section).length === 0
+        ? h('span', { class: 'sections-note' }, 'この本部の技はまだ盤にありません') : null) : null);
 
 }
 
@@ -258,7 +380,7 @@ async function setView(v: View): Promise<void> {
   await loadBoard();
   drawHud();
   await go(VIEWS[v].home);
-  view.fit();
+  fitBoard();
 }
 
 async function saveSettings(patch: Partial<Me['settings']>): Promise<boolean> {
@@ -301,7 +423,7 @@ let opener: HTMLElement | null = null;
 
 function closePanel(): void {
   document.body.classList.remove('panel-open');
-  view.fit();
+  fitBoard();
   if (opener?.isConnected) opener.focus();
 }
 
@@ -342,20 +464,23 @@ export async function go(mode: Mode, focus = true): Promise<void> {
   drawDock();
   const render: Record<Mode, () => Promise<void>> = {
     book: pBook, wish: pWish, battles: pBattles, mentor: pMentor, rite: pRite, changes: pChanges, map: pMap,
-    versions: pVersions, admin: pAdmin, about: pAbout, crystal: pCrystal,
+    versions: pVersions, admin: pAdmin, about: pAbout, crystal: pCrystal, sheet: pSheet, succession: pSuccession,
   };
   try {
     await render[mode]();
   } catch (e) {
     fail(e);
   }
-  view.fit();
+  fitBoard();
   if (focus && S.mode === mode) document.getElementById('panel-title')?.focus({ preventScroll: true });
 }
 
 const lv4 = (n: number, pending = false, c?: string): HTMLElement =>
   h('span', { class: 'lv4', role: 'img', 'aria-label': `灯 ${n} / 4${pending ? '、認定待ち' : ''}`, style: c ? `--c:${c}` : undefined },
     ...[0, 1, 2, 3].map((i) => h('i', { class: i < n ? 'on' : pending && i === n ? 'pd' : '' })));
+
+// 段階の名前。画面では Lv を併記する（決定 2026-11-17）
+const STAGE_NAMES: Record<number, string> = { 1: '基本', 2: '専門', 3: '高度', 4: '深層' };
 
 // 技師の書（SP-BK）
 async function pBook(): Promise<void> {
@@ -414,12 +539,33 @@ async function pCrystal(): Promise<void> {
   body.append(
     c.state === 'fading' ? h('p', {}, h('span', { class: 'tag c' }, '風化中'), ' 次の版で盤から消える予定です。導きの線と戦いの対象から外れます。') : '',
     h('p', {}, c.learn || '（学ぶことは準備中です）'));
+  // 前提の技（Lv2 以上の高度な技は、決められた技の灯がそろうと点灯できる。2026-11-18 の要件）
+  const mine = allCrystals().find((x) => x.id === id);
+  const reqs = (mine?.requires ?? [])
+    .map((rid) => allCrystals().find((x) => x.id === rid))
+    .filter((x): x is Crystal => x !== undefined);
+  const unmet = reqs.filter((r) => r.stage !== null && (r.light ?? 0) < r.stage);
+  if (reqs.length) {
+    body.append(h('h3', {}, '前提の技'),
+      h('p', { class: 'lead' }, 'この技の灯をともすには、次の技の灯がそろっている必要があります。'),
+      h('table', { class: 'tb' }, h('caption', { class: 'sr' }, '前提の技と、要る灯'),
+        h('tr', {}, h('th', { scope: 'col' }, '技'), h('th', { scope: 'col' }, '要る灯'), h('th', { scope: 'col' }, 'いま'),
+          h('th', { scope: 'col' }, '状態')),
+        ...reqs.map((r) => h('tr', {},
+          h('td', {}, r.name),
+          h('td', {}, r.stage ? `Lv${r.stage} ${STAGE_NAMES[r.stage] ?? ''}` : '—'),
+          h('td', {}, `灯 ${r.light ?? 0} / 4`),
+          h('td', {}, r.stage === null || (r.light ?? 0) >= r.stage ? '✓ 満たしている' : '不足')))),
+      unmet.length
+        ? h('p', { class: 'card warn' }, `前提の灯が足りないため、いまは申請できません。${unmet.map((r) => `「${r.name}」`).join('')}の灯を先にともしてください。`)
+        : '');
+  }
   if (c.light !== undefined) {
     body.append(h('h3', {}, '4つの灯'), lv4(light, allCrystals().find((x) => x.id === id)?.pending ?? false),
       h('table', { class: 'tb' }, ...LIGHTS.map((n, i) => h('tr', {}, h('td', {}, `${i + 1}つめ ${n}`), h('td', {}, i < light ? '✓ ともっている' : i === light ? '次にともす' : '—')))));
     for (const b of c.battles ?? []) body.append(battleCard(b));
     const nextLight = light + 1;
-    if ((nextLight === 2 || nextLight === 4) && c.state === 'normal') body.append(practiceForm(id, nextLight));
+    if (!unmet.length && (nextLight === 2 || nextLight === 4) && c.state === 'normal') body.append(practiceForm(id, nextLight));
   }
   body.append(h('div', { class: 'rowb' }, reportLink('crystal', id)));
 }
@@ -710,7 +856,33 @@ async function pMap(): Promise<void> {
     personMatrix = h('p', { class: 'note' }, m.person_matrix_note);
   }
   clear(pb, m.notice ? h('p', {}, h('span', { class: 'tag g' }, m.notice)) : null, chips, table, matrix, personMatrix,
+    has('exec') || has('admin')
+      ? h('div', { class: 'rowb' }, h('button', { type: 'button', class: 'btn', onclick: () => go('succession') }, '技術継承（あと何年で途絶えるか）を見る'))
+      : null,
     h('p', { class: 'note' }, '人数だけを集計しています。個人名と個人の灯は、この視点では見えません。'));
+}
+
+// ===== スフィアシート（自分のノウハウブック）と技術継承 =====
+// 画面の部品は web/src/sphere-sheet.ts に置く。ここからは、パネルの開き方と画面の移動だけを渡す
+function panelCtx(): PanelCtx {
+  return {
+    body: panelBody,
+    head,
+    toast,
+    openCrystal: (id: string) => {
+      S.selected = id;
+      drawBoard();
+      void go('crystal');
+    },
+  };
+}
+
+async function pSheet(): Promise<void> {
+  await openSphereSheet(panelCtx());
+}
+
+async function pSuccession(): Promise<void> {
+  await openSuccession(panelCtx());
 }
 
 // 盤の版（時代を進める → 版の切り替え。DF-04）
@@ -725,7 +897,7 @@ async function pVersions(): Promise<void> {
       v.no === latest ? '公開中' : null, v.rollback_of ? `版 ${v.rollback_of} に戻した版` : null),
     h('h4', {}, `版 ${v.no}`), h('p', { class: 'lead' }, v.note),
     h('div', { class: 'rowb' },
-      h('button', { type: 'button', class: 'btn sm', onclick: async () => { S.version = v.no === latest ? null : v.no; await loadBoard(); await go('versions'); view.fit(); } },
+      h('button', { type: 'button', class: 'btn sm', onclick: async () => { S.version = v.no === latest ? null : v.no; await loadBoard(); await go('versions'); fitBoard(); } },
         v.status === 'published' ? 'この版を盤で見る' : '案の版を盤で見る'),
       has('admin') && v.status === 'published' && v.no !== latest ? h('button', { type: 'button', class: 'btn sm', onclick: busyClick(async () => {
         try { await post(`/board/versions/${v.no}/rollback`); toast(`版 ${v.no} の中身で、新しい版を公開しました。`); S.version = null; await loadBoard(); await go('versions'); } catch (e) { fail(e); }
@@ -746,7 +918,7 @@ async function pChanges(): Promise<void> {
     h('table', { class: 'tb' }, ...c.items.map((i) => h('tr', {}, h('td', {}, h('span', { class: 'tag' }, kind[i.kind] ?? i.kind)), h('td', {}, i.target),
       h('td', { class: 'note' }, `${i.reason}${i.created_kind === 'agent' ? '（AIの案）' : ''}`)))),
     h('div', { class: 'rowb' },
-      has('exec') || has('admin') ? h('button', { type: 'button', class: 'btn sm', onclick: async () => { S.version = c.no; await loadBoard(); view.fit(); } }, '案の版を盤で見る') : null,
+      has('exec') || has('admin') ? h('button', { type: 'button', class: 'btn sm', onclick: async () => { S.version = c.no; await loadBoard(); fitBoard(); } }, '案の版を盤で見る') : null,
       has('expert') && c.status === 'draft' ? act('承認を求める', `/board/changes/${c.no}/submit`, '承認を求めました。') : null,
       has('exec') && c.status === 'pending' ? act('承認する', `/board/versions/${c.no}/approve`, '承認しました。', true) : null,
       has('exec') && c.status === 'pending' ? act('差し戻す', `/board/versions/${c.no}/return`, '差し戻しました。') : null,

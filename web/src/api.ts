@@ -66,9 +66,9 @@ export const del = <T>(p: string): Promise<T> => call<T>('DELETE', p);
 export interface Me {
   id: string; display_name: string; dept: string | null; section_id: string | null; roles: string[]; consent_required: boolean; consent_version: number;
   settings: { sound: boolean; reduce_motion: boolean; use_focus: boolean };
-  profile?: { major: string | null; sites: number | null; years: number | null } | null;
+  profile?: { major: string | null; sites: number | null; years: number | null; horizon_years?: number | null } | null;
 }
-export interface Crystal { id: string; name: string; learn: string; deep: boolean; origin: string; state: 'normal' | 'fading' | 'dormant'; sort: number; stage: number | null; requires: string[]; light: number | null; pending: boolean }
+export interface Crystal { id: string; name: string; learn: string; deep: boolean; origin: string; state: 'normal' | 'fading' | 'dormant'; sort: number; stage: number | null; requires: string[]; light: number | null; pending: boolean; section_ids?: string[] }
 export interface Section { id: string; name: string; color: string; sort: number }
 export interface Field { id: string; area_id: string; name: string; sort: number; section_ids: string[]; primary_section_id: string | null; crystals: Crystal[] }
 export interface Area { id: string; name: string; alias: string; color: string; center_deg: number }
@@ -77,3 +77,41 @@ export interface BattleItem { id: string; version: number; foe_name: string; art
 export interface CertReq { id: string; learner_name: string; crystal_id: string; crystal_name: string; light: number; light_name: string; kind: string; evidence: Record<string, unknown>; status: string; sheet: Sheet | null; return_reason: string | null; created_at: string; stale: boolean }
 export interface Sheet { summary: string; checks: { criterion: string; met: boolean; basis: string }[]; recommendation: string; reason: string; method: string; note?: string }
 export interface WishResult { read: boolean; message?: string; title?: string; parts: { field_id: string; field_name: string; target_light?: number; reason?: string; locked: boolean; note: string; todo: { id: string; name: string; light: number }[] }[]; seq: string[]; method: string; notice: string }
+
+// ===== スフィアシート（自分の技の台帳。GET /me/sphere） =====
+
+/** 前提の技と、その灯の充足（足りないときは、どの灯がいくつ要るかを言葉にする） */
+export interface SphereRequire { id: string; name: string; stage: number | null; need: number | null; have: number; met: boolean }
+/** 灯の履歴。認めた人と日付だけを持つ（書き換えはできない） */
+export interface SphereHistory { light: number; kind: string; certified_at: string; certified_by: string }
+/** 次に取る灯 */
+export interface SphereNext { light: number; kind: string; light_name: string }
+export interface SphereCrystal {
+  id: string; name: string; field_id: string; field_name: string;
+  stage: number | null; light: number; locked: boolean;
+  requires: SphereRequire[]; pending: boolean; next: SphereNext | null;
+  history: SphereHistory[]; only_me: boolean; years_to_extinction: number | null; inherit_note: string;
+}
+export interface SphereSection { id: string; name: string; color: string; crystals: SphereCrystal[] }
+export interface SpherePerson { display_name: string; section_id: string | null; horizon_years: number | null }
+export interface SphereSummary { crystals: number; lights: number; solo: number; sections: number }
+/** 次に取る候補（順番は付けない。比べるための並びではない） */
+export interface SphereNextStep { crystal_id: string; name: string; light: number; kind: string; light_name: string; field_name: string; section_id: string }
+export interface SphereSheet {
+  person: SpherePerson; summary: SphereSummary; sections: SphereSection[];
+  next_steps: SphereNextStep[]; notice: string;
+}
+
+// ===== 技術の継承（人数だけ。GET /map/succession） =====
+
+export type SuccessionLabels = { none: string; solo: string; no_teacher: string; soon: string; ok: string };
+export type SuccessionSummary = { none: number; solo: number; no_teacher: number; soon: number; ok: number; within_5y: number };
+export interface SuccessionItem {
+  crystal_id: string; name: string; field_name: string; section_ids: string[];
+  holders: number; doers: number; teachers: number; successors: number; with_horizon: number;
+  years_to_extinction: number | null; years_note: string; risk: string;
+}
+export interface SuccessionData {
+  available: boolean; includes_dummy: boolean; notice: string;
+  labels: SuccessionLabels; summary: SuccessionSummary; items: SuccessionItem[];
+}

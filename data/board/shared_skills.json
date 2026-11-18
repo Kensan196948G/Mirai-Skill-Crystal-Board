@@ -1,0 +1,13 @@
+{
+ "note": "技を、分野の所属に足して別の本部にも出す（決定 2026-11-18。既存の所属は置き換えない）。新規の結晶は作らない。kotei-* は施工本部の技を管理本部にも、keikaku-* は施工本部の技を技術本部にも共有する。scripts/mscb_ops.py の load-shared-skills で入れる（何度実行しても増えない）",
+ "crystal_sections": [
+  {"crystal_id": "kotei-1", "section_id": "kanri"},
+  {"crystal_id": "kotei-2", "section_id": "kanri"},
+  {"crystal_id": "kotei-3", "section_id": "kanri"},
+  {"crystal_id": "kotei-4", "section_id": "kanri"},
+  {"crystal_id": "keikaku-1", "section_id": "gijutsu"},
+  {"crystal_id": "keikaku-2", "section_id": "gijutsu"},
+  {"crystal_id": "keikaku-3", "section_id": "gijutsu"},
+  {"crystal_id": "keikaku-4", "section_id": "gijutsu"}
+ ]
+}
