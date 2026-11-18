@@ -121,6 +121,8 @@ export class SphereView {
   private moved = 0;
   /** ドラッグのあとの click で結晶を選ばない（回しただけで選択が動かないように）*/
   private suppressClick = false;
+  /** 動き出してから捕まえたポインタ（押しただけでは捕まえない）*/
+  private captured = new Set<number>();
   /** いまスフィアが盤面に出ているか（平面盤と SVG を共有するため）*/
   private live = false;
   private viewState: View = { ...DEFAULT_VIEW };
@@ -529,7 +531,8 @@ export class SphereView {
     }, { passive: false });
     svg.addEventListener('pointerdown', (e) => {
       if (!this.active()) return;
-      svg.setPointerCapture(e.pointerId);
+      // 押した時点ではポインタを捕まえない。捕まえると click が svg に移り、
+      // 結晶をマウスや指で押しても選べなくなる（キーボードだけ選べた）。動き出してから捕まえる
       this.moved = 0;
       this.suppressClick = false;
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -545,7 +548,13 @@ export class SphereView {
       const cur = { x: e.clientX, y: e.clientY };
       this.pointers.set(e.pointerId, cur);
       this.moved += Math.hypot(cur.x - prev.x, cur.y - prev.y);
-      if (this.moved > 3) this.suppressClick = true; // 動いたら「回す・動かす」で、選択にはしない
+      if (this.moved > 3) {
+        this.suppressClick = true; // 動いたら「回す・動かす」で、選択にはしない
+        if (!this.captured.has(e.pointerId)) {
+          this.captured.add(e.pointerId);
+          svg.setPointerCapture(e.pointerId);
+        }
+      }
       if (this.pointers.size >= 2) {
         // 2本指: 中点の移動＝移動、間隔の比＝拡大縮小
         const mid = this.midpoint();
@@ -571,6 +580,7 @@ export class SphereView {
     });
     const end = (e: PointerEvent): void => {
       this.pointers.delete(e.pointerId);
+      this.captured.delete(e.pointerId);
       if (!this.pointers.size) svg.classList.remove('drag');
       this.pinch0 = 0;
       this.mid0 = null;
