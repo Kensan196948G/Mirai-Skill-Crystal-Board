@@ -519,3 +519,45 @@ test('スフィアシートと技術継承のパネルが開く（段階の版�
   if (shots) await E.page.screenshot({ path: `${shots}/succession.png` });
   await E.ctx.close();
 });
+
+test('スフィア盤はドラッグで上下左右に回せて、視点を戻せる', async ({ browser }) => {
+  // 見下ろし角（約31°）と向きを、ドラッグと矢印キーで変えられる（2026-11-18 の要望）。
+  // 結晶の上から始めると選択になるため、何も描かれていない盤の余白を探して、そこから回す。
+  const { ctx, page } = await as(browser, 'learner', undefined, 'sphere');
+  await openBoard(page);
+  const node = page.locator('#board .cr[data-id="kotei-1"]').first();
+  const before = (await node.boundingBox())!;
+  const free = await page.evaluate(() => {
+    const svg = document.getElementById('board');
+    if (!svg) return null;
+    const r = svg.getBoundingClientRect();
+    for (let fy = 0.2; fy <= 0.8; fy += 0.05) {
+      for (let fx = 0.12; fx <= 0.6; fx += 0.04) {
+        const x = r.left + r.width * fx;
+        const y = r.top + r.height * fy;
+        if (document.elementFromPoint(x, y)?.id === 'board') return { x, y };
+      }
+    }
+    return null;
+  });
+  expect(free, 'ドラッグを始められる余白があること').not.toBeNull();
+  await page.mouse.move(free!.x, free!.y);
+  await page.mouse.down();
+  await page.mouse.move(free!.x + 110, free!.y + 70, { steps: 10 });
+  await page.mouse.up();
+  const moved = async (): Promise<number> => {
+    const b = (await node.boundingBox()) ?? before;
+    return Math.hypot(b.x - before.x, b.y - before.y);
+  };
+  await expect.poll(moved).toBeGreaterThan(10);
+  if (shots) await page.screenshot({ path: `${shots}/sphere-rotated.png` });
+  // 回しすぎたときの戻り道
+  await page.getByRole('button', { name: 'スフィアの視点を戻す' }).click();
+  await expect.poll(moved).toBeLessThan(6);
+  // キーボードでも回せる（盤にフォーカスして矢印キー）
+  await page.locator('#board').focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(moved).toBeGreaterThan(4);
+  await ctx.close();
+});

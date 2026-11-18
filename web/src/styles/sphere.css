@@ -4,6 +4,13 @@
  * 平面盤の見た目を変えない。文字は app.css と同じ流儀で、拡大率（--k）で割って画面上の大きさを保つ。
  */
 
+/* ===== 回せることの合図（スフィアが出ているあいだだけ）===== */
+/* 盤をつかんで回す。平面盤の操作と混ざらないよう #board.sphere で指定する */
+#board.sphere { cursor: grab; }
+#board.sphere.drag { cursor: grabbing; }
+/* 回している最中に、盤の文字が選択されないようにする */
+.sphere { user-select: none; -webkit-user-select: none; }
+
 /* ===== 層の薄い楕円（Lv1〜Lv4 の盤。奥ほど淡い）===== */
 .sphere .layer-disc {
   fill: #b9b2d8;
@@ -34,6 +41,8 @@
 .sphere .sector-label.quiet { opacity: .45; }
 /* 選んでいない本部はさらに淡く（消さない）*/
 .sphere .sector-label.dim-other { opacity: .35; }
+/* 傾きが浅いと、層の楕円と部門名が重なりやすい。読める範囲まで淡くする */
+#board.low-tilt .sphere .sector-label { opacity: .28; }
 
 /* ===== 層の名前（左端: Lv1 基本 〜 Lv4 深層）===== */
 .sphere .layer-label {

@@ -3,19 +3,26 @@ import { describe, expect, it } from 'vitest';
 import {
   CX,
   CY,
+  DEFAULT_VIEW,
   LAYER_GAP,
   LAYER_R,
   R_TOP,
   SQUASH,
+  TILT_MAX,
+  TILT_MIN,
+  clampTilt,
   depthOf,
   lockedNow,
   project,
   sphereLayout,
+  squashOf,
+  turn,
   type SphereBoard,
   type SphereCrystal,
   type SphereField,
   type SphereSection,
 } from '../src/board/sphere';
+import { SphereView } from '../src/board/sphere-view';
 
 const sec = (id: string, sort: number, color = '#7cc0ff'): SphereSection => ({ id, name: `部門${id}`, color, sort });
 
@@ -380,5 +387,230 @@ describe('決定的であること', () => {
     const two = sphereLayout(b, 'a');
     expect([...one.nodes.entries()]).toEqual([...two.nodes.entries()]);
     expect(two.links).toEqual(one.links);
+  });
+});
+
+describe('視点（tilt＝見下ろし角、yaw＝向き）', () => {
+  it('tilt=90 は真円（squash=1）', () => {
+    for (const a of [0, 45, 90, 135, 210]) {
+      const p = project(300, a, 0, { tilt: 90, yaw: 0 });
+      expect(Math.hypot(p.x - CX, p.y - CY)).toBeCloseTo(300, 6);
+    }
+  });
+
+  it('tilt=0 は真横（y は層のぶんだけ下がる）', () => {
+    for (const a of [0, 30, 90, 200]) {
+      expect(project(300, a, 0, { tilt: 0, yaw: 0 }).y).toBeCloseTo(CY, 6);
+      expect(project(300, a, 2, { tilt: 0, yaw: 0 }).y).toBeCloseTo(CY + 2 * LAYER_GAP, 6);
+    }
+  });
+
+  it('tilt=31（既定）は、固定だったころと同じ座標', () => {
+    expect(SQUASH).toBeCloseTo(Math.sin((DEFAULT_VIEW.tilt * Math.PI) / 180), 12);
+    const a = project(500, 37, 1);
+    expect(a).toEqual(project(500, 37, 1, DEFAULT_VIEW));
+    expect(a.y).toBeCloseTo(CY + 500 * Math.sin((37 * Math.PI) / 180) * SQUASH + LAYER_GAP, 6);
+  });
+
+  it('yaw=90 で angle=0 の点が真下へ来る', () => {
+    const p = project(300, 0, 0, { tilt: 31, yaw: 90 });
+    expect(p.x).toBeCloseTo(CX, 6);
+    expect(p.y).toBeCloseTo(CY + 300 * SQUASH, 6);
+    // yaw=180 なら真左
+    const q = project(300, 0, 0, { tilt: 31, yaw: 180 });
+    expect(q.x).toBeCloseTo(CX - 300, 6);
+    expect(q.y).toBeCloseTo(CY, 6);
+  });
+
+  it('見下ろし角のつぶしは sin(tilt)', () => {
+    expect(squashOf({ tilt: 0, yaw: 0 })).toBeCloseTo(0, 12);
+    expect(squashOf({ tilt: 90, yaw: 0 })).toBeCloseTo(1, 12);
+    expect(squashOf(DEFAULT_VIEW)).toBeCloseTo(SQUASH, 12);
+  });
+
+  it('turn は 1px ≒ 0.4°（向き）/ 0.3°（見下ろし角）', () => {
+    const v = turn(DEFAULT_VIEW, 10, 10);
+    expect(v.yaw).toBeCloseTo(-4, 6);
+    expect(v.tilt).toBeCloseTo(DEFAULT_VIEW.tilt - 3, 6);
+    // 右へ引くと手前の縁が右へ（yaw は減る）、下へ引くと盤が倒れる（tilt は減る）
+    const right = turn(DEFAULT_VIEW, 20, 0);
+    expect(right.yaw).toBeLessThan(DEFAULT_VIEW.yaw);
+    const down = turn(DEFAULT_VIEW, 0, 20);
+    expect(down.tilt).toBeLessThan(DEFAULT_VIEW.tilt);
+  });
+
+  it('見下ろし角は 6°〜80° に収まる', () => {
+    expect(TILT_MIN).toBe(6);
+    expect(TILT_MAX).toBe(80);
+    expect(clampTilt(0)).toBe(TILT_MIN);
+    expect(clampTilt(120)).toBe(TILT_MAX);
+    expect(turn(DEFAULT_VIEW, 0, -10000).tilt).toBe(TILT_MAX);
+    expect(turn(DEFAULT_VIEW, 0, 10000).tilt).toBe(TILT_MIN);
+    // 向きは制限しない（何周でも回せる）
+    expect(turn(DEFAULT_VIEW, 10000, 0).yaw).toBeCloseTo(-4000, 6);
+  });
+
+  it('sphereLayout は view の省略と DEFAULT_VIEW 指定が同じ', () => {
+    const b = board(FOUR, [field('f', ['s1'], [cr('a'), cr('b', { stage: 2, requires: ['a'] })])]);
+    const one = sphereLayout(b, 'a');
+    const two = sphereLayout(b, 'a', DEFAULT_VIEW);
+    expect([...two.nodes.entries()]).toEqual([...one.nodes.entries()]);
+    expect(two.sectors).toEqual(one.sectors);
+  });
+
+  it('sphereLayout の座標は project(…, view) と一致する（傾けて回しても）', () => {
+    const view = { tilt: 55, yaw: 30 };
+    const b = board(FOUR, [field('f', ['s1'], [cr('a'), cr('b', { stage: 1 })])]);
+    const { nodes, sectors } = sphereLayout(b, null, view);
+    expect(sectors.map((x) => x.mid)).toEqual([-135, -45, 45, 135]);
+    for (const n of nodes.values()) {
+      const p = project(n.radius, n.angle, 0, view);
+      expect(n.x).toBeCloseTo(p.x, 6);
+      expect(n.y).toBeCloseTo(p.y, 6);
+    }
+  });
+});
+
+// ===== 操作（node には DOM がないので、必要なところだけ真似る）=====
+class FakeNode {
+  parentNode: FakeNode | null = null;
+}
+class FakeText extends FakeNode {
+  constructor(public textContent: string) {
+    super();
+  }
+}
+type Handler = (e: Record<string, unknown>) => void;
+class FakeEl extends FakeNode {
+  attrs: Record<string, string> = {};
+  children: FakeNode[] = [];
+  style = { props: {} as Record<string, string>, setProperty: (k: string, v: string): void => { this.style.props[k] = String(v); } };
+  classList = {
+    add: (c: string): void => { const set = new Set((this.attrs.class ?? '').split(/\s+/).filter(Boolean)); set.add(c); this.attrs.class = [...set].join(' '); },
+    remove: (c: string): void => { const set = new Set((this.attrs.class ?? '').split(/\s+/).filter(Boolean)); set.delete(c); this.attrs.class = [...set].join(' '); },
+    toggle: (c: string, on?: boolean): boolean => {
+      const set = new Set((this.attrs.class ?? '').split(/\s+/).filter(Boolean));
+      const want = on === undefined ? !set.has(c) : on;
+      if (want) set.add(c); else set.delete(c);
+      this.attrs.class = [...set].join(' ');
+      return want;
+    },
+    contains: (c: string): boolean => (this.attrs.class ?? '').split(/\s+/).includes(c),
+  };
+  private handlers: Record<string, Handler[]> = {};
+  constructor(public tagName: string) {
+    super();
+  }
+  setAttribute(k: string, v: string): void { this.attrs[k] = String(v); }
+  getAttribute(k: string): string | null { return this.attrs[k] ?? null; }
+  removeAttribute(k: string): void { delete this.attrs[k]; }
+  append(...nodes: FakeNode[]): void { for (const n of nodes) { this.children.push(n); n.parentNode = this; } }
+  replaceChildren(...nodes: FakeNode[]): void { this.children = []; this.append(...nodes); }
+  addEventListener(type: string, fn: Handler): void { (this.handlers[type] ??= []).push(fn); }
+  setPointerCapture(): void { /* 何もしない */ }
+  getBBox(): { x: number; y: number; width: number; height: number } { return { x: 0, y: 0, width: 0, height: 0 }; }
+  querySelectorAll(): never[] { return []; }
+  closest(): null { return null; }
+  remove(): void { /* 何もしない */ }
+  fire(type: string, e: Record<string, unknown> = {}): void {
+    const ev = { preventDefault: (): void => {}, target: { closest: (): null => null }, shiftKey: false, ...e };
+    for (const fn of this.handlers[type] ?? []) fn(ev);
+  }
+}
+
+const findEl = (node: unknown, pred: (el: FakeEl) => boolean): FakeEl | null => {
+  if (node instanceof FakeEl) {
+    if (pred(node)) return node;
+    for (const c of node.children) {
+      const hit = findEl(c, pred);
+      if (hit) return hit;
+    }
+  }
+  return null;
+};
+
+describe('SphereView（回す操作）', () => {
+  const setup = (): { svg: FakeEl; view: SphereView } => {
+    (globalThis as Record<string, unknown>).Node = FakeNode;
+    (globalThis as Record<string, unknown>).document = {
+      createElementNS: (_ns: string, tag: string): FakeEl => new FakeEl(tag),
+      createTextNode: (t: string): FakeText => new FakeText(t),
+      createElement: (tag: string): FakeEl => new FakeEl(tag),
+    };
+    (globalThis as Record<string, unknown>).innerWidth = 1000;
+    (globalThis as Record<string, unknown>).innerHeight = 800;
+    const svg = new FakeEl('svg');
+    svg.setAttribute('aria-label', '技晶盤。ドラッグで移動、ホイールとピンチで拡大縮小');
+    const view = new SphereView(svg as unknown as SVGSVGElement);
+    view.viewRect = () => ({ x: 0, y: 70, w: 800, h: 600 });
+    const b = board(FOUR, [field('f', ['s1'], [cr('a'), cr('b')])]);
+    view.render(b, { selected: null, section: null, onSelect: () => {} });
+    return { svg, view };
+  };
+
+  it('描くたびに、回し方の説明と focus できる印を付ける', () => {
+    const { svg } = setup();
+    expect(svg.getAttribute('tabindex')).toBe('0');
+    expect(svg.getAttribute('aria-label')).toContain('ドラッグで回せます。矢印キーでも回せます');
+    expect(svg.classList.contains('sphere')).toBe(true);
+  });
+
+  it('矢印キーで回せる（←→ yaw、↑↓ tilt）', () => {
+    const { svg, view } = setup();
+    svg.fire('keydown', { key: 'ArrowRight' });
+    expect(view.view.yaw).toBeCloseTo(-6, 6);
+    svg.fire('keydown', { key: 'ArrowLeft' });
+    expect(view.view.yaw).toBeCloseTo(0, 6);
+    svg.fire('keydown', { key: 'ArrowUp' });
+    expect(view.view.tilt).toBeCloseTo(DEFAULT_VIEW.tilt + 4, 6);
+    svg.fire('keydown', { key: 'ArrowDown' });
+    expect(view.view.tilt).toBeCloseTo(DEFAULT_VIEW.tilt, 6);
+  });
+
+  it('回し続けても、見下ろし角は 6〜80 の外へ出ない', () => {
+    const { svg, view } = setup();
+    for (let i = 0; i < 40; i++) svg.fire('keydown', { key: 'ArrowDown' });
+    expect(view.view.tilt).toBe(TILT_MIN);
+    for (let i = 0; i < 60; i++) svg.fire('keydown', { key: 'ArrowUp' });
+    expect(view.view.tilt).toBe(TILT_MAX);
+  });
+
+  it('ドラッグで回る（1px ≒ 0.4° / 0.3°）。Shift＋ドラッグでは回らない', () => {
+    const { svg, view } = setup();
+    svg.fire('pointerdown', { pointerId: 1, clientX: 100, clientY: 100 });
+    svg.fire('pointermove', { pointerId: 1, clientX: 120, clientY: 110 });
+    svg.fire('pointerup', { pointerId: 1 });
+    expect(view.view.yaw).toBeCloseTo(-8, 6);
+    expect(view.view.tilt).toBeCloseTo(DEFAULT_VIEW.tilt - 3, 6);
+    // Shift＋ドラッグは移動（視点は変わらない）
+    const before = view.view;
+    svg.fire('pointerdown', { pointerId: 2, clientX: 100, clientY: 100 });
+    svg.fire('pointermove', { pointerId: 2, clientX: 140, clientY: 130, shiftKey: true });
+    svg.fire('pointerup', { pointerId: 2 });
+    expect(view.view).toEqual(before);
+  });
+
+  it('回すと、結晶の位置が新しい視点で描き直される', async () => {
+    const { svg } = setup();
+    const svgNode = svg as FakeEl;
+    const world = svgNode.children.find((c): c is FakeEl => c instanceof FakeEl && c.tagName === 'g');
+    expect(world).toBeTruthy();
+    const crystal = findEl(world, (el) => el.tagName === 'g' && (el.attrs['data-id'] ?? '') !== '');
+    expect(crystal).toBeTruthy();
+    const before = crystal!.attrs.transform;
+    svg.fire('pointerdown', { pointerId: 1, clientX: 100, clientY: 100 });
+    svg.fire('pointermove', { pointerId: 1, clientX: 160, clientY: 100 });
+    svg.fire('pointerup', { pointerId: 1 });
+    await new Promise((r) => setTimeout(r, 40)); // rAF の代わりのタイマーを待つ
+    expect(crystal!.attrs.transform).not.toBe(before);
+  });
+
+  it('resetView で既定の視点に戻る', () => {
+    const { svg, view } = setup();
+    svg.fire('keydown', { key: 'ArrowRight' });
+    svg.fire('keydown', { key: 'ArrowUp' });
+    expect(view.view).not.toEqual(DEFAULT_VIEW);
+    view.resetView();
+    expect(view.view).toEqual(DEFAULT_VIEW);
   });
 });
