@@ -520,6 +520,22 @@ test('スフィアシートと技術継承のパネルが開く（段階の版�
   await E.ctx.close();
 });
 
+test('スフィア盤の結晶は、マウスで押しても選べる', async ({ browser }) => {
+  // 回すためのドラッグがポインタを先に捕まえると、click が盤に移って結晶を選べない（2026-11-18 に見つけた不具合）。
+  // キーボードではなく、マウスの押し下げ・押し上げで選べることを確かめる
+  const { ctx, page } = await as(browser, 'learner', undefined, 'sphere');
+  await openBoard(page);
+  const node = page.locator('#board .cr[data-id="katawaku-0"]').first();
+  await expect(node).toHaveCount(1);
+  const b = (await node.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.locator('#panel').getByRole('heading', { name: '型枠の構成と部材名称' })).toBeVisible();
+  await expect(page.locator('#board .cr.sel[data-id="katawaku-0"]').first()).toHaveCount(1);
+  await ctx.close();
+});
+
 test('スフィア盤はドラッグで上下左右に回せて、視点を戻せる', async ({ browser }) => {
   // 見下ろし角（約31°）と向きを、ドラッグと矢印キーで変えられる（2026-11-18 の要望）。
   // 結晶の上から始めると選択になるため、何も描かれていない盤の余白を探して、そこから回す。
