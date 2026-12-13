@@ -2,14 +2,14 @@
 [Unit]
 Description=MSCB Cloudflare Tunnel (skill-crystal.mirai-dx-platform.com)
 After=network-online.target mscb-api.service
+StartLimitIntervalSec=600
+StartLimitBurst=5
 
 [Service]
 Type=simple
 ExecStart=/usr/bin/env cloudflared --no-autoupdate tunnel --config %h/.cloudflared/mscb-skill-crystal.yml run
 Restart=on-failure
 RestartSec=5
-StartLimitIntervalSec=600
-StartLimitBurst=5
 NoNewPrivileges=yes
 
 [Install]

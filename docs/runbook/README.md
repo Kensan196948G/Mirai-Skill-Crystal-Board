@@ -12,6 +12,18 @@ curl -fsS http://127.0.0.1:8770/healthz      # {"status":"ok","board_version":N}
 journalctl --user -u mscb-api.service -n 100
 ```
 
+### 公開 URL が 502 になったとき
+Access のログインは出るのに、ログイン後（または別経路）で Cloudflare の 502 になるときは、Tunnel は生きていて api（127.0.0.1:8770）だけが止まっている。
+```bash
+systemctl --user is-active mscb-api.service mscb-cloudflared.service
+systemctl --user is-enabled mscb-api.service                 # enabled であること
+journalctl --user -u mscb-cloudflared.service -n 20 -o cat   # connection refused ... :8770 なら api の停止
+systemctl --user start mscb-api.service && curl -fsS http://127.0.0.1:8770/healthz
+deploy/cloudflare/verify.sh
+```
+- `disabled` なら `systemctl --user enable mscb-api.service`（`deploy.sh` は `enable --now` するが、手で止めた・外れたホストでは効いていないことがある）。
+- ユニットの `StartLimit*` は `[Unit]` に置く（`[Service]` に置くと systemd が無視する）。
+
 ## 反映と戻し（preview）
 ```bash
 deploy/native/deploy.sh <commit-sha>   # commit を固定して反映する。alembic upgrade head を含む
