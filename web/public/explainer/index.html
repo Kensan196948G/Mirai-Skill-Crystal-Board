@@ -7,45 +7,55 @@
 <link rel="stylesheet" href="explainer.css">
 </head>
 <body>
-<div id="bar"><div class="in">
-  <button id="bPlay" class="primary" aria-label="解説を聞く">▶ 解説を聞く</button>
-  <button id="bPrev" aria-label="ひとつ前へ" title="ひとつ前">⏮</button>
-  <button id="bNext" aria-label="ひとつ先へ" title="ひとつ先">⏭</button>
-  <button id="bStop" aria-label="止める">⏹ 止める</button>
-  <label class="rate">速さ <input id="rate" type="range" min="0.6" max="1.6" step="0.1" value="1.0" aria-label="音声の速さ"><output id="rateOut">1.0×</output></label>
-  <span id="voiceinfo" role="status"></span>
-</div></div>
+<div id="app">
+  <aside id="side">
+    <div class="brand"><b>技晶盤</b><span>かんたん解説</span></div>
+    <nav id="menu" aria-label="目次"></nav>
+    <div id="ctl">
+      <div class="row">
+        <button id="bPlay" class="primary" aria-label="解説を聞く">▶ 解説を聞く</button>
+      </div>
+      <div class="row">
+        <button id="bPrev" aria-label="ひとつ前へ" title="ひとつ前">⏮</button>
+        <button id="bNext" aria-label="ひとつ先へ" title="ひとつ先">⏭</button>
+        <button id="bStop" aria-label="止める" title="止める">⏹</button>
+      </div>
+      <label class="rate">速さ <input id="rate" type="range" min="0.6" max="1.6" step="0.1" value="1.0" aria-label="音声の速さ"><output id="rateOut">1.0×</output></label>
+      <div id="voiceinfo" role="status"></div>
+    </div>
+  </aside>
 
-<header>
-  <h1>技晶盤 かんたん解説<small>みらい建設スキルツリー ／ 絵と表で見る・声で聞く（音声は、ブラウザーの読み上げ機能を使います）</small></h1>
-</header>
-<div id="tabs" role="tablist" aria-label="読者を選ぶ"></div>
+  <main id="stage">
+    <section class="panel on" id="p1" aria-label="概要">
+      <h1 id="title">技晶盤 かんたん解説<small>みらい建設スキルツリー</small></h1>
+      <p class="lead" id="ov">土木建設の「技」を結晶に見立てた盤に、学んだ技を<b>「灯」</b>としてともしていく道具です。若手の学びと、ベテランの経験の継承を支えます。</p>
+      <div class="vals" id="vals">
+        <div class="val"><span class="ic">🎓</span><b>若手</b>何を学べばよいかが分かる</div>
+        <div class="val"><span class="ic">🧑‍🏫</span><b>ベテラン</b>経験が会社に残る</div>
+        <div class="val"><span class="ic">📈</span><b>会社</b>技の偏りを見渡せる</div>
+      </div>
+      <div class="lights" id="lights">
+        <div class="light l1"><i></i><b>知識</b></div>
+        <div class="light l2"><i></i><b>実践経験</b></div>
+        <div class="light l3"><i></i><b>技能</b></div>
+        <div class="light l4"><i></i><b>指導能力</b></div>
+      </div>
+      <p class="hint" id="hint">左のメニューから、見たい項目を選べます。▶ で、声の解説が最初から始まります。</p>
+    </section>
 
-<main>
-<section id="s1">
-  <h2><span class="n">1</span>技晶盤とは</h2>
-  <p class="lead" id="s1lead">土木建設の「技」を結晶に見立てた盤に、学んだ技を<b>「灯」</b>としてともしていく道具です。若手は何を学べばよいかが分かり、ベテランの経験は会社に残り、会社は技の偏りを見渡せます。</p>
-  <div class="lights" id="lights">
-    <div class="light l1"><i></i><b>知識</b></div>
-    <div class="light l2"><i></i><b>実践経験</b></div>
-    <div class="light l3"><i></i><b>技能</b></div>
-    <div class="light l4"><i></i><b>指導能力</b></div>
-  </div>
-</section>
+    <section class="panel" id="p2" aria-label="灯がともるまで">
+      <h2>灯がともるまで</h2>
+      <div class="flow" id="flow">
+        <div class="step"><span class="ic">⚔️</span><b>① 戦う</b><span class="d">若手技師が「現場の戦い」で魔物（現場の不具合）に挑む</span></div>
+        <div class="step"><span class="ic">📨</span><b>② 申請する</b><span class="d">勝った記録を添えて認定を申請。勝っただけでは灯はともらない</span></div>
+        <div class="step human"><span class="badge">人だけ</span><span class="ic">🧑‍🏫</span><b>③ 認める</b><span class="d">担当の専門者・上司が確かめて認める</span></div>
+        <div class="step"><span class="ic">💡</span><b>④ 灯がともる</b><span class="d">認められたときだけ、本人の盤で結晶が光り、音が鳴る</span></div>
+      </div>
+    </section>
 
-<section id="s2">
-  <h2><span class="n">2</span>灯がともるまで</h2>
-  <div class="flow" id="flow">
-    <div class="step"><span class="ic">⚔️</span><b>① 戦う</b><span class="d">若手技師が「現場の戦い」で魔物（現場の不具合）に挑む</span></div>
-    <div class="step"><span class="ic">📨</span><b>② 申請する</b><span class="d">勝った記録を添えて認定を申請。勝っただけでは灯はともらない</span></div>
-    <div class="step human"><span class="badge">人だけ</span><span class="ic">🧑‍🏫</span><b>③ 認める</b><span class="d">担当の専門者・上司が確かめて認める</span></div>
-    <div class="step"><span class="ic">💡</span><b>④ 灯がともる</b><span class="d">認められたときだけ、本人の盤で結晶が光り、音が鳴る</span></div>
-  </div>
-</section>
-
-<section id="s3">
-  <h2><span class="n">3</span>だれが、何をするか</h2>
-  <svg id="rel" viewBox="0 0 800 400" role="img" aria-label="関係図。若手技師が戦って申請し、専門者・上司が認めると盤に灯が記録される。AIは推奨するだけで灯をともせない。経営・WGには人数の集計だけが届く。管理者は役割・版・停止スイッチを扱う">
+    <section class="panel" id="p3" aria-label="だれが何をするか">
+      <h2>だれが、何をするか</h2>
+      <svg id="rel" viewBox="0 0 800 400" role="img" aria-label="関係図。若手技師が戦って申請し、専門者・上司が認めると盤に灯が記録される。AIは推奨するだけで灯をともせない。経営・WGには人数の集計だけが届く。管理者は役割・版・停止スイッチを扱う">
     <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a9a4c8"/></marker></defs>
     <path class="edge" d="M190 80 C260 100 300 150 340 170" marker-end="url(#ah)"/>
     <text class="lbl" x="235" y="108">戦う・申請する</text>
@@ -67,31 +77,32 @@
     <g class="node" id="rel-exec"><rect x="60" y="318" width="250" height="62" rx="14"/><text class="t" x="185" y="344">📈 経営・WG</text><text class="s" x="185" y="366">個人の盤は見えない</text></g>
     <g class="node" id="rel-admin"><rect x="490" y="318" width="250" height="62" rx="14"/><text class="t" x="615" y="344">🛠️ 管理者</text><text class="s" x="615" y="366">役割・盤の版・AIの停止</text></g>
   </svg>
-</section>
+    </section>
 
-<section id="aud" aria-live="polite">
-  <h2><span class="n">4</span><span id="audTitle"></span></h2>
-  <p class="sub" id="audWho"></p>
-  <div class="pts" id="audPts"></div>
-  <table><thead><tr><th></th><th>機能</th><th>使いどころ</th></tr></thead><tbody id="audRows"></tbody></table>
-  <div class="note" id="audNote"></div>
-</section>
+    <section class="panel" id="p4" aria-label="読者別の説明">
+      <h2 id="audTitle"></h2>
+      <p class="sub" id="audWho"></p>
+      <div class="pts" id="audPts"></div>
+      <table><thead><tr><th></th><th>機能</th><th>使いどころ</th></tr></thead><tbody id="audRows"></tbody></table>
+      <div class="note" id="audNote"></div>
+    </section>
 
-<section id="promises">
-  <h2><span class="n">5</span>盤の4つの約束</h2>
-  <div class="cards">
-    <div class="card" id="pr1"><img src="icons/human.svg" alt=""><b>灯をともせるのは人だけ</b>戦いに勝っても、AIが推奨しても、灯は自動ではともらない。自分の申請は自分で認められない。</div>
-    <div class="card" id="pr2"><img src="icons/norank.svg" alt=""><b>順位づけ・人事評価に使わない</b>他人の盤・比較・順位は出さない。経営・WGへは人数の集計だけ。</div>
-    <div class="card" id="pr3"><img src="icons/guard.svg" alt=""><b>AIは人に残す操作ができない</b>灯の確定、役割や公開設定の変更、削除を、API と DB の両方で止める。</div>
-    <div class="card" id="pr4"><img src="icons/chain.svg" alt=""><b>記録は書き換えられない</b>灯の履歴と操作ログは追記だけ。操作ログは hash の連鎖で改ざんを検出する。</div>
-  </div>
-</section>
-</main>
-<footer>画面・人物・データはすべて架空です。詳しい仕様と使い方は、<a href="/">技晶盤の画面</a>の「この盤について」から。</footer>
+    <section class="panel" id="p5" aria-label="盤の4つの約束">
+      <h2>盤の4つの約束</h2>
+      <div class="cards">
+        <div class="card" id="pr1"><img src="icons/human.svg" alt=""><b>灯をともせるのは人だけ</b>戦いに勝っても、AIが推奨しても、灯は自動ではともらない。自分の申請は自分で認められない。</div>
+        <div class="card" id="pr2"><img src="icons/norank.svg" alt=""><b>順位づけ・人事評価に使わない</b>他人の盤・比較・順位は出さない。経営・WGへは人数の集計だけ。</div>
+        <div class="card" id="pr3"><img src="icons/guard.svg" alt=""><b>AIは人に残す操作ができない</b>灯の確定、役割や公開設定の変更、削除を、API と DB の両方で止める。</div>
+        <div class="card" id="pr4"><img src="icons/chain.svg" alt=""><b>記録は書き換えられない</b>灯の履歴と操作ログは追記だけ。操作ログは hash の連鎖で改ざんを検出する。</div>
+      </div>
+      <p class="foot">画面・人物・データはすべて架空です。詳しい仕様と使い方は、<a href="/">技晶盤の画面</a>の「この盤について」から。</p>
+    </section>
+  </main>
+
+  <div id="cap"><div class="in"><div class="who" id="capwho">▶ を押すと、女性の声で解説します</div><div id="captext" aria-live="polite">「解説を聞く」を押してください。左のメニューで、見たい項目や読者を選べます。</div><div id="prog"><i></i></div></div></div>
+</div>
 
 <div id="ptr" aria-hidden="true"><span class="ring"></span><svg width="44" height="44" viewBox="0 0 44 44"><path d="M8 4 L8 32 L15 26 L20 38 L25 36 L20 24 L30 24 Z" fill="#f3b450" stroke="#201400" stroke-width="2" stroke-linejoin="round"/></svg></div>
-<div id="cap"><div class="in"><div class="who" id="capwho">▶ を押すと、女性の声で解説します</div><div id="captext" aria-live="polite">「解説を聞く」を押してください。読者の種類は、上のタブで選べます。</div><div id="prog"><i></i></div></div></div>
-
 <script src="audio/manifest.js"></script>
 <script src="explainer.js"></script>
 </body>
