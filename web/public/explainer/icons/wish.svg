@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="こうなりたい">
+  <title>こうなりたい</title>
+  <defs>
+    <radialGradient id="b" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#211a52"/><stop offset="1" stop-color="#070618"/></radialGradient>
+    <filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="x"/><feMerge><feMergeNode in="x"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <style>
+    .ring { animation: r 4s ease-in-out infinite; animation-delay: 0.6s; }
+    @keyframes r { 0%,100% { stroke-opacity: .35 } 50% { stroke-opacity: 1 } }
+    .art { animation: a 4s ease-in-out infinite; animation-delay: 0.6s; transform-origin: 32px 32px; }
+    @keyframes a { 0%,100% { opacity: .8; transform: scale(.96) } 50% { opacity: 1; transform: scale(1.04) } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important } }
+  </style>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#b)"/>
+  <rect class="ring" x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#f5e2a8" stroke-width="1.5"/>
+  <g class="art" fill="none" stroke="#f5e2a8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#g)">
+    <path d="M16 46 L26 34 L36 38 L48 18" stroke-dasharray="4 3"/><circle cx="26" cy="34" r="2.5" fill="#f5e2a8"/><circle cx="36" cy="38" r="2.5" fill="#f5e2a8"/><path d="M48 14 l1.6 3.4 3.6 .5 -2.6 2.5 .6 3.6 -3.2 -1.7 -3.2 1.7 .6 -3.6 -2.6 -2.5 3.6 -.5 z" fill="#f5e2a8"/>
+  </g>
+</svg>

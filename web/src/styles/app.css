@@ -29,6 +29,7 @@ button { cursor: pointer; }
 .brand span { font-size: 13.5px; color: var(--mist); }
 .views { display: flex; gap: 2px; }
 .views button, .ib { border: 1px solid var(--edge); background: transparent; padding: 7px 13px; font-size: 14.5px; min-height: 40px; }
+a.ib { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
 .views button[aria-pressed="true"] { border-color: var(--gold); background: var(--plum2); color: var(--gold2); }
 .hud .sp { flex: 1; }
 /* 盤の見え方（スフィア / 平面）の切替 */
