@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/readme/explainer/index.html">🎧 かんたん解説（音声つき）</a> ·
+  <a href="https://skill-crystal.mirai-dx-platform.com/explainer/index.html">🎧 かんたん解説（音声つき）</a> ·
   <a href="https://skill-crystal.mirai-dx-platform.com">🔮 技晶盤をひらく（Cloudflare Access）</a> ·
   <a href="docs/sample/">🕯️ オフラインサンプル V2.0</a><br>
   <a href="docs/design/">📜 設計書</a> ·
@@ -29,7 +29,7 @@
 <tr><td align="center">🏢</td><td><b>本社・支店の内勤管理者</b></td><td><a href="#-盤のなかの機能">管理／盤の版</a>・<a href="docs/runbook/">運用手順書</a></td><td>役割と認定者、盤の更新、AI の停止スイッチ</td></tr>
 </table>
 
-> 🎧 **[かんたん解説](docs/readme/explainer/index.html)** は、上の5つの読者ごとに、絵・表・動く図で説明します。収録した女性の声（七海）で読み上げ、声の進みに合わせてポインタが対象を指します。どのブラウザーでも同じ声で鳴り、速さは変えられます。リポジトリを取得し、ブラウザーで `docs/readme/explainer/index.html` を開いてください。
+> 🎧 **[かんたん解説](https://skill-crystal.mirai-dx-platform.com/explainer/index.html)** は、上の5つの読者ごとに、絵・表・動く図で説明します。収録した女性の声（七海）で読み上げ、声の進みに合わせてポインタが対象を指します。どのブラウザーでも同じ声で鳴り、速さは変えられます。クリックすると Cloudflare Access のログイン（One-time PIN）のあと、そのまま開きます。画面の上の「🎧 解説」ボタンからも開けます。ソースは [web/public/explainer/](web/public/explainer/) です（GitHub 上でファイルを開いても、ソースが見えるだけで動きません）。
 
 ## 🕯️ 灯がともるまで
 
@@ -178,6 +178,7 @@ data/            盤・戦い・規則・同意文面・試験用データ（JSO
 deploy/native/   systemd ユーザーユニットと preview への反映スクリプト（Docker は使わない）
 deploy/cloudflare/ Access・Tunnel・DNS の公開キット（publish.sh / verify.sh）
 docs/readme/     この README の絵（動く SVG。「視差効果を減らす」設定では止まる）
+web/public/explainer/  音声つきの解説ページ（収録した七海の音声 63 件）。画面と同じ入口から /explainer/index.html で配信。再生成は docs/readme/explainer-tools/
 ```
 
 - 認証: すべての要求に Cloudflare Access の署名つきトークン（`Cf-Access-Jwt-Assertion`）が必要です。api は署名・`aud`・`iss`・`exp` を確かめ、1つでも合わなければ 401 を返します。

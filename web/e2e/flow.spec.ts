@@ -42,6 +42,8 @@ async function consent(page: Page): Promise<void> {
   await expect(page.getByText('順位づけや人事評価には使いません。')).toBeVisible();
   await page.getByRole('button', { name: '同意して、盤をひらく' }).click();
   await expect(page.locator('#board .cr').first()).toBeVisible();
+  // 音声つきの解説ページへの入口（別のタブ、同じ入口から配信）
+  await expect(page.getByRole('link', { name: /解説/ })).toHaveAttribute('href', '/explainer/index.html');
 }
 
 /** 盤を開く。同意がまだなら同意する（前の試験で同意済みのこともある） */

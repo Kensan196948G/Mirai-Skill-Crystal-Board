@@ -2,10 +2,10 @@
 
 使い方（edge-tts はレポジトリの依存に入れない。使い捨ての仮想環境で実行する）:
     uv venv /tmp/ttsenv && uv pip install --python /tmp/ttsenv/bin/python edge-tts
-    /tmp/ttsenv/bin/python docs/readme/explainer/tools/gen_audio.py
+    /tmp/ttsenv/bin/python docs/readme/explainer-tools/gen_audio.py
 
-入力: audio/script.json（ページのコンソールで copy(dumpScript()) した、読み上げ文の一覧）
-出力: audio/<sha1先頭12桁>.mp3 と、文→ファイルの対応表 audio/manifest.js
+入力: docs/readme/explainer-tools/script.json（ページのコンソールで copy(dumpScript()) した、読み上げ文の一覧）
+出力: web/public/explainer/audio/<sha1先頭12桁>.mp3 と、文→ファイルの対応表 manifest.js
 注意: 文は Microsoft の読み上げサービスへ送られる。個人情報や秘密を台本に書かない。
 文面を変えたら script.json を作り直して再実行する（既にある同じ文のファイルは作り直さない）。
 """
@@ -20,8 +20,8 @@ from pathlib import Path
 import edge_tts
 
 VOICE = "ja-JP-NanamiNeural"
-HERE = Path(__file__).resolve().parent.parent
-AUDIO = HERE / "audio"
+TOOLS = Path(__file__).resolve().parent
+AUDIO = TOOLS.parent.parent.parent / "web" / "public" / "explainer" / "audio"
 
 
 def name_of(text: str) -> str:
@@ -29,7 +29,7 @@ def name_of(text: str) -> str:
 
 
 async def main() -> int:
-    texts: list[str] = json.loads((AUDIO / "script.json").read_text(encoding="utf-8"))
+    texts: list[str] = json.loads((TOOLS / "script.json").read_text(encoding="utf-8"))
     limit = int(sys.argv[1]) if len(sys.argv) > 1 else len(texts)
     manifest: dict[str, str] = {}
     for text in texts[:limit]:

@@ -347,6 +347,8 @@ function drawHud(): void {
     h('button', { type: 'button', class: 'ib', 'aria-pressed': String(S.me.settings.sound), onclick: () => saveSettings({ sound: !S.me.settings.sound }) },
       S.me.settings.sound ? '音 入' : '音 切'),
     has('admin') ? h('button', { type: 'button', class: 'ib', onclick: () => go('admin') }, '管理') : null,
+    // 音声つきの解説ページ（別のタブ）。同じ入口から配信するので、Access のログインのまま開ける
+    h('a', { class: 'ib opt', href: '/explainer/index.html', target: '_blank', rel: 'noopener', title: '絵と声で見る、かんたん解説（別のタブ）' }, '🎧 解説'),
     h('button', { type: 'button', class: 'ib opt', onclick: () => go('about') }, 'この盤について'),
     S.board?.sections?.length ? h('nav', { class: 'sections', 'aria-label': '本部' },
       ...S.board.sections.map((s) => h('button', { type: 'button', 'aria-pressed': String(S.section === s.id), style: `--c:${s.color}`,
