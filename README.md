@@ -10,7 +10,7 @@
 <p align="center">
   <a href="docs/readme/explainer/index.html">🎧 かんたん解説（音声つき）</a> ·
   <a href="https://skill-crystal.mirai-dx-platform.com">🔮 技晶盤をひらく（Cloudflare Access）</a> ·
-  <a href="docs/sample/">🕯️ オフラインサンプル V2.0</a> ·
+  <a href="docs/sample/">🕯️ オフラインサンプル V2.0</a><br>
   <a href="docs/design/">📜 設計書</a> ·
   <a href="docs/guide/">📖 アルティマニア V2.0</a> ·
   <a href="docs/runbook/">🛠️ 運用・管理手順書</a>
