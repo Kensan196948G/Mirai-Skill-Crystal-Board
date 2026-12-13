@@ -38,6 +38,12 @@ async def main() -> int:
             await edge_tts.Communicate(text, VOICE).save(str(out))
             print("作成", out.name, len(text), "字")
         manifest[text] = out.name
+    # 台本に無くなった文の mp3 は、取り除く（対応表に無いファイルだけ。audio/ の中の .mp3 に限る）
+    if limit >= len(texts):
+        for f in AUDIO.glob("*.mp3"):
+            if f.name not in manifest.values():
+                f.unlink()
+                print("削除", f.name)
     body = json.dumps(manifest, ensure_ascii=False, indent=1)
     (AUDIO / "manifest.js").write_text(
         "// tools/gen_audio.py が作る。手で直さない。\nwindow.MSCB_AUDIO = " + body + ";\n", encoding="utf-8"

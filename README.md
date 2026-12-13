@@ -29,7 +29,7 @@
 <tr><td align="center">🏢</td><td><b>本社・支店の内勤管理者</b></td><td><a href="#-盤のなかの機能">管理／盤の版</a>・<a href="docs/runbook/">運用手順書</a></td><td>役割と認定者、盤の更新、AI の停止スイッチ</td></tr>
 </table>
 
-> 🎧 **[かんたん解説](https://skill-crystal.mirai-dx-platform.com/explainer/index.html)** は、上の5つの読者ごとに、絵・表・動く図で説明します。収録した女性の声（七海）で読み上げ、声の進みに合わせてポインタが対象を指します。どのブラウザーでも同じ声で鳴り、速さは変えられます。クリックすると Cloudflare Access のログイン（One-time PIN）のあと、そのまま開きます。画面の上の「🎧 解説」ボタンからも開けます。ソースは [web/public/explainer/](web/public/explainer/) です（GitHub 上でファイルを開いても、ソースが見えるだけで動きません）。
+> 🎧 **[かんたん解説](https://skill-crystal.mirai-dx-platform.com/explainer/index.html)** は、左のメニューで項目と読者（上の5つ）を選ぶと、右に絵・表・動く図が固定表示されます（スクロールなし）。最初にタイトルと短い概要を読み上げ、話に合わせて右の画面が切り替わります。収録した女性の声（七海）で読み上げ、声の進みに合わせてポインタが対象を指します。どのブラウザーでも同じ声で鳴り、速さは変えられます。クリックすると Cloudflare Access のログイン（One-time PIN）のあと、そのまま開きます。画面の上の「🎧 解説」ボタンからも開けます。ソースは [web/public/explainer/](web/public/explainer/) です（GitHub 上でファイルを開いても、ソースが見えるだけで動きません）。
 
 ## 🕯️ 灯がともるまで
 
