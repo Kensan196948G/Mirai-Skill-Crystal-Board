@@ -8,6 +8,7 @@
 </p>
 
 <p align="center">
+  <a href="docs/readme/explainer/index.html">🎧 かんたん解説（音声つき）</a> ·
   <a href="https://skill-crystal.mirai-dx-platform.com">🔮 技晶盤をひらく（Cloudflare Access）</a> ·
   <a href="docs/sample/">🕯️ オフラインサンプル V2.0</a> ·
   <a href="docs/design/">📜 設計書</a> ·
@@ -16,6 +17,19 @@
 </p>
 
 <p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
+
+## 🧭 あなたはどれ？（読者別の入口）
+
+<table>
+<tr><th></th><th>あなた</th><th>ここから読む</th><th>分かること</th></tr>
+<tr><td align="center">🏗️</td><td><b>現場管理者・代理人・所長</b></td><td><a href="#-盤のなかの機能">現場の戦い／認定の儀</a></td><td>若手の技を現場で育て、<b>認める側</b>として灯をともす</td></tr>
+<tr><td align="center">🔬</td><td><b>技術者・研究者</b></td><td><a href="#-盤のなかの機能">スフィア盤／こうなりたい</a>・<a href="docs/design/">設計書</a></td><td>技の前提のつながり、規則による認定票、AI の使い方</td></tr>
+<tr><td align="center">📈</td><td><b>経営層</b></td><td><a href="#-盤のなかの機能">技術の見取り図／技術継承</a></td><td>技の偏りと、<b>あと何年で途絶えるか</b>を人数で見る</td></tr>
+<tr><td align="center">💻</td><td><b>IT・DX推進担当者</b></td><td><a href="#-盤の約束">盤の約束</a>・<a href="deploy/cloudflare/">公開の手順</a>・<a href="docs/runbook/">運用手順書</a></td><td>認証、権限、改ざん検出、運用と復旧の手順</td></tr>
+<tr><td align="center">🏢</td><td><b>本社・支店の内勤管理者</b></td><td><a href="#-盤のなかの機能">管理／盤の版</a>・<a href="docs/runbook/">運用手順書</a></td><td>役割と認定者、盤の更新、AI の停止スイッチ</td></tr>
+</table>
+
+> 🎧 **[かんたん解説](docs/readme/explainer/index.html)** は、上の5つの読者ごとに、絵・表・動く図で説明します。女性の声（Edge なら「七海」）で読み上げ、声の進みに合わせてポインタが対象を指します。速さは変えられます。リポジトリを取得し、ブラウザーで `docs/readme/explainer/index.html` を開いてください。
 
 ## 🕯️ 灯がともるまで
 
@@ -28,7 +42,42 @@
 
 <p align="center"><img src="docs/readme/lights.svg" width="100%" alt="4つの灯: 知識、実践経験、技能、指導能力"></p>
 
+## 🤝 だれが何をするか
+
+```mermaid
+flowchart LR
+  Y["🎓 若手技師"] -- "戦う・申請する" --> B(("🔮 盤"))
+  W["⚙️ worker"] -- "認定票をまとめる（規則）" --> E["🧑‍🏫 専門者・上司"]
+  E -- "認めたときだけ、灯が履歴に追記" --> B
+  AI["🤖 AI"] -. "推奨するだけ（灯はともせない）" .-> E
+  B -- "人数の集計だけ" --> X["📈 経営・WG"]
+  A["🛠️ 管理者"] -- "役割・盤の版・AI の停止" --> B
+```
+
+| | 役割 | できること | できないこと |
+|:-:|---|---|---|
+| 🎓 | 若手技師 | 戦う、申請する、自分の盤を見る | 自分の申請を自分で認める |
+| 🧑‍🏫 | 専門者・上司 | 確かめて認める／理由を添えて差し戻す | 前提の灯が足りない申請を通す |
+| 📈 | 経営・WG | 人数の集計を見る | 個人の盤・順位・比較を見る |
+| 🛠️ | 管理者 | 役割、認定者、盤の版、AI の停止スイッチ | 灯の履歴を書き換える |
+| 🤖 | AI | 推奨を出す | 灯の確定、役割・同意・公開設定の変更、削除 |
+
 ## ✨ 盤のなかの機能
+
+| | 機能 | ひとことで | 主な読者 |
+|:-:|---|---|:-:|
+| <img src="docs/readme/icons/board.svg" width="40" alt=""> | **スフィア盤／平面の盤** | 技を結晶で並べ、前提の線でつなぐ。回して見られる | 🔬 🏗️ |
+| <img src="docs/readme/icons/book.svg" width="40" alt=""> | **技師の書・スフィアシート** | 自分の灯、称号、次の一手（本人だけに見える） | 🔬 🏢 |
+| <img src="docs/readme/icons/wish.svg" width="40" alt=""> | **こうなりたい** | なりたい姿から、取る技と順番を示す | 🔬 |
+| <img src="docs/readme/icons/battle.svg" width="40" alt=""> | **現場の戦い** | 現場の不具合を魔物に見立てた練習 | 🏗️ |
+| <img src="docs/readme/icons/mentor.svg" width="40" alt=""> | **師匠を探す** | 技の言葉から、相談先を最大3名 | 🏗️ |
+| <img src="docs/readme/icons/rite.svg" width="40" alt=""> | **認定の儀** | 申請を確かめて、認める／差し戻す | 🏗️ |
+| <img src="docs/readme/icons/map.svg" width="40" alt=""> | **技術の見取り図・技術継承** | 技ごとの人数、不足、1名依存、あと何年で途絶えるか | 📈 🏢 |
+| <img src="docs/readme/icons/version.svg" width="40" alt=""> | **盤の版** | 更新案 → 承認 → 公開。戻しても灯の履歴は消えない | 🏢 💻 |
+| <img src="docs/readme/icons/admin.svg" width="40" alt=""> | **管理** | 役割、認定者、AI の停止、操作ログ、兼務の確認 | 🏢 💻 |
+
+<details>
+<summary>📋 機能の詳細（くわしい説明）</summary>
 
 | | 機能 | できること |
 |:-:|---|---|
@@ -44,6 +93,9 @@
 | <img src="docs/readme/icons/map.svg" width="44" alt=""> | **技術継承** | 技ごとに、保有・一人でできる人・教えられる人・後継・**あと何年で途絶えるか**。すでに途絶／特定の1名に依存／教えられる人がいない／5年以内に途絶／保有 で絞り込む。年数は本人の申告から出し、未入力なら出さない（推測で埋めない）。人数だけを返す |
 | <img src="docs/readme/icons/version.svg" width="44" alt=""> | **盤の版** | 更新案 → 承認 → 公開。前の版に戻しても、灯の履歴は消えない |
 | <img src="docs/readme/icons/admin.svg" width="44" alt=""> | **管理** | 役割と認定者、AIの停止スイッチ、操作ログ（hash の連鎖）、兼務の確認 |
+
+
+</details>
 
 HUD の **「反映」** は公開版を取り直します（画面を開いたまま30秒ごとに版だけを見て、変わっていれば知らせます）。
 
@@ -70,12 +122,24 @@ HUD の **「反映」** は公開版を取り直します（画面を開いた�
 | <img src="docs/readme/icons/guard.svg" width="44" alt=""> | **AIエージェントは、人に残す操作をできない** | 灯の確定、役割・同意・公開設定の変更、削除を、API の権限表と DB の権限の両方で止める |
 | <img src="docs/readme/icons/chain.svg" width="44" alt=""> | **記録は書き換えられない** | 灯の履歴と操作ログは追記だけ。持ち主でも UPDATE・DELETE・TRUNCATE を引き金が拒否する。操作ログは hash の連鎖で改ざんを検出する |
 
-> [!NOTE]
+## 🚦 いまの状況
+
+| 項目 | 状態 |
+|---|---|
+| 稼働 | `skill-crystal.mirai-dx-platform.com`（`MSCB_ENV=preview`）の1つ。ログインは Cloudflare Access の One-time PIN |
+| 表記 | 2026-11-17 に「PoC」から「本番リリース」へ（持ち主の指示） |
+| リリース判断の記録 | [RELEASE_CRITERIA](docs/quality/RELEASE_CRITERIA.md) は 2026-11-15 の **NOT READY** のまま。人の受入 HA-01〜05 が残っている（READY・条件付きの受け入れは人が記録） |
+| 評価への利用 | **しない**と決定（2026-11-18）。本人の成長と人数の集計まで |
+
+<details>
+<summary>🗓️ 変更の経緯（2026-11-17〜18）</summary>
+
 > **状態（2026-11-17）本番リリース** 表記を「PoC」から「本番リリース」に改めました（持ち主の指示）。稼働しているのは `skill-crystal.mirai-dx-platform.com`（`MSCB_ENV=preview`）の1つで、ログインは Cloudflare Access の One-time PIN、許可するメールは一覧で管理します。
 > 2026-11-17 の main（`d5a4368`）で、**本部のタブ、Lv1〜Lv4 の段階、前提の線、人の所属本部、見取り図の本部×段階**を加えました（DB の版 0003〜0005、すべて追加だけ）。その後 `b030b7a`〜`bfbec3b` で、**前提の灯による挑戦の制限、所属本部×段階、本部タブごとの領域の切替**、管理・営業の内容提案（専門者確認待ち）を加えました。稼働環境への反映の手順は [運用・管理手順書](docs/runbook/) の5章にあります。
 > リリースの判断の記録（[RELEASE_CRITERIA](docs/quality/RELEASE_CRITERIA.md)）は 2026-11-15 の **NOT READY** のままです。人の受入 HA-01〜05 が残っており、READY・条件付きの受け入れは人が記録します。
 > 承認の記録は [docs/approvals/](docs/approvals/)、要件ごとの状況は [docs/poc-status.md](docs/poc-status.md)、本部と段階の設計と申し送りは [docs/proposals/2026-11-17-section-depth-design.md](docs/proposals/2026-11-17-section-depth-design.md) に、管理・営業の戦いと認定者・上司の提案は [docs/proposals/2026-11-17-kanri-eigyo-battles.md](docs/proposals/2026-11-17-kanri-eigyo-battles.md) にあります。
 > 2026-11-18 に、**スフィア盤（部門＝角度・深さ＝下の層）、技の複数部門への共有、前提の灯による点灯の制限、技術継承（あと何年で途絶えるか）、スフィアシート（個人のスキル管理台帳）、「反映」**を加えました（DB の版 0006、追加だけ）。設計と未決は [docs/proposals/2026-11-18-sphere-and-succession.md](docs/proposals/2026-11-18-sphere-and-succession.md) にあります。**評価への利用はしないと決定**（2026-11-18、§5.1）。本人の成長と人数の集計までで、上司・経営が個人のシートを見る機能はありません。
+</details>
 
 <p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
