@@ -29,7 +29,7 @@
 <tr><td align="center">🏢</td><td><b>本社・支店の内勤管理者</b></td><td><a href="#-盤のなかの機能">管理／盤の版</a>・<a href="docs/runbook/">運用手順書</a></td><td>役割と認定者、盤の更新、AI の停止スイッチ</td></tr>
 </table>
 
-> 🎧 **[かんたん解説](docs/readme/explainer/index.html)** は、上の5つの読者ごとに、絵・表・動く図で説明します。女性の声（Edge なら「七海」）で読み上げ、声の進みに合わせてポインタが対象を指します。速さは変えられます。リポジトリを取得し、ブラウザーで `docs/readme/explainer/index.html` を開いてください。
+> 🎧 **[かんたん解説](docs/readme/explainer/index.html)** は、上の5つの読者ごとに、絵・表・動く図で説明します。収録した女性の声（七海）で読み上げ、声の進みに合わせてポインタが対象を指します。どのブラウザーでも同じ声で鳴り、速さは変えられます。リポジトリを取得し、ブラウザーで `docs/readme/explainer/index.html` を開いてください。
 
 ## 🕯️ 灯がともるまで
 
