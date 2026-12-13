@@ -3,6 +3,8 @@
 [Unit]
 Description=MSCB api (preview)
 After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
 
 [Service]
 Type=simple
@@ -16,8 +18,6 @@ Environment=MSCB_WEB_DIST=%h/.local/share/mscb/current/web/dist
 ExecStart=%h/.local/share/mscb/current/.venv/bin/uvicorn mscb.main:app --host 127.0.0.1 --port 8770 --proxy-headers --no-server-header
 Restart=on-failure
 RestartSec=3
-StartLimitIntervalSec=300
-StartLimitBurst=5
 NoNewPrivileges=yes
 PrivateTmp=yes
 
